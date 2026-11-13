@@ -20,20 +20,22 @@ flowchart LR
     Client[Cliente Windows] --> Login[Login Server]
     Login --> Main[Main / Coordinator]
     Main --> Lobby[Lobby Server]
+    Lobby --> World[WorldServer em construção]
     API --> PostgreSQL[(PostgreSQL)]
     API --> Redis[(Redis)]
     Login --> Redis
     Main --> Redis
     Lobby --> PostgreSQL
     Lobby --> Redis
+    World --> Redis
 ```
 
 O sistema é separado em dois planos:
 
 - **plano de produto:** portal, launcher e cliente apresentam a experiência ao
   jogador;
-- **plano de serviços:** API, Login, Main/Coordinator e Lobby controlam contas,
-  sessões, servidores e personagens.
+- **plano de serviços:** API, Login, Main/Coordinator, Lobby e o WorldServer em
+  construção controlam contas, sessões, servidores, personagens e instâncias.
 
 A API é a autoridade de escrita para contas e personagens. PostgreSQL mantém
 os dados persistentes; Redis armazena sessões, tickets e coordenação efêmera.
@@ -50,7 +52,7 @@ arquivos privados e suporta downloads parciais.
 | Launcher e cliente | C++20, CMake, Ninja e Wicked Engine |
 | Edge e distribuição | Cloudflare Workers, OpenNext e R2 |
 | Infraestrutura | Docker Compose, Caddy e AWS Lightsail |
-| Automação | GitHub Actions, GHCR e Git LFS |
+| Automação | GitHub Actions, GHCR e Git LFS existente |
 
 ## Organização do repositório
 
@@ -64,10 +66,13 @@ apps/
 backend/
 ├── api/                 # contas, sessões, personagens e administração
 ├── download-worker/     # distribuição pública e autenticada de releases
-├── game-server/         # Login, Main/Coordinator e Lobby
+├── game-server/         # Login, Main/Coordinator, Lobby e WorldServer inicial
 └── infra/               # Compose, proxy, deploy e operação
-legacy/                  # material histórico isolado da aplicação atual
 ```
+
+Os catálogos recuperados do cliente original e as ferramentas de verificação
+ficam em `apps/game/windows/{content,tools}`. A árvore temporária de engenharia
+reversa não faz parte do produto.
 
 ## Documentação por componente
 
@@ -76,7 +81,6 @@ legacy/                  # material histórico isolado da aplicação atual
 - [Game Server](backend/game-server/README.md)
 - [Infraestrutura](backend/infra/README.md)
 - [Portal web](apps/portal/web/README.md)
-- [Cliente Windows](apps/game/windows/README.md)
 - [Cliente mobile](apps/game/mobile/README.md)
 
 ## Princípios técnicos
@@ -95,4 +99,4 @@ em que irá trabalhar. Para executar a plataforma completa localmente, consulte
 o [guia de infraestrutura](backend/infra/README.md).
 
 Não versione arquivos `.env`, chaves privadas, tokens ou credenciais. Assets
-binários grandes devem permanecer sob Git LFS.
+binários já rastreados pelo Git LFS continuam como estão.
