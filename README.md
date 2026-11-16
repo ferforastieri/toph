@@ -70,9 +70,9 @@ backend/
 └── infra/               # Compose, proxy, deploy e operação
 ```
 
-Os catálogos recuperados do cliente original e as ferramentas de verificação
-ficam em `apps/game/windows/{content,tools}`. A árvore temporária de engenharia
-reversa não faz parte do produto.
+Os únicos assets versionados são os de apresentação: marca, tipografia, texturas
+de interface e retratos de classe em `apps/portal/web/public`, reutilizados pelo
+launcher Windows. Ainda não há assets de jogo em produção.
 
 ## Documentação por componente
 

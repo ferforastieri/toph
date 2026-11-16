@@ -1,43 +1,26 @@
 # Binary and heavyweight game assets are stored through Git LFS.
 apps/game/**/*.[eE][xX][eE] filter=lfs diff=lfs merge=lfs -text
 apps/game/**/*.[dD][lL][lL] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[pP][aA][kK] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[nN][pP][kK] filter=lfs diff=lfs merge=lfs -text
 apps/game/**/*.[zZ][iI][pP] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[rR][aA][rR] filter=lfs diff=lfs merge=lfs -text
 apps/game/**/*.[7][zZ] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[dD][dD][sS] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[tT][gG][aA] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[oO][gG][gG] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[wW][aA][vV] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[bB][iI][kK] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[bB][iI][nN] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[sS][xX][bB] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[uU][sS][mM] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[hH][mM][bB] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[bB][mM][bB] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[dD][eE][sS] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[sS][wW][fF] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[bB][mM][pP] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[rR][aA][rR] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[gG][lL][bB] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[gG][lL][tT][fF] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[fF][bB][xX] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[bB][lL][eE][nN][dD] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[pP][nN][gG] filter=lfs diff=lfs merge=lfs -text
 apps/game/**/*.[jJ][pP][gG] filter=lfs diff=lfs merge=lfs -text
 apps/game/**/*.[jJ][pP][eE][gG] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[cC][uU][rR] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[aA][nN][iI] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[sS][hH][aA] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[sS][yY][sS] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[mM][lL][bB] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[tT][bB][lL] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[eE][rR][lL] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[lL][sS][tT] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[cC][gG][fF] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[cC][gG][aA] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[cC][hH][rR] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[sS][kK][iI][nN] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[cC][aA][fF] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[dD][bB][aA] filter=lfs diff=lfs merge=lfs -text
-apps/game/**/*.[gG][lL][bB] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[wW][eE][bB][pP] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[eE][xX][rR] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[hH][dD][rR] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[kK][tT][xX] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[kK][tT][xX][2] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[bB][aA][sS][iI][sS] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[oO][gG][gG] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[wW][aA][vV] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[mM][pP][3] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[fF][lL][aA][cC] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[mM][pP][4] filter=lfs diff=lfs merge=lfs -text
+apps/game/**/*.[wW][eE][bB][mM] filter=lfs diff=lfs merge=lfs -text
 apps/portal/web/public/media/*.png filter=lfs diff=lfs merge=lfs -text
-
-# Promoted scene assets preserve their original bytes and line endings.
-apps/game/windows/assets/*/levels/** -text -diff
-apps/game/windows/assets/*/objects/** -text -diff
