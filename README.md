@@ -1,8 +1,8 @@
 # Miraj of Icarus
 
 Miraj of Icarus é um MMORPG de fantasia desenvolvido como uma plataforma
-multicomponente: portal, launcher, cliente nativo, API e serviços de jogo
-evoluem sobre contratos compartilhados e uma infraestrutura reproduzível.
+multicomponente: portal, cliente web, API e serviços de jogo evoluem sobre
+contratos compartilhados e uma infraestrutura reproduzível.
 
 O repositório adota um monorepo para manter código, contratos, assets,
 automação e documentação próximos das partes que os utilizam. O README raiz
@@ -14,10 +14,8 @@ instruções de instalação, execução, testes e publicação.
 ```mermaid
 flowchart LR
     Browser[Portal web] --> API[API]
-    Launcher[Launcher Windows] --> API
-    Launcher --> Downloads[Download Worker]
-    Downloads --> R2[(Cloudflare R2)]
-    Client[Cliente Windows] --> Login[Login Server]
+    Client[Cliente web] --> API
+    Client --> Login[Login Server]
     Login --> Main[Main / Coordinator]
     Main --> Lobby[Lobby Server]
     Lobby --> World[WorldServer em construção]
@@ -32,15 +30,13 @@ flowchart LR
 
 O sistema é separado em dois planos:
 
-- **plano de produto:** portal, launcher e cliente apresentam a experiência ao
+- **plano de produto:** portal e cliente web apresentam a experiência ao
   jogador;
 - **plano de serviços:** API, Login, Main/Coordinator, Lobby e o WorldServer em
   construção controlam contas, sessões, servidores, personagens e instâncias.
 
 A API é a autoridade de escrita para contas e personagens. PostgreSQL mantém
 os dados persistentes; Redis armazena sessões, tickets e coordenação efêmera.
-O cliente recebe releases imutáveis do R2 por meio de um Worker que protege os
-arquivos privados e suporta downloads parciais.
 
 ## Tecnologias
 
@@ -49,7 +45,7 @@ arquivos privados e suporta downloads parciais.
 | Portal | Next.js 16, React 19, TypeScript, Tailwind CSS e TanStack Query |
 | API e serviços | .NET 10, ASP.NET Core e Entity Framework Core |
 | Dados | PostgreSQL e Redis |
-| Launcher e cliente | C++20, CMake, Ninja e Wicked Engine |
+| Cliente web | TypeScript, WebGPU e WGSL |
 | Edge e distribuição | Cloudflare Workers, OpenNext e R2 |
 | Infraestrutura | Docker Compose, Caddy e AWS Lightsail |
 | Automação | GitHub Actions, GHCR e Git LFS existente |
@@ -60,7 +56,7 @@ arquivos privados e suporta downloads parciais.
 apps/
 ├── game/
 │   ├── mobile/          # cliente móvel
-│   └── windows/         # launcher e cliente Windows
+│   └── windows/         # conteúdo e ferramentas de recuperação
 └── portal/
     └── web/             # PWA, landing page e áreas autenticadas
 backend/
@@ -70,9 +66,8 @@ backend/
 └── infra/               # Compose, proxy, deploy e operação
 ```
 
-Os únicos assets versionados são os de apresentação: marca, tipografia, texturas
-de interface e retratos de classe em `apps/portal/web/public`, reutilizados pelo
-launcher Windows. Ainda não há assets de jogo em produção.
+Os únicos assets versionados são os de apresentação em
+`apps/portal/web/public`. Ainda não há assets de jogo em produção.
 
 ## Documentação por componente
 

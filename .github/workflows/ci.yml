@@ -112,18 +112,6 @@ jobs:
       - run: dotnet test backend/api/MirajOfIcarus.slnx --configuration Release --no-restore
       - run: dotnet test backend/game-server/MirajOfIcarus.GameServer.slnx --configuration Release --no-restore
 
-  client-contracts:
-    name: Client contracts
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          lfs: true
-      - run: cmake -S apps/game/windows -B build/client -G Ninja -DMIRAJ_OF_ICARUS_BUILD_WINDOWS_APPS=OFF
-      - run: cmake --build build/client
-      - run: ctest --test-dir build/client --output-on-failure
-      - run: apps/game/windows/tools/test-publish-r2-release.sh
-
   portal:
     name: Portal
     runs-on: ubuntu-latest
