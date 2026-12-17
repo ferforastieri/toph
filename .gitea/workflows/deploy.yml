@@ -220,8 +220,8 @@ jobs:
             set +a
           fi
           export TOPH_STANDALONE_BUILD=true
+          npm ci --include=dev --no-audit --no-fund
           export NODE_ENV=production
-          npm ci --no-audit --no-fund
           npm run build
 
           rm -rf "$APP_DIR/portal.new" "$APP_DIR/portal.old"
@@ -358,8 +358,7 @@ jobs:
             set +a
           fi
           export TOPH_STANDALONE_BUILD=true
-          export NODE_ENV=production
-          if ! npm ci --no-audit --no-fund || ! npm run build; then
+          if ! npm ci --include=dev --no-audit --no-fund || ! NODE_ENV=production npm run build; then
             echo "Falha no build do portal no rollback. Intervenção manual necessária."
             exit 1
           fi
