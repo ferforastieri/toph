@@ -1,11 +1,11 @@
-const CACHE_NAME = "miraj-of-icarus-pwa-v2";
+const CACHE_NAME = "toph-pwa-v2";
 const PRECACHE_URLS = [
   "/pt/sem-conexao",
   "/en/offline",
   "/es/sin-conexion",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
-  "/media/branding/miraj-mj-mark-jade.png",
+  "/media/branding/toph-mj-mark-jade.png",
   "/fonts/marcellus-regular.ttf",
 ];
 

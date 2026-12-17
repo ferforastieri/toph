@@ -1,0 +1,562 @@
+use axum::Router;
+use axum::body::Body;
+use axum::http::{Request, StatusCode, header};
+use axum::routing::{get, post};
+use serde_json::{Value, json};
+use toph_api::build_app;
+use toph_api::config::{Config, DEV_DOWNLOAD_KEY};
+use toph_api::state::AppState;
+use toph_domain::AccountRole;
+use toph_persistence::{Store, SurrealConfig};
+use toph_releases::verify_download_token;
+use toph_security::verify_game_ticket;
+use tower::ServiceExt;
+
+async fn setup_with_config(config: Config) -> (Router, AppState) {
+    let store = Store::connect(&SurrealConfig::memory()).await.unwrap();
+    store.apply_schema().await.unwrap();
+    let state = AppState::new(store, config);
+    (build_app(state.clone()), state)
+}
+
+async fn setup() -> (Router, AppState) {
+    setup_with_config(Config::test()).await
+}
+
+async fn request(
+    app: &Router,
+    method: &str,
+    uri: &str,
+    token: Option<&str>,
+    body: Option<Value>,
+) -> (StatusCode, Value) {
+    let mut builder = Request::builder().method(method).uri(uri);
+    if let Some(token) = token {
+        builder = builder.header(header::AUTHORIZATION, format!("Bearer {token}"));
+    }
+    let request = if let Some(body) = body {
+        builder
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap()
+    } else {
+        builder.body(Body::empty()).unwrap()
+    };
+    let response = app.clone().oneshot(request).await.unwrap();
+    let status = response.status();
+    let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    let value = if bytes.is_empty() {
+        Value::Null
+    } else {
+        serde_json::from_slice(&bytes).unwrap_or(Value::Null)
+    };
+    (status, value)
+}
+
+async fn register_and_login(app: &Router, user_name: &str) -> (i64, String) {
+    let (status, account) = request(
+        app,
+        "POST",
+        "/v1/accounts",
+        None,
+        Some(json!({"userName": user_name, "password": "senha-forte-123"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED, "register failed: {account}");
+    let account_id = account["accountId"].as_i64().unwrap();
+    let (status, session) = request(
+        app,
+        "POST",
+        "/v1/auth/login",
+        None,
+        Some(json!({"userName": user_name, "password": "senha-forte-123"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "login failed: {session}");
+    (
+        account_id,
+        session["accessToken"].as_str().unwrap().to_string(),
+    )
+}
+
+#[tokio::test]
+async fn health_account_auth_and_refresh_flow() {
+    let (app, _state) = setup().await;
+    let (status, value) = request(&app, "GET", "/health/live", None, None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(value["status"], "ok");
+    let (status, _) = request(&app, "GET", "/health/ready", None, None).await;
+    assert_eq!(status, StatusCode::OK);
+
+    let (status, value) = request(
+        &app,
+        "POST",
+        "/v1/accounts",
+        None,
+        Some(json!({"userName": "ab", "password": "senha-forte-123"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(value["error"], "invalid_account_name");
+
+    let (status, account) = request(
+        &app,
+        "POST",
+        "/v1/accounts",
+        None,
+        Some(json!({"userName": "Ariadne", "password": "senha-forte-123"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(account["userName"], "Ariadne");
+    assert_eq!(account["role"], "Player");
+    assert_eq!(account["status"], "Active");
+    assert!(account["accountId"].is_i64());
+
+    let (status, value) = request(
+        &app,
+        "POST",
+        "/v1/accounts",
+        None,
+        Some(json!({"userName": "ariadne", "password": "senha-forte-123"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(value["error"], "account_name_unavailable");
+
+    let (status, value) = request(
+        &app,
+        "POST",
+        "/v1/auth/login",
+        None,
+        Some(json!({"userName": "Ariadne", "password": "senha-errada-123"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    assert_eq!(value["error"], "invalid_credentials");
+
+    let (status, session) = request(
+        &app,
+        "POST",
+        "/v1/auth/login",
+        None,
+        Some(json!({"userName": "Ariadne", "password": "senha-forte-123"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let access = session["accessToken"].as_str().unwrap().to_string();
+    let refresh_token = session["refreshToken"].as_str().unwrap().to_string();
+    assert_eq!(session["account"]["userName"], "Ariadne");
+
+    let (status, me) = request(&app, "GET", "/v1/auth/me", Some(&access), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(me["userName"], "Ariadne");
+    let (status, _) = request(&app, "GET", "/v1/auth/me", None, None).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+    let (status, refreshed) = request(
+        &app,
+        "POST",
+        "/v1/auth/refresh",
+        None,
+        Some(json!({"refreshToken": refresh_token})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let new_refresh = refreshed["refreshToken"].as_str().unwrap().to_string();
+    assert_ne!(new_refresh, refresh_token);
+
+    let (status, _) = request(
+        &app,
+        "POST",
+        "/v1/auth/refresh",
+        None,
+        Some(json!({"refreshToken": refresh_token})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+    let (status, _) = request(
+        &app,
+        "POST",
+        "/v1/auth/logout",
+        None,
+        Some(json!({"refreshToken": new_refresh})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+}
+
+#[tokio::test]
+async fn character_rules_and_game_ticket_flow() {
+    let (app, _state) = setup().await;
+    let (account_id, access) = register_and_login(&app, "Toph").await;
+
+    let (status, value) = request(
+        &app,
+        "POST",
+        "/v1/account/characters",
+        Some(&access),
+        Some(json!({"name": "Asta", "archetype": "paladin", "gender": "female"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(value["error"], "invalid_archetype");
+
+    let (status, character) = request(
+        &app,
+        "POST",
+        "/v1/account/characters",
+        Some(&access),
+        Some(json!({"name": "Asta", "archetype": "warrior", "gender": "female"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED, "create failed: {character}");
+    let character_id = character["id"].as_str().unwrap().to_string();
+
+    let (status, value) = request(
+        &app,
+        "POST",
+        "/v1/account/characters",
+        Some(&access),
+        Some(json!({"name": "asta", "archetype": "wizard", "gender": "male"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(value["error"], "character_name_unavailable");
+
+    let (status, list) = request(&app, "GET", "/v1/account/characters", Some(&access), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(list.as_array().unwrap().len(), 1);
+
+    let (status, scheduled) = request(
+        &app,
+        "DELETE",
+        &format!("/v1/account/characters/{character_id}"),
+        Some(&access),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(scheduled["deletionScheduledAt"].is_string());
+
+    let (status, restored) = request(
+        &app,
+        "POST",
+        &format!("/v1/account/characters/{character_id}/restore"),
+        Some(&access),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(restored["deletionScheduledAt"].is_null());
+
+    for index in 0..3 {
+        let (status, _) = request(
+            &app,
+            "POST",
+            "/v1/account/characters",
+            Some(&access),
+            Some(json!({"name": format!("Herói{index}"), "archetype": "archer", "gender": "male"})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CREATED);
+    }
+    let (status, value) = request(
+        &app,
+        "POST",
+        "/v1/account/characters",
+        Some(&access),
+        Some(json!({"name": "Quinto", "archetype": "archer", "gender": "male"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(value["error"], "character_slots_full");
+
+    let (status, servers) = request(&app, "GET", "/v1/game-servers", None, None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(servers[0]["available"], true);
+    let server_id = servers[0]["id"].as_str().unwrap().to_string();
+
+    let (status, _) = request(
+        &app,
+        "POST",
+        "/v1/game-tickets",
+        None,
+        Some(json!({"serverId": server_id})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+    let (status, ticket) = request(
+        &app,
+        "POST",
+        "/v1/game-tickets",
+        Some(&access),
+        Some(json!({"serverId": server_id})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "ticket failed: {ticket}");
+    let claims = verify_game_ticket(
+        toph_api::config::DEV_GAME_TICKET_KEY,
+        ticket["ticket"].as_str().unwrap(),
+    )
+    .unwrap();
+    assert_eq!(claims.sub, account_id.to_string());
+    assert_eq!(claims.server_id, server_id);
+}
+
+#[tokio::test]
+async fn admin_moderation_maintenance_and_ai_memory() {
+    let (app, state) = setup().await;
+    let (admin_id, admin_access) = register_and_login(&app, "Admin").await;
+    let (player_id, player_access) = register_and_login(&app, "Player").await;
+    state
+        .store
+        .set_account_role(admin_id, AccountRole::Administrator)
+        .await
+        .unwrap();
+
+    let (status, _) = request(
+        &app,
+        "GET",
+        "/v1/admin/overview",
+        Some(&player_access),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+
+    let (status, overview) =
+        request(&app, "GET", "/v1/admin/overview", Some(&admin_access), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(overview["accounts"], 2);
+    assert_eq!(overview["totalServers"], 1);
+
+    let (status, page) = request(
+        &app,
+        "GET",
+        "/v1/admin/accounts?query=Play&page=1&pageSize=20",
+        Some(&admin_access),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(page["total"], 1);
+    assert_eq!(page["items"][0]["accountId"], player_id);
+
+    let (status, suspended) = request(
+        &app,
+        "POST",
+        &format!("/v1/admin/accounts/{player_id}/suspend"),
+        Some(&admin_access),
+        Some(json!({"reason": "teste de moderação"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(suspended["status"], "Suspended");
+
+    let (status, value) = request(&app, "GET", "/v1/auth/me", Some(&player_access), None).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    assert_eq!(value["error"], "invalid_access_token");
+
+    let (status, value) = request(
+        &app,
+        "POST",
+        "/v1/auth/login",
+        None,
+        Some(json!({"userName": "Player", "password": "senha-forte-123"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    assert_eq!(value["error"], "account_suspended");
+
+    let (status, _) = request(
+        &app,
+        "POST",
+        &format!("/v1/admin/accounts/{player_id}/restore"),
+        Some(&admin_access),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, player_session) = request(
+        &app,
+        "POST",
+        "/v1/auth/login",
+        None,
+        Some(json!({"userName": "Player", "password": "senha-forte-123"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let player_access = player_session["accessToken"].as_str().unwrap().to_string();
+
+    let server_id = "toph-alpha";
+    let (status, maintenance) = request(
+        &app,
+        "PUT",
+        &format!("/v1/admin/game-servers/{server_id}/maintenance"),
+        Some(&admin_access),
+        Some(json!({"enabled": true, "message": "atualizando"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(maintenance["enabled"], true);
+
+    let (_, servers) = request(&app, "GET", "/v1/game-servers", None, None).await;
+    assert_eq!(servers[0]["available"], false);
+    assert_eq!(servers[0]["maintenanceMessage"], "atualizando");
+    let (status, value) = request(
+        &app,
+        "POST",
+        "/v1/game-tickets",
+        Some(&player_access),
+        Some(json!({"serverId": server_id})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(value["error"], "server_unavailable");
+
+    let (status, memory) = request(
+        &app,
+        "POST",
+        "/v1/admin/ai-memories",
+        Some(&admin_access),
+        Some(json!({
+            "entityId": "npc-guardiao",
+            "content": "O jogador ajudou a clareira.",
+            "importance": 0.8,
+            "tags": ["clareira"]
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(memory["entityId"], "npc-guardiao");
+
+    let (status, memories) = request(
+        &app,
+        "GET",
+        "/v1/admin/ai-memories?entityId=npc-guardiao",
+        Some(&admin_access),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(memories.as_array().unwrap().len(), 1);
+
+    let (status, audit) = request(
+        &app,
+        "GET",
+        "/v1/admin/audit?take=30",
+        Some(&admin_access),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(audit.as_array().unwrap().len() >= 3);
+}
+
+#[tokio::test]
+async fn release_channel_and_download_session() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let version = "a".repeat(40);
+    let channel = json!({
+        "version": version,
+        "totalSize": 12345,
+        "manifestUrl": "https://downloads.example.com/manifest.json",
+        "signatureUrl": "https://downloads.example.com/manifest.sig",
+        "filesBaseUrl": "https://downloads.example.com/files/",
+        "launcherUrl": "https://downloads.example.com/launcher.exe",
+        "publishedAt": "2026-01-01T00:00:00Z"
+    });
+    let channel_service = channel.clone();
+    tokio::spawn(async move {
+        let app = Router::new().route(
+            "/channels/alpha.json",
+            get(move || {
+                let body = channel_service.clone();
+                async move { axum::Json(body) }
+            }),
+        );
+        axum::serve(listener, app).await.unwrap();
+    });
+
+    let mut config = Config::test();
+    config.release_channel_url = Some(format!("http://{address}/channels/alpha.json"));
+    let (app, _state) = setup_with_config(config).await;
+    let (_account_id, access) = register_and_login(&app, "Toph").await;
+
+    let (status, release) = request(
+        &app,
+        "GET",
+        "/v1/client-releases/windows/latest",
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "release failed: {release}");
+    assert_eq!(release["version"], version);
+    assert_eq!(release["totalSize"], 12345);
+
+    let (status, session) = request(
+        &app,
+        "POST",
+        "/v1/client-releases/windows/download-session",
+        Some(&access),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "download session failed: {session}");
+    let token = session["accessToken"].as_str().unwrap();
+    let claims = verify_download_token(token, DEV_DOWNLOAD_KEY, &version).unwrap();
+    assert!(!claims.sub.is_empty());
+    assert_eq!(
+        session["filesBaseUrl"],
+        "https://downloads.example.com/files/"
+    );
+}
+
+#[tokio::test]
+async fn turnstile_is_enforced_when_secret_is_configured() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        let app = Router::new().route(
+            "/siteverify",
+            post(|| async { axum::Json(json!({"success": true})) }),
+        );
+        axum::serve(listener, app).await.unwrap();
+    });
+    let mut config = Config::test();
+    config.turnstile_secret_key = Some("turnstile-secret".into());
+    config.turnstile_verify_url = Some(format!("http://{address}/siteverify"));
+    let (app, _state) = setup_with_config(config).await;
+
+    let (status, value) = request(
+        &app,
+        "POST",
+        "/v1/accounts",
+        None,
+        Some(json!({"userName": "SemToken", "password": "senha-forte-123"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(value["error"], "turnstile_failed");
+
+    let (status, _) = request(
+        &app,
+        "POST",
+        "/v1/accounts",
+        None,
+        Some(json!({
+            "userName": "ComToken",
+            "password": "senha-forte-123",
+            "turnstileToken": "token-valido"
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+}

@@ -70,7 +70,7 @@ export function PrestigeEvolution() {
               onClick={() => setClassId(gameClassId)}
             >
               <Image className="size-[94px] object-contain drop-shadow-[0_2px_5px_#031713]" src={`/media/game-ui/classes/gold/${gameClassId}.png`} alt="" width={112} height={112} />
-              <span className="font-miraj-of-icarus text-[.62rem] font-semibold uppercase tracking-[.07em] text-[#fff0b7]">{className(gameClassId)}</span>
+              <span className="font-toph text-[.62rem] font-semibold uppercase tracking-[.07em] text-[#fff0b7]">{className(gameClassId)}</span>
               {classId === gameClassId && <span className="absolute inset-x-3 bottom-0 h-px bg-[#f0d171] shadow-[0_0_7px_#d7ad43]" />}
             </button>
           ))}
@@ -91,8 +91,8 @@ export function PrestigeEvolution() {
             <Link className={`${buttonStyles("ghost")} -mt-2`} href={classHref(classesT(`slugs.${classId}`))}>{classesT("meet")}</Link>
           </div>
           <div className="w-full text-left max-[900px]:mx-auto max-[900px]:max-w-[460px] max-[900px]:text-center">
-          <p className="font-miraj-of-icarus text-[.65rem] font-semibold uppercase tracking-[.18em] text-[#a8f2c4]">{classesT(`items.${classId}.role`)}</p>
-          <h3 className="mt-2 font-miraj-of-icarus text-[clamp(2.5rem,4.5vw,4.5rem)] leading-[.9] text-[#f4efdc]">{className(classId)}</h3>
+          <p className="font-toph text-[.65rem] font-semibold uppercase tracking-[.18em] text-[#a8f2c4]">{classesT(`items.${classId}.role`)}</p>
+          <h3 className="mt-2 font-toph text-[clamp(2.5rem,4.5vw,4.5rem)] leading-[.9] text-[#f4efdc]">{className(classId)}</h3>
           <p className="mt-3 text-sm font-medium leading-6 text-[#eef2e9]">{classesT(`items.${classId}.epithet`)}</p>
           <div className="mt-5 max-[900px]:text-center">
             <strong className="text-[clamp(4.5rem,10vw,8rem)] font-normal leading-none text-white">{level}</strong>

@@ -102,7 +102,7 @@ export function MobileNavigation() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-[60] hidden justify-end px-5 max-[900px]:flex">
       <button
-        className="miraj-mobile-nav__trigger pointer-events-auto"
+        className="toph-mobile-nav__trigger pointer-events-auto"
         type="button"
         aria-label={t("open")}
         aria-controls="mobile-navigation-sheet"
@@ -116,9 +116,9 @@ export function MobileNavigation() {
 
       {isOpen && (
         <div className="pointer-events-auto fixed inset-0 z-[70]">
-          <button className="miraj-mobile-sheet__backdrop" type="button" aria-label={t("close")} onClick={close} />
+          <button className="toph-mobile-sheet__backdrop" type="button" aria-label={t("close")} onClick={close} />
           <section
-            className="miraj-mobile-sheet"
+            className="toph-mobile-sheet"
             id="mobile-navigation-sheet"
             role="dialog"
             aria-modal="true"
@@ -127,7 +127,7 @@ export function MobileNavigation() {
             style={dragOffset > 0 ? { transform: `translateY(${dragOffset}px)` } : undefined}
           >
             <div
-              className="miraj-mobile-sheet__drag-handle"
+              className="toph-mobile-sheet__drag-handle"
               onPointerDown={startDrag}
               onPointerMove={moveDrag}
               onPointerUp={event => finishDrag(event)}
@@ -140,15 +140,15 @@ export function MobileNavigation() {
             <div className="flex shrink-0 items-center justify-between gap-4 px-5 pb-3 pt-1">
               <div>
                 <p className="text-[.56rem] uppercase tracking-[.2em] text-[#88d2a8]">{t("chooseDestination")}</p>
-                <h2 className="mt-1 font-miraj-of-icarus text-xl text-[#f4edd6]" id="mobile-navigation-title">{t("navigation")}</h2>
+                <h2 className="mt-1 font-toph text-xl text-[#f4edd6]" id="mobile-navigation-title">{t("navigation")}</h2>
               </div>
-              <button ref={closeButtonRef} className="miraj-button miraj-mobile-sheet__close" type="button" onClick={close}>{t("closeButton")}</button>
+              <button ref={closeButtonRef} className="toph-button toph-mobile-sheet__close" type="button" onClick={close}>{t("closeButton")}</button>
             </div>
 
             <nav className="min-h-0 overflow-y-auto px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]" aria-label={t("mobileAria")}>
               <div className="grid grid-cols-2 gap-1">
                 {navigationItems.map((item, index) => (
-                  <Link className={`miraj-button miraj-mobile-sheet__link ${index === 0 ? "col-span-2 w-[min(260px,100%)] justify-self-center" : ""}`} href={item.href} key={item.label} onClick={close}>
+                  <Link className={`toph-button toph-mobile-sheet__link ${index === 0 ? "col-span-2 w-[min(260px,100%)] justify-self-center" : ""}`} href={item.href} key={item.label} onClick={close}>
                     {item.label}
                   </Link>
                 ))}
@@ -161,8 +161,8 @@ export function MobileNavigation() {
               <div className="my-3 h-px bg-[linear-gradient(90deg,transparent,#c9b271,transparent)]" aria-hidden="true" />
 
               <div className="grid grid-cols-2 gap-1">
-                <Link className="miraj-button miraj-mobile-sheet__account" href={routes.login} onClick={close}>{t("login")}</Link>
-                <Link className="miraj-button miraj-mobile-sheet__account miraj-mobile-sheet__account--primary" href={routes.register} onClick={close}>{t("register")}</Link>
+                <Link className="toph-button toph-mobile-sheet__account" href={routes.login} onClick={close}>{t("login")}</Link>
+                <Link className="toph-button toph-mobile-sheet__account toph-mobile-sheet__account--primary" href={routes.register} onClick={close}>{t("register")}</Link>
               </div>
             </nav>
           </section>

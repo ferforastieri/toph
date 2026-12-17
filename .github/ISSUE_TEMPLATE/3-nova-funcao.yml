@@ -1,0 +1,29 @@
+name: Nova função
+description: Capacidade que o produto ainda não tem.
+labels: ["tipo: nova função"]
+body:
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Problema ou oportunidade e para quem.
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: O que deve existir ao final.
+    validations:
+      required: true
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Critérios de aceite
+    validations:
+      required: true
+  - type: textarea
+    id: fora
+    attributes:
+      label: Fora de escopo
+      description: O que não faz parte desta entrega.

@@ -18,10 +18,12 @@ if (( ${#administrator_password} < 10 )); then
   exit 2
 fi
 
-readonly deploy_directory="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-printf '%s\n' "$administrator_password" | docker compose \
-  --env-file "${deploy_directory}/.env.production" \
-  --env-file "${deploy_directory}/.release.env" \
-  -f "${deploy_directory}/compose.yml" \
-  -f "${deploy_directory}/compose.production.yml" \
-  run --rm --no-deps -T api admin provision "$1"
+readonly api_binary="${TOPH_API_BIN:-/opt/toph/bin/toph-api}"
+readonly env_file="${TOPH_ENV_FILE:-/etc/toph/toph.env}"
+
+if [[ $EUID -eq 0 && -r $env_file ]]; then
+  printf '%s\n' "$administrator_password" | runuser -u toph -- bash -c \
+    'set -a; . "$1"; set +a; exec "$2" admin provision "$3"' _ "$env_file" "$api_binary" "$1"
+else
+  printf '%s\n' "$administrator_password" | "$api_binary" admin provision "$1"
+fi

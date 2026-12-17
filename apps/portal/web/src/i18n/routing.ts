@@ -44,7 +44,7 @@ export const routing = defineRouting({
   defaultLocale: "pt",
   localePrefix: "always",
   localeCookie: {
-    name: "MIRAJ_LOCALE",
+    name: "TOPH_LOCALE",
     maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",
   },

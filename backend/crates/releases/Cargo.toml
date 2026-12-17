@@ -1,0 +1,13 @@
+[package]
+name = "toph-releases"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+base64.workspace = true
+chrono.workspace = true
+toph-security.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+thiserror.workspace = true

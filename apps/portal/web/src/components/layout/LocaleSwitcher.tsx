@@ -37,7 +37,7 @@ export function LocaleSwitcher({ mobile = false }: { mobile?: boolean }) {
           const Flag = localeFlags[item];
           return (
             <Link
-              className="miraj-button grid min-h-12 place-items-center px-3 font-miraj-of-icarus text-[.68rem] font-semibold uppercase text-[#e8eadc] [text-shadow:0_2px_2px_#041b16] hover:text-white focus-visible:text-white"
+              className="toph-button grid min-h-12 place-items-center px-3 font-toph text-[.68rem] font-semibold uppercase text-[#e8eadc] [text-shadow:0_2px_2px_#041b16] hover:text-white focus-visible:text-white"
               href={hrefFor(item) as never}
               locale={item}
               key={item}
@@ -56,9 +56,9 @@ export function LocaleSwitcher({ mobile = false }: { mobile?: boolean }) {
   }
 
   return (
-    <div className="miraj-nav-dropdown relative z-50 w-[180px]" aria-label={t("label")}>
+    <div className="toph-nav-dropdown relative z-50 w-[180px]" aria-label={t("label")}>
       <button
-        className="miraj-button grid min-h-10 w-full place-items-center px-8 font-miraj-of-icarus text-[.6rem] font-semibold uppercase tracking-[.035em] text-[#e8eadc] [text-shadow:0_2px_2px_#041b16] hover:text-white focus-visible:text-white"
+        className="toph-button grid min-h-10 w-full place-items-center px-8 font-toph text-[.6rem] font-semibold uppercase tracking-[.035em] text-[#e8eadc] [text-shadow:0_2px_2px_#041b16] hover:text-white focus-visible:text-white"
         type="button"
         aria-haspopup="menu"
         title={t(locale)}
@@ -70,13 +70,13 @@ export function LocaleSwitcher({ mobile = false }: { mobile?: boolean }) {
         </span>
       </button>
 
-      <div className="miraj-nav-menu absolute left-1/2 top-[38px] z-50 w-[230px] justify-items-center pt-5" role="menu">
+      <div className="toph-nav-menu absolute left-1/2 top-[38px] z-50 w-[230px] justify-items-center pt-5" role="menu">
         {routing.locales.map(item => {
           const Flag = localeFlags[item];
           return (
             <Link
               className={cn(
-                "miraj-button flex min-h-[48px] w-[220px] items-center justify-center gap-3 px-8 text-center font-miraj-of-icarus text-[.57rem] font-semibold uppercase tracking-[.035em] text-[#e8eadc] [text-shadow:0_2px_2px_#041b16] hover:text-white focus-visible:text-white",
+                "toph-button flex min-h-[48px] w-[220px] items-center justify-center gap-3 px-8 text-center font-toph text-[.57rem] font-semibold uppercase tracking-[.035em] text-[#e8eadc] [text-shadow:0_2px_2px_#041b16] hover:text-white focus-visible:text-white",
                 locale === item && "text-white",
               )}
               href={hrefFor(item) as never}

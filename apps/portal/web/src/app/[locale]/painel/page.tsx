@@ -39,19 +39,19 @@ export default function AdministrationPage() {
     if (!account.isLoading && !account.data) router.replace({ pathname: routes.login, query: { retorno: routes.panel } });
     if (account.data && account.data.role !== "Administrator") router.replace(routes.client);
   }, [account.data, account.isLoading, router]);
-  if (account.isLoading || account.data?.role !== "Administrator") return <div className="miraj-page"><SiteHeader /><main className="grid min-h-screen place-items-center pt-32 text-sm uppercase tracking-[.16em] text-mist">{t("validating")}</main><SiteFooter /></div>;
+  if (account.isLoading || account.data?.role !== "Administrator") return <div className="toph-page"><SiteHeader /><main className="grid min-h-screen place-items-center pt-32 text-sm uppercase tracking-[.16em] text-mist">{t("validating")}</main><SiteFooter /></div>;
 
   const stat = "jade-card flex min-h-[132px] flex-col justify-between";
   const compactButton = "!min-h-12 !min-w-[140px] !px-7";
   return (
-    <div className="miraj-page relative isolate">
+    <div className="toph-page relative isolate">
       <WaterBackdrop fixed subtle />
       <SiteHeader />
       <main className="mx-auto w-[min(1240px,calc(100%-40px))] pb-16 pt-40 max-[700px]:pt-28 max-[560px]:w-[calc(100%-18px)]">
         <header className="jade-card grid grid-cols-[1fr_auto] items-end gap-8 max-[760px]:grid-cols-1">
           <div>
             <Kicker>{t("kicker")}</Kicker>
-            <h1 className="miraj-page-heading mb-4">{t("title")}</h1>
+            <h1 className="toph-page-heading mb-4">{t("title")}</h1>
             <p className="max-w-2xl text-mist">{t("description")}</p>
           </div>
           <span className="text-right text-xs uppercase tracking-[.14em] text-ancient-gold max-[760px]:text-left">

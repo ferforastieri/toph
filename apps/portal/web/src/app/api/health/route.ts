@@ -1,6 +1,6 @@
 export function GET() {
   return Response.json({
-    service: "miraj-of-icarus-portal",
+    service: "toph-portal",
     status: "healthy",
   });
 }

@@ -34,20 +34,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
 
         <div className="relative flex w-[min(920px,calc(100%-32px))] flex-col items-center pb-20 pt-44 text-center max-[700px]:min-h-[100svh] max-[700px]:self-start max-[700px]:justify-between max-[700px]:pb-4 max-[700px]:pt-4">
           <div className="pointer-events-none absolute left-1/2 top-[47%] -z-10 h-[min(720px,78vw)] w-[min(620px,68vw)] -translate-x-1/2 -translate-y-1/2 rounded-[48%_48%_12%_12%] border border-[#a8e5bc]/25 shadow-[inset_0_0_70px_rgba(40,185,111,.14),0_0_80px_rgba(3,24,20,.65)] before:absolute before:inset-5 before:rounded-[48%_48%_12%_12%] before:border before:border-[#d9c788]/30" aria-hidden="true" />
-          <p className="mb-2 font-miraj-of-icarus text-[clamp(.7rem,1.3vw,.92rem)] uppercase tracking-[.32em] text-[#b8ecc9] [text-shadow:0_2px_8px_#031b16]">{t("kicker")}</p>
-          <Image className="mb-0 h-auto w-[min(730px,92vw)] drop-shadow-[0_14px_22px_rgba(2,20,17,.8)]" src="/media/branding/miraj-of-icarus-wordmark-jade.png" alt="Miraj of Icarus" width={1413} height={673} priority />
-          <h1 id="hero-title" className="mt-5 font-miraj-of-icarus text-[clamp(3.1rem,7.8vw,7.3rem)] font-semibold leading-[.8] text-[#f6f1d9] [text-shadow:0_4px_3px_#04271f,0_0_22px_#04271f]">{t("title")}</h1>
+          <p className="mb-2 font-toph text-[clamp(.7rem,1.3vw,.92rem)] uppercase tracking-[.32em] text-[#b8ecc9] [text-shadow:0_2px_8px_#031b16]">{t("kicker")}</p>
+          <Image className="mb-0 h-auto w-[min(730px,92vw)] drop-shadow-[0_14px_22px_rgba(2,20,17,.8)]" src="/media/branding/toph-wordmark-jade.png" alt="Toph" width={1413} height={673} priority />
+          <h1 id="hero-title" className="mt-5 font-toph text-[clamp(3.1rem,7.8vw,7.3rem)] font-semibold leading-[.8] text-[#f6f1d9] [text-shadow:0_4px_3px_#04271f,0_0_22px_#04271f]">{t("title")}</h1>
           <p className="mt-7 max-w-[650px] text-[clamp(1rem,1.6vw,1.25rem)] leading-8 text-[#f3f5eb] [text-shadow:0_2px_8px_#031b16]">{t("description")}</p>
           <div className="mt-9 grid w-[min(900px,100%)] grid-cols-3 gap-3 max-[760px]:w-full max-[760px]:grid-cols-1">
             <a className={`${buttonStyles("primary", true)} w-full`} style={{ minWidth: 0 }} href="#classes">{t("meetClasses")}</a>
             <Link className={`${buttonStyles("secondary", true)} w-full`} style={{ minWidth: 0 }} href={routes.download}>Download</Link>
             <Link className={`${buttonStyles("ghost", true)} w-full`} style={{ minWidth: 0 }} href={routes.register}>{t("createAccount")}</Link>
           </div>
-          <a className="mt-6 hidden place-items-center gap-1 font-miraj-of-icarus text-[.62rem] uppercase tracking-[.2em] text-[#d7e6d7] max-[700px]:grid" href="#classes">
+          <a className="mt-6 hidden place-items-center gap-1 font-toph text-[.62rem] uppercase tracking-[.2em] text-[#d7e6d7] max-[700px]:grid" href="#classes">
             {t("choosePath")}<span className="text-xl text-[#72d99c]">↓</span>
           </a>
         </div>
-        <a className="absolute bottom-6 left-1/2 grid -translate-x-1/2 place-items-center gap-1 font-miraj-of-icarus text-[.62rem] uppercase tracking-[.2em] text-[#d7e6d7] max-[700px]:hidden" href="#classes">
+        <a className="absolute bottom-6 left-1/2 grid -translate-x-1/2 place-items-center gap-1 font-toph text-[.62rem] uppercase tracking-[.2em] text-[#d7e6d7] max-[700px]:hidden" href="#classes">
           {t("choosePath")}<span className="text-xl text-[#72d99c]">↓</span>
         </a>
       </section>
@@ -79,7 +79,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
                   </div>
                   <article className={`flex flex-1 flex-col text-[#f1f0e2] ${index === 0 ? "p-10" : "p-6"} max-[700px]:p-7`}>
                     <p className="text-[.62rem] uppercase tracking-[.18em] text-[#99deb4]">{item.category}</p>
-                    <h3 className={`mt-4 font-miraj-of-icarus leading-tight ${index === 0 ? "text-[clamp(2rem,3vw,3.4rem)]" : "text-[clamp(1.25rem,1.65vw,1.8rem)]"}`}>{item.title}</h3>
+                    <h3 className={`mt-4 font-toph leading-tight ${index === 0 ? "text-[clamp(2rem,3vw,3.4rem)]" : "text-[clamp(1.25rem,1.65vw,1.8rem)]"}`}>{item.title}</h3>
                     <p className="mt-5 text-sm leading-6 text-[#c6d4ca]">{item.description}</p>
                     <span className="mt-auto pt-7 text-[.65rem] uppercase tracking-[.12em] text-[#dac17c]">{t("discover")} →</span>
                   </article>

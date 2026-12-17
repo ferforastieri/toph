@@ -34,7 +34,7 @@ export function SiteFooter() {
 
       <div className="mx-auto flex w-[min(1220px,100%)] items-center justify-between gap-7 max-[900px]:flex-wrap max-[700px]:flex-col max-[700px]:text-center">
         <Link className="flex h-16 w-[220px] shrink-0 items-center max-[700px]:justify-center" href={routes.home} aria-label={nav("homeAria")}>
-          <Image className="h-full w-full object-contain object-left max-[700px]:object-center" src="/media/branding/miraj-of-icarus-wordmark-jade.png" alt="Miraj of Icarus" width={1413} height={673} />
+          <Image className="h-full w-full object-contain object-left max-[700px]:object-center" src="/media/branding/toph-wordmark-jade.png" alt="Toph" width={1413} height={673} />
         </Link>
 
         <nav className="flex flex-1 flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[.72rem] uppercase tracking-[.08em]" aria-label={t("navigationAria")}>
@@ -52,7 +52,7 @@ export function SiteFooter() {
       </div>
 
       <div className="mx-auto mt-5 flex w-[min(1220px,100%)] items-center justify-between gap-5 border-t border-[#315548]/80 pt-4 text-[.58rem] uppercase tracking-[.1em] text-[#718b7e] max-[700px]:flex-col max-[700px]:gap-2 max-[700px]:text-center">
-        <p>© {new Date().getFullYear()} Miraj of Icarus</p>
+        <p>© {new Date().getFullYear()} Toph</p>
         <p>{t("reconstruction")}</p>
         <div className="flex gap-4"><Link className={footerLink} href={routes.login}>{nav("login")}</Link><Link className={footerLink} href={routes.register}>{nav("register")}</Link></div>
       </div>

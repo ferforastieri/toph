@@ -1,0 +1,25 @@
+name: Correção
+description: Algo que existe se comporta de forma errada.
+labels: ["tipo: correção"]
+body:
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: O que acontece hoje e onde.
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: O comportamento correto esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Critérios de aceite
+      description: Como comprovar que está resolvido.
+    validations:
+      required: true

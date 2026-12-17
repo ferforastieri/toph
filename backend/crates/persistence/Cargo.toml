@@ -1,0 +1,14 @@
+[package]
+name = "toph-persistence"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+toph-domain.workspace = true
+surrealdb.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+surrealdb = { workspace = true, features = ["kv-mem"] }
+tokio.workspace = true

@@ -43,16 +43,16 @@ export function CharacterShowcase() {
   return (
     <section className="mx-auto w-[min(1240px,100%)] px-6 pb-20 max-[700px]:px-4 max-[700px]:pb-14" aria-labelledby="character-showcase-title">
       <header className="mx-auto max-w-3xl pb-10 text-center">
-        <p className="font-miraj-of-icarus text-xs uppercase tracking-[.24em] text-[#9be2b5]">{t("chooseAria")}</p>
-        <h1 id="character-showcase-title" className="miraj-page-heading mt-4">{metadata("charactersPageTitle")}</h1>
+        <p className="font-toph text-xs uppercase tracking-[.24em] text-[#9be2b5]">{t("chooseAria")}</p>
+        <h1 id="character-showcase-title" className="toph-page-heading mt-4">{metadata("charactersPageTitle")}</h1>
         <p className="mx-auto mt-5 max-w-2xl leading-7 text-[#d4dfd7]">{metadata("charactersPageDescription")}</p>
       </header>
 
       <div className="grid grid-cols-[minmax(0,.82fr)_minmax(380px,1.18fr)] items-center gap-10 max-[900px]:grid-cols-1">
         <div className="max-[900px]:order-2 max-[900px]:text-center">
           <p className="text-xs uppercase tracking-[.2em] text-[#d6bd78]">{t(`items.${classId}.role`)}</p>
-          <h2 className="mt-3 font-miraj-of-icarus text-[clamp(3rem,6vw,6rem)] leading-[.82] text-[#f5f0dc]">{t(`items.${classId}.name`)}</h2>
-          <p className="mt-4 font-miraj-of-icarus text-xl text-[#e5cd8a]">{t(`items.${classId}.epithet`)}</p>
+          <h2 className="mt-3 font-toph text-[clamp(3rem,6vw,6rem)] leading-[.82] text-[#f5f0dc]">{t(`items.${classId}.name`)}</h2>
+          <p className="mt-4 font-toph text-xl text-[#e5cd8a]">{t(`items.${classId}.epithet`)}</p>
           <p className="mt-6 max-w-xl text-lg leading-8 text-[#c7d5cc] max-[900px]:mx-auto">{t(`items.${classId}.summary`)}</p>
 
           <dl className="mt-8 grid grid-cols-2 border-y border-[#a58a52]/70 text-left max-[520px]:grid-cols-1">
@@ -93,7 +93,7 @@ export function CharacterShowcase() {
               width={112}
               height={112}
             />
-            <span className={`font-miraj-of-icarus text-[.58rem] uppercase tracking-[.05em] transition-colors sm:text-[.64rem] ${item === classId ? "text-[#fff0b7]" : "text-[#d5dfd7]"}`}>{t(`items.${item}.name`)}</span>
+            <span className={`font-toph text-[.58rem] uppercase tracking-[.05em] transition-colors sm:text-[.64rem] ${item === classId ? "text-[#fff0b7]" : "text-[#d5dfd7]"}`}>{t(`items.${item}.name`)}</span>
             <span className={`h-px bg-[#f0d171] shadow-[0_0_8px_#d7ad43] transition-[width,opacity] ${item === classId ? "w-10 opacity-100" : "w-0 opacity-0"}`} aria-hidden="true" />
           </button>
         ))}

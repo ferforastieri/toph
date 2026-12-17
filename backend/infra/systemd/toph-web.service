@@ -1,0 +1,23 @@
+[Unit]
+Description=Toph portal web (Next.js standalone)
+After=network-online.target toph-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=toph
+Group=toph
+WorkingDirectory=/opt/toph/apps/portal/web/.next/standalone
+EnvironmentFile=/etc/toph/toph.env
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+Environment=NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

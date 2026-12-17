@@ -1,0 +1,31 @@
+[package]
+name = "toph-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "toph-api"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+reqwest.workspace = true
+thiserror.workspace = true
+toph-domain.workspace = true
+toph-protocol.workspace = true
+toph-security.workspace = true
+toph-releases.workspace = true
+toph-persistence.workspace = true
+
+[dev-dependencies]
+tower.workspace = true
+surrealdb = { workspace = true, features = ["kv-mem"] }

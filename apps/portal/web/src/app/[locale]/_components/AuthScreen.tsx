@@ -18,7 +18,7 @@ export function AuthScreen({ registering }: { registering: boolean }) {
     if (account.data) router.replace(routes.client);
   }, [account.data, router]);
   return (
-    <div className="miraj-page relative isolate">
+    <div className="toph-page relative isolate">
       <WaterBackdrop fixed />
       <SiteHeader />
       {account.isLoading || account.data

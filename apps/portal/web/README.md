@@ -1,84 +1,52 @@
 # Portal web
 
-PWA em Next.js do Miraj of Icarus. Reúne landing page, autenticação, área do
-jogador e painel administrativo, usando a API como backend por meio de rotas
-BFF no próprio portal. Pode ser instalada na tela inicial em navegadores
+PWA em Next.js do Toph. Reúne landing page, conteúdo do jogo (classes, skills,
+reinos), autenticação, área do jogador, painel administrativo e rotas BFF que
+falam com a API Rust. Pode ser instalada na tela inicial em navegadores
 compatíveis.
 
 ## Tecnologias
 
 - Next.js 16 e React 19;
-- TypeScript;
-- Tailwind CSS 4;
+- TypeScript e Tailwind CSS 4;
 - TanStack Query;
 - next-intl para português, inglês e espanhol;
-- OpenNext e Cloudflare Workers.
-
-## PWA e descoberta
-
-- `src/app/manifest.ts` define instalação, ícones e atalhos;
-- `public/sw.js` oferece fallback offline sem armazenar APIs ou áreas privadas;
-- `src/app/robots.ts` e `src/app/sitemap.ts` orientam os buscadores;
-- metadata por rota define canonical, Open Graph e Twitter Cards;
-- URLs localizadas e `hreflang` conectam as versões `/pt`, `/en` e `/es`;
-- JSON-LD descreve o site e o jogo sem dados promocionais inventados.
-
-## Internacionalização
-
-O locale faz parte de toda URL pública. A raiz detecta a preferência do
-navegador, com português como padrão, e o seletor de país grava a escolha no
-cookie `MIRAJ_LOCALE`. Os catálogos ficam em `src/i18n/messages/pt.json`,
-`src/i18n/messages/en.json` e `src/i18n/messages/es.json`; mantenha a mesma árvore de chaves nos
-três arquivos.
-
-`src/i18n/routing.ts` concentra locales e países, `src/middleware.ts` resolve
-os redirecionamentos no runtime Edge exigido pelo adaptador Cloudflare e
-`src/app/[locale]` contém as páginas. Rotas `/api/**` não recebem prefixo de
-idioma.
-
-Defina `GOOGLE_SITE_VERIFICATION` no ambiente de produção depois de cadastrar
-o domínio no Google Search Console. A imagem social oficial fica em
-`public/media/social/miraj-of-icarus-og.jpg`.
+- build standalone servido por Node no CT (sem Cloudflare Workers/OpenNext).
 
 ## Estrutura
 
 ```text
 src/
-├── api/
-│   ├── client/   # cliente HTTP, hooks TanStack Query e QueryProvider
-│   └── server/   # sessão, cookies e comunicação do BFF com a API principal
-├── app/          # páginas localizadas e Route Handlers em app/api
-├── components/
-│   └── ui/       # componentes visuais globais
-├── domain/game/  # classes, prestígio e regras invariantes do jogo
-├── i18n/         # configuração de locales e navegação localizada
-├── lib/          # utilitários compartilhados de apresentação
-└── routes/       # definição central dos caminhos do portal
+├── app/
+│   ├── [locale]/       páginas localizadas
+│   └── api/            Route Handlers do BFF e hooks TanStack Query
+├── components/         game, layout, auth e ui
+├── i18n/               locales e catálogos pt/en/es
+├── lib/                utilitários e SEO
+└── middleware.ts       resolução de locale
 ```
 
-Tokens de acesso e refresh permanecem em cookies `HttpOnly`; não use
-`localStorage` para sessão. Chamadas do navegador passam pelas rotas `/api/**`
-do portal. Os Route Handlers delegam a comunicação externa para `api/server`,
-enquanto componentes importam somente módulos de `api/client`.
+Mais detalhes em
+[`.claude/docs/frontend-architecture.md`](../../../.claude/docs/frontend-architecture.md).
 
 ## Requisitos
 
-- Node.js 24;
-- npm;
-- API local ou remota acessível.
+- Node.js 24 e npm;
+- API Rust acessível (local ou no CT).
 
 ## Configuração
 
 Crie `.env.local` sem versioná-lo:
 
 ```dotenv
-MIRAJ_OF_ICARUS_API_INTERNAL_URL=http://127.0.0.1:8080
+TOPH_API_INTERNAL_URL=http://127.0.0.1:8080
 NEXT_PUBLIC_TURNSTILE_SITE_KEY=SUA_CHAVE_PUBLICA
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-Em produção, `MIRAJ_OF_ICARUS_API_INTERNAL_URL` está definido no
-[`wrangler.jsonc`](wrangler.jsonc). Segredos não devem ser adicionados às
-variáveis `NEXT_PUBLIC_*`.
+Em produção no CT, `TOPH_API_INTERNAL_URL` aponta para `http://127.0.0.1:8080`
+e a site key pública é passada no build via `/etc/toph/build.env`. Segredos
+nunca entram em variáveis `NEXT_PUBLIC_*`.
 
 ## Executar localmente
 
@@ -88,9 +56,8 @@ npm ci
 npm run dev
 ```
 
-Abra `http://localhost:3000`. Para autenticação e dados reais, mantenha API,
-PostgreSQL e Redis em execução; consulte o
-[README de infraestrutura](../../../backend/infra/README.md).
+Abra `http://localhost:3000`. Para dados reais, mantenha a API e o SurrealDB em
+execução (veja [`backend/infra/README.md`](../../../backend/infra/README.md)).
 
 ## Validar
 
@@ -99,43 +66,34 @@ cd apps/portal/web
 npm run lint
 npm run typecheck
 npm run build
-npm run build:cloudflare
 ```
 
-Scripts de assets só devem ser executados quando as fontes correspondentes
-forem deliberadamente atualizadas:
-
-```bash
-npm run assets:prestige
-node scripts/process-branding.mjs
-```
-
-Revise os arquivos gerados antes de incluí-los em um commit.
+O build de produção no CT usa `TOPH_STANDALONE_BUILD=true npm run build` e gera
+`.next/standalone/`.
 
 ## Rotas do produto
 
-- `/{locale}`: landing page, em que `locale` é `pt`, `en` ou `es`;
-- `/{locale}/o-jogo`, `/{locale}/reinos` e `/{locale}/classes/[slug]`: conteúdo do jogo;
-- `/{locale}/entrar` e `/{locale}/criar-conta`: autenticação;
-- `/{locale}/cliente`: conta e personagens do jogador;
-- `/{locale}/painel`: administração protegida;
-- `/{locale}/download`: release pública do launcher;
-- `/{locale}/comunidade`, `/{locale}/shop` e `/{locale}/trade`: destinos do ecossistema.
+- `/{locale}`: landing page (`pt`, `en` ou `es`);
+- `/{locale}/o-jogo`, `/personagens`, `/skills`, `/classes/[slug]` e `/reinos`:
+  conteúdo do jogo;
+- `/entrar` e `/criar-conta`: autenticação;
+- `/conta`: área do jogador e personagens;
+- `/administracao`: painel admin protegido;
+- `/download`: release pública do launcher;
+- `/comunidade`, `/loja` e `/trocas`: destinos do ecossistema.
 
-## Build e publicação
+## Publicação
 
-`npm run build` valida o build Next.js. `npm run build:cloudflare` gera o Worker
-OpenNext e `npm run deploy:cloudflare` publica manualmente quando autorizado.
+O portal é implantado pelo Gitea Actions no CT do Toph, depois do CI verde no
+GitHub. O fluxo completo está em
+[`.claude/docs/deploy.md`](../../../.claude/docs/deploy.md).
 
-O fluxo normal usa `.github/workflows/portal-deploy.yml`: depois que a CI da
-mesma revisão passa em `main`, o portal é publicado como
-`miraj-of-icarus-portal` no domínio `mirajoficarus.com`.
+Scripts de assets só devem rodar quando as fontes correspondentes forem
+atualizadas:
 
-Secrets e variables necessários no GitHub:
+```bash
+npm run assets:prestige
+node scripts/process-branding.mjs <origem> <saida>
+```
 
-- secret `CLOUDFLARE_ACCOUNT_ID`;
-- secret `CLOUDFLARE_API_TOKEN`;
-- variable `CLOUDFLARE_TURNSTILE_SITE_KEY`.
-
-O portal não é hospedado no Lightsail em produção. O container presente no
-Compose existe para desenvolvimento local e validação do build standalone.
+Revise os arquivos gerados antes de commitar.

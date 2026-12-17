@@ -1,0 +1,20 @@
+[Unit]
+Description=Toph download service (R2 + Range)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=toph
+Group=toph
+WorkingDirectory=/opt/toph
+EnvironmentFile=/etc/toph/toph.env
+Environment=TOPH_BIND_ADDR=127.0.0.1:8082
+ExecStart=/opt/toph/bin/toph-download
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

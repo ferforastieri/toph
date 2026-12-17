@@ -1,7 +1,7 @@
 import "server-only";
 
-export const ACCESS_COOKIE = "miraj_of_icarus_access";
-export const REFRESH_COOKIE = "miraj_of_icarus_refresh";
+export const ACCESS_COOKIE = "toph_access";
+export const REFRESH_COOKIE = "toph_refresh";
 
 export type Account = {
   accountId: number;
@@ -17,7 +17,7 @@ export type Session = {
   account: Account;
 };
 
-export const apiUrl = process.env.MIRAJ_OF_ICARUS_API_INTERNAL_URL ??
+export const apiUrl = process.env.TOPH_API_INTERNAL_URL ??
   (process.env.NODE_ENV === "production"
-    ? "https://api.mirajoficarus.com"
+    ? "https://toph-api.vira.ia.br"
     : "http://127.0.0.1:8080");

@@ -6,10 +6,12 @@ if (( $# != 1 )); then
   exit 2
 fi
 
-readonly deploy_directory="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-docker compose \
-  --env-file "${deploy_directory}/.env.production" \
-  --env-file "${deploy_directory}/.release.env" \
-  -f "${deploy_directory}/compose.yml" \
-  -f "${deploy_directory}/compose.production.yml" \
-  run --rm --no-deps api admin promote "$1"
+readonly api_binary="${TOPH_API_BIN:-/opt/toph/bin/toph-api}"
+readonly env_file="${TOPH_ENV_FILE:-/etc/toph/toph.env}"
+
+if [[ $EUID -eq 0 && -r $env_file ]]; then
+  runuser -u toph -- bash -c \
+    'set -a; . "$1"; set +a; exec "$2" admin promote "$3"' _ "$env_file" "$api_binary" "$1"
+else
+  "$api_binary" admin promote "$1"
+fi

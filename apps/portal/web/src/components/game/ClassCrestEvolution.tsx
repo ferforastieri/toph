@@ -49,10 +49,10 @@ export function ClassCrestEvolution({ classId }: Props) {
       <div className="max-[780px]:mx-auto max-[780px]:max-w-xl">
         <p className="text-xs uppercase tracking-[.18em]" style={{ color: tier.color }}>{prestigeT(`tiers.${tier.id}.stage`)}</p>
         <div className="mt-2 flex items-end gap-5 max-[780px]:justify-center">
-          <strong className="font-miraj-of-icarus text-[clamp(4.8rem,10vw,8rem)] font-normal leading-[.78] text-white">{level}</strong>
+          <strong className="font-toph text-[clamp(4.8rem,10vw,8rem)] font-normal leading-[.78] text-white">{level}</strong>
           <div className="pb-1">
             <span className="block text-[.62rem] uppercase tracking-[.18em] text-[#9be2b5]">{classesT("level", { level })}</span>
-            <h3 className="mt-1 font-miraj-of-icarus text-[clamp(2rem,4vw,3.5rem)] leading-none text-[#f4efdc]">{prestigeT(`tiers.${tier.id}.name`)}</h3>
+            <h3 className="mt-1 font-toph text-[clamp(2rem,4vw,3.5rem)] leading-none text-[#f4efdc]">{prestigeT(`tiers.${tier.id}.name`)}</h3>
           </div>
         </div>
         <p className="mt-6 text-base leading-7 text-[#d4dfd7]">{prestigeT(`tiers.${tier.id}.description`)}</p>

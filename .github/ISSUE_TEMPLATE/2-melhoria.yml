@@ -1,0 +1,24 @@
+name: Melhoria
+description: Evolução do que já existe (UX, desempenho, qualidade, processo).
+labels: ["tipo: melhoria"]
+body:
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: O que existe hoje e a motivação da melhoria.
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: Resultado esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Critérios de aceite
+    validations:
+      required: true

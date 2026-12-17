@@ -1,4 +1,4 @@
-name: miraj-of-icarus
+name: toph
 
 x-logging: &default-logging
   driver: json-file
@@ -7,134 +7,103 @@ x-logging: &default-logging
     max-file: "3"
 
 services:
-  postgres:
-    image: postgres:18.4-bookworm
+  surrealdb:
+    image: surrealdb/surrealdb:v4.1.1
     restart: unless-stopped
+    command: ["start", "surrealkv:/data/toph.db"]
     environment:
-      POSTGRES_DB: miraj-of-icarus
-      POSTGRES_USER: miraj-of-icarus
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/infra/.env}
+      SURREAL_USER: ${SURREALDB_USERNAME:-root}
+      SURREAL_PASS: ${SURREALDB_PASSWORD:?Set SURREALDB_PASSWORD in backend/infra/.env}
+      SURREAL_LOG: info
     volumes:
-      - postgres-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U miraj-of-icarus -d miraj-of-icarus"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks: [backend]
-    logging: *default-logging
-
-  redis:
-    image: redis:8.8.1-alpine3.23
-    restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
-    volumes:
-      - redis-data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      - surrealdb-data:/data
     networks: [backend]
     logging: *default-logging
 
   api:
-    image: miraj-of-icarus-api:${MIRAJ_OF_ICARUS_IMAGE_TAG:?Set MIRAJ_OF_ICARUS_IMAGE_TAG in backend/infra/.env}
+    image: toph-api:${TOPH_IMAGE_TAG:?Set TOPH_IMAGE_TAG in backend/infra/.env}
     build:
       context: ../..
-      dockerfile: backend/api/Dockerfile
+      dockerfile: backend/services/api/Dockerfile
     restart: unless-stopped
     environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__Database: Host=postgres;Port=5432;Database=miraj-of-icarus;Username=miraj-of-icarus;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
-      Cache__ConnectionString: redis:6379
-      ClientReleases__ChannelManifestUrl: ${MIRAJ_OF_ICARUS_RELEASE_CHANNEL_URL:-https://downloads.mirajoficarus.com/channels/alpha.json}
-      DownloadAuthorization__SigningKey: ${DOWNLOAD_AUTHORIZATION_SIGNING_KEY:?Set DOWNLOAD_AUTHORIZATION_SIGNING_KEY in backend/infra/.env}
-      Turnstile__SecretKey: ${TURNSTILE_SECRET_KEY:?Set TURNSTILE_SECRET_KEY in backend/infra/.env}
-      Database__ApplyMigrations: "true"
-      GameServers__0__Id: miraj-of-icarus-alpha
-      GameServers__0__Name: Miraj of Icarus Alpha
-      GameServers__0__Region: BR
-      GameServers__0__LoginEndpoint: ${MIRAJ_OF_ICARUS_PUBLIC_LOGIN_URL:-http://localhost:8081}
-      GameServers__0__Available: "true"
+      TOPH_ENVIRONMENT: ${TOPH_ENVIRONMENT:-development}
+      TOPH_BIND_ADDR: 0.0.0.0:8080
+      SURREALDB_ENDPOINT: ws://surrealdb:8000
+      SURREALDB_NAMESPACE: toph
+      SURREALDB_DATABASE: toph
+      SURREALDB_USERNAME: ${SURREALDB_USERNAME:-root}
+      SURREALDB_PASSWORD: ${SURREALDB_PASSWORD:?Set SURREALDB_PASSWORD in backend/infra/.env}
+      GAME_TICKET_SIGNING_KEY: ${GAME_TICKET_SIGNING_KEY:?Set GAME_TICKET_SIGNING_KEY in backend/infra/.env}
+      DOWNLOAD_AUTHORIZATION_SIGNING_KEY: ${DOWNLOAD_AUTHORIZATION_SIGNING_KEY:?Set DOWNLOAD_AUTHORIZATION_SIGNING_KEY in backend/infra/.env}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      CLIENT_RELEASE_CHANNEL_URL: ${TOPH_RELEASE_CHANNEL_URL:-http://download:8082/channels/alpha.json}
+      GAME_SERVER_ID: toph-alpha
+      GAME_SERVER_NAME: Toph Alpha
+      GAME_SERVER_REGION: BR
+      GAME_SERVER_LOGIN_ENDPOINT: ${TOPH_PUBLIC_GAME_URL:-ws://localhost:8081/ws}
+      GAME_SERVER_AVAILABLE: "true"
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+      - surrealdb
     ports:
-      - "${MIRAJ_OF_ICARUS_BIND_ADDRESS:-127.0.0.1}:8080:8080"
+      - "${TOPH_BIND_ADDRESS:-127.0.0.1}:8080:8080"
     healthcheck:
-      test: ["CMD", "/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health/live HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health/live"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks: [backend]
     logging: *default-logging
 
-  main-server:
-    image: miraj-of-icarus-main-server:${MIRAJ_OF_ICARUS_IMAGE_TAG:?Set MIRAJ_OF_ICARUS_IMAGE_TAG in backend/infra/.env}
+  game:
+    image: toph-game:${TOPH_IMAGE_TAG:?Set TOPH_IMAGE_TAG in backend/infra/.env}
     build:
       context: ../..
-      dockerfile: backend/game-server/services/coordinator/MirajOfIcarus.MainServer/Dockerfile
+      dockerfile: backend/services/game/Dockerfile
     restart: unless-stopped
     environment:
-      Cache__ConnectionString: redis:6379
-      Internal__ServiceKey: ${GAME_SERVICE_KEY:?Set GAME_SERVICE_KEY in backend/infra/.env}
-      Server__Id: miraj-of-icarus-alpha
-      Lobby__Endpoint: ${MIRAJ_OF_ICARUS_PUBLIC_LOBBY_URL:?Set MIRAJ_OF_ICARUS_PUBLIC_LOBBY_URL in backend/infra/.env}
+      TOPH_ENVIRONMENT: ${TOPH_ENVIRONMENT:-development}
+      TOPH_BIND_ADDR: 0.0.0.0:8081
+      SURREALDB_ENDPOINT: ws://surrealdb:8000
+      SURREALDB_NAMESPACE: toph
+      SURREALDB_DATABASE: toph
+      SURREALDB_USERNAME: ${SURREALDB_USERNAME:-root}
+      SURREALDB_PASSWORD: ${SURREALDB_PASSWORD:?Set SURREALDB_PASSWORD in backend/infra/.env}
+      GAME_TICKET_SIGNING_KEY: ${GAME_TICKET_SIGNING_KEY:?Set GAME_TICKET_SIGNING_KEY in backend/infra/.env}
+      GAME_SERVER_ID: toph-alpha
+      WORLD_ID: ${WORLD_ID:-verdalva}
+      TICK_RATE_HZ: ${TICK_RATE_HZ:-20}
     depends_on:
-      redis:
-        condition: service_healthy
+      - surrealdb
+    ports:
+      - "${TOPH_BIND_ADDRESS:-127.0.0.1}:8081:8081"
     healthcheck:
-      test: ["CMD", "/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/health/live"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks: [backend]
     logging: *default-logging
 
-  login-server:
-    image: miraj-of-icarus-login-server:${MIRAJ_OF_ICARUS_IMAGE_TAG:?Set MIRAJ_OF_ICARUS_IMAGE_TAG in backend/infra/.env}
+  download:
+    image: toph-download:${TOPH_IMAGE_TAG:?Set TOPH_IMAGE_TAG in backend/infra/.env}
     build:
       context: ../..
-      dockerfile: backend/game-server/services/login/MirajOfIcarus.LoginServer/Dockerfile
+      dockerfile: backend/services/download/Dockerfile
     restart: unless-stopped
     environment:
-      Cache__ConnectionString: redis:6379
-      Main__Endpoint: http://main-server:8080
-      Main__ServiceKey: ${GAME_SERVICE_KEY:?Set GAME_SERVICE_KEY in backend/infra/.env}
-    depends_on:
-      main-server:
-        condition: service_healthy
+      TOPH_ENVIRONMENT: ${TOPH_ENVIRONMENT:-development}
+      TOPH_BIND_ADDR: 0.0.0.0:8082
+      DOWNLOAD_AUTHORIZATION_SIGNING_KEY: ${DOWNLOAD_AUTHORIZATION_SIGNING_KEY:?Set DOWNLOAD_AUTHORIZATION_SIGNING_KEY in backend/infra/.env}
+      R2_ENDPOINT: ${R2_ENDPOINT:-}
+      R2_BUCKET: ${R2_BUCKET:-toph-releases}
+      R2_REGION: ${R2_REGION:-auto}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
     ports:
-      - "${MIRAJ_OF_ICARUS_BIND_ADDRESS:-127.0.0.1}:8081:8080"
+      - "${TOPH_BIND_ADDRESS:-127.0.0.1}:8082:8082"
     healthcheck:
-      test: ["CMD", "/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks: [backend]
-    logging: *default-logging
-
-  lobby-server:
-    image: miraj-of-icarus-lobby-server:${MIRAJ_OF_ICARUS_IMAGE_TAG:?Set MIRAJ_OF_ICARUS_IMAGE_TAG in backend/infra/.env}
-    build:
-      context: ../..
-      dockerfile: backend/game-server/services/lobby/MirajOfIcarus.LobbyServer/Dockerfile
-    restart: unless-stopped
-    environment:
-      ConnectionStrings__Database: Host=postgres;Port=5432;Database=miraj-of-icarus;Username=miraj-of-icarus;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
-      Cache__ConnectionString: redis:6379
-    depends_on:
-      api:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    ports:
-      - "${MIRAJ_OF_ICARUS_BIND_ADDRESS:-127.0.0.1}:8083:8080"
-    healthcheck:
-      test: ["CMD", "/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8082/health/live"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -142,7 +111,7 @@ services:
     logging: *default-logging
 
   portal:
-    image: miraj-of-icarus-portal:${MIRAJ_OF_ICARUS_IMAGE_TAG:?Set MIRAJ_OF_ICARUS_IMAGE_TAG in backend/infra/.env}
+    image: toph-portal:${TOPH_IMAGE_TAG:?Set TOPH_IMAGE_TAG in backend/infra/.env}
     build:
       context: ../..
       dockerfile: apps/portal/web/Dockerfile
@@ -153,7 +122,7 @@ services:
       api:
         condition: service_healthy
     environment:
-      MIRAJ_OF_ICARUS_API_INTERNAL_URL: http://api:8080
+      TOPH_API_INTERNAL_URL: http://api:8080
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:
@@ -169,5 +138,4 @@ networks:
     driver: bridge
 
 volumes:
-  postgres-data:
-  redis-data:
+  surrealdb-data:

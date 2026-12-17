@@ -16,7 +16,7 @@
   --color-ancient-gold: #b99a5b;
   --color-danger: #a34247;
   --font-display: "Marcellus";
-  --font-miraj-of-icarus: "Marcellus";
+  --font-toph: "Marcellus";
   --animate-hero-arrival: hero-arrival 2.2s cubic-bezier(.2,.7,.2,1) both;
 }
 
@@ -30,10 +30,10 @@
   html {
     scroll-behavior: smooth;
     background: #101417;
-    cursor: url("/media/branding/miraj-jade-cursor-pointer.png") 3 3, auto;
+    cursor: url("/media/branding/toph-jade-cursor-pointer.png") 3 3, auto;
   }
   a, button, label, select, summary, [role="button"] {
-    cursor: url("/media/branding/miraj-jade-cursor-pointer.png") 3 3, pointer;
+    cursor: url("/media/branding/toph-jade-cursor-pointer.png") 3 3, pointer;
   }
   input, textarea, [contenteditable="true"] { cursor: text; }
   body {
@@ -87,7 +87,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    background: url("/media/branding/miraj-jade-cursor-pointer.png") left top / contain no-repeat;
+    background: url("/media/branding/toph-jade-cursor-pointer.png") left top / contain no-repeat;
     transform-origin: 10% 8%;
     filter: drop-shadow(0 1px 2px rgb(2 19 15 / .65));
     transition: transform 90ms ease-out, filter 90ms ease-out;
@@ -101,7 +101,7 @@
 }
 
 @layer components {
-  .miraj-page {
+  .toph-page {
     display: flex;
     min-height: 100svh;
     flex-direction: column;
@@ -109,11 +109,11 @@
     background: #101417 url("/media/portal-hero-v3.png") center top / cover fixed no-repeat;
   }
 
-  .miraj-page > footer {
+  .toph-page > footer {
     margin-top: auto;
   }
 
-  .miraj-page-hero {
+  .toph-page-hero {
     position: relative;
     isolation: isolate;
     display: grid;
@@ -122,7 +122,7 @@
     overflow: hidden;
   }
 
-  .miraj-dark-section {
+  .toph-dark-section {
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -132,7 +132,7 @@
     color: #edf1e7;
   }
 
-  .miraj-dark-section::before {
+  .toph-dark-section::before {
     position: absolute;
     inset: 0;
     z-index: -1;
@@ -141,20 +141,20 @@
     opacity: 1;
   }
 
-  .miraj-scene-classes {
+  .toph-scene-classes {
     background:
       linear-gradient(90deg, rgb(8 13 15 / 78%), rgb(10 14 16 / 42%), rgb(8 13 15 / 78%)),
       url("/media/landing/classes-hall-v1.webp") center / cover no-repeat;
   }
 
-  .miraj-scene-citadel {
+  .toph-scene-citadel {
     background:
       linear-gradient(90deg, rgb(8 13 15 / 76%), rgb(10 14 16 / 38%), rgb(8 13 15 / 76%)),
       url("/media/portal-hero-v3.png") center / cover no-repeat;
   }
 
-  .miraj-page-heading {
-    font-family: var(--font-miraj-of-icarus);
+  .toph-page-heading {
+    font-family: var(--font-toph);
     font-size: clamp(2.5rem, 4.8vw, 4.75rem);
     font-weight: 600;
     line-height: .88;
@@ -162,7 +162,7 @@
     text-shadow: 0 4px 16px rgb(3 18 16 / 72%);
   }
 
-  .miraj-glass-card,
+  .toph-glass-card,
   .jade-card {
     border: 34px solid transparent;
     border-image-source: url("/media/game-ui/jade/panel-card.png");
@@ -178,9 +178,9 @@
     padding: clamp(1.25rem, 2.4vw, 2rem);
   }
 
-  .miraj-button {
-    --miraj-button-state: url("/media/game-ui/jade/button-default.png");
-    background-image: var(--miraj-button-state), url("/media/game-ui/jade/button-default.png");
+  .toph-button {
+    --toph-button-state: url("/media/game-ui/jade/button-default.png");
+    background-image: var(--toph-button-state), url("/media/game-ui/jade/button-default.png");
     background-position: center;
     background-repeat: no-repeat;
     background-size: 100% 100%;
@@ -192,42 +192,42 @@
     white-space: nowrap;
   }
 
-  .miraj-button:hover,
-  .miraj-button:focus-visible,
-  .miraj-button[aria-selected="true"],
-  .miraj-button[aria-current="page"] {
-    --miraj-button-state: url("/media/game-ui/jade/button-focused.png");
+  .toph-button:hover,
+  .toph-button:focus-visible,
+  .toph-button[aria-selected="true"],
+  .toph-button[aria-current="page"] {
+    --toph-button-state: url("/media/game-ui/jade/button-focused.png");
   }
 
-  .miraj-button:active {
-    --miraj-button-state: url("/media/game-ui/jade/button-pressed.png");
+  .toph-button:active {
+    --toph-button-state: url("/media/game-ui/jade/button-pressed.png");
   }
 
-  .miraj-button:disabled,
-  .miraj-button[aria-disabled="true"] {
-    --miraj-button-state: url("/media/game-ui/jade/button-disabled.png");
+  .toph-button:disabled,
+  .toph-button[aria-disabled="true"] {
+    --toph-button-state: url("/media/game-ui/jade/button-disabled.png");
   }
 
-  .miraj-nav-dropdown:hover > button,
-  .miraj-nav-dropdown:has(> button:focus-visible) > button,
-  .miraj-nav-dropdown:has(.miraj-nav-menu:focus-within) > button {
-    --miraj-button-state: url("/media/game-ui/jade/button-focused.png");
+  .toph-nav-dropdown:hover > button,
+  .toph-nav-dropdown:has(> button:focus-visible) > button,
+  .toph-nav-dropdown:has(.toph-nav-menu:focus-within) > button {
+    --toph-button-state: url("/media/game-ui/jade/button-focused.png");
   }
 
-  .miraj-nav-menu {
+  .toph-nav-menu {
     display: none;
     transform-origin: top center;
     filter: drop-shadow(0 14px 13px rgb(1 15 12 / 62%));
   }
 
-  .miraj-nav-dropdown:hover > .miraj-nav-menu,
-  .miraj-nav-dropdown:has(> button:focus-visible) > .miraj-nav-menu,
-  .miraj-nav-dropdown:has(.miraj-nav-menu:focus-within) > .miraj-nav-menu {
+  .toph-nav-dropdown:hover > .toph-nav-menu,
+  .toph-nav-dropdown:has(> button:focus-visible) > .toph-nav-menu,
+  .toph-nav-dropdown:has(.toph-nav-menu:focus-within) > .toph-nav-menu {
     display: grid;
-    animation: miraj-menu-open 140ms ease-out both;
+    animation: toph-menu-open 140ms ease-out both;
   }
 
-  .miraj-nav-menu::before {
+  .toph-nav-menu::before {
     position: absolute;
     top: 1px;
     left: 50%;
@@ -239,7 +239,7 @@
     transform: translateX(-50%);
   }
 
-  .miraj-nav-menu::after {
+  .toph-nav-menu::after {
     position: absolute;
     top: 15px;
     left: 50%;
@@ -252,11 +252,11 @@
     transform: translateX(-50%) rotate(45deg);
   }
 
-  .miraj-nav-menu > .miraj-button + .miraj-button {
+  .toph-nav-menu > .toph-button + .toph-button {
     margin-top: 2px;
   }
 
-  .miraj-mobile-nav__trigger {
+  .toph-mobile-nav__trigger {
     position: relative;
     display: grid;
     width: 58px;
@@ -267,10 +267,10 @@
     border-radius: 50%;
     background: radial-gradient(circle at 50% 34%, #229465, #07523d 55%, #021d18 82%);
     box-shadow: inset 0 0 0 4px rgb(3 35 28 / 76%), 0 0 0 4px rgb(57 210 126 / 18%), 0 0 24px rgb(49 224 131 / 72%), 0 8px 24px rgb(1 15 12 / 72%);
-    animation: miraj-mobile-trigger-glow 2.2s ease-in-out infinite;
+    animation: toph-mobile-trigger-glow 2.2s ease-in-out infinite;
   }
 
-  .miraj-mobile-nav__trigger::before {
+  .toph-mobile-nav__trigger::before {
     position: absolute;
     inset: -8px;
     border: 1px solid rgb(102 240 163 / 48%);
@@ -280,7 +280,7 @@
     pointer-events: none;
   }
 
-  .miraj-mobile-nav__trigger span {
+  .toph-mobile-nav__trigger span {
     display: block;
     width: 22px;
     height: 2px;
@@ -288,9 +288,9 @@
     box-shadow: 0 0 7px rgb(152 255 196 / 86%);
   }
 
-  .miraj-mobile-nav__trigger span:nth-child(2) { width: 15px; justify-self: end; }
+  .toph-mobile-nav__trigger span:nth-child(2) { width: 15px; justify-self: end; }
 
-  @keyframes miraj-mobile-trigger-glow {
+  @keyframes toph-mobile-trigger-glow {
     0%, 100% {
       box-shadow: inset 0 0 0 4px rgb(3 35 28 / 76%), 0 0 0 4px rgb(57 210 126 / 16%), 0 0 18px rgb(49 224 131 / 58%), 0 8px 24px rgb(1 15 12 / 72%);
     }
@@ -299,7 +299,7 @@
     }
   }
 
-  .miraj-mobile-sheet__backdrop {
+  .toph-mobile-sheet__backdrop {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -307,10 +307,10 @@
     border: 0;
     background: rgb(1 13 11 / 78%);
     backdrop-filter: blur(3px);
-    animation: miraj-backdrop-open 180ms ease-out both;
+    animation: toph-backdrop-open 180ms ease-out both;
   }
 
-  .miraj-mobile-sheet {
+  .toph-mobile-sheet {
     position: absolute;
     right: 0;
     bottom: 0;
@@ -325,12 +325,12 @@
     box-shadow: 0 -24px 60px rgb(1 13 10 / 76%), inset 0 1px rgb(239 223 168 / 18%);
     transition: transform 180ms ease-out;
     will-change: transform;
-    animation: miraj-sheet-open 260ms cubic-bezier(.2,.78,.2,1) both;
+    animation: toph-sheet-open 260ms cubic-bezier(.2,.78,.2,1) both;
   }
 
-  .miraj-mobile-sheet[data-dragging="true"] { transition: none; }
+  .toph-mobile-sheet[data-dragging="true"] { transition: none; }
 
-  .miraj-mobile-sheet__drag-handle {
+  .toph-mobile-sheet__drag-handle {
     display: grid;
     min-height: 28px;
     flex: 0 0 auto;
@@ -339,7 +339,7 @@
     user-select: none;
   }
 
-  .miraj-mobile-sheet__drag-handle span {
+  .toph-mobile-sheet__drag-handle span {
     display: block;
     width: 48px;
     height: 5px;
@@ -349,7 +349,7 @@
     box-shadow: 0 1px 5px rgb(1 14 11 / 65%), 0 0 8px rgb(75 206 133 / 22%);
   }
 
-  .miraj-mobile-sheet__close {
+  .toph-mobile-sheet__close {
     min-height: 40px;
     width: 108px;
     padding-inline: 1.25rem;
@@ -359,8 +359,8 @@
     text-transform: uppercase;
   }
 
-  .miraj-mobile-sheet__link,
-  .miraj-mobile-sheet__account {
+  .toph-mobile-sheet__link,
+  .toph-mobile-sheet__account {
     display: grid;
     min-height: 50px;
     place-items: center;
@@ -372,21 +372,21 @@
     text-transform: uppercase;
   }
 
-  .miraj-mobile-sheet__account--primary {
+  .toph-mobile-sheet__account--primary {
     color: #e8d795;
   }
 
-  @keyframes miraj-menu-open {
+  @keyframes toph-menu-open {
     from { opacity: 0; transform: translateX(-50%) translateY(-5px) scale(.97); }
     to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
   }
 
-  @keyframes miraj-sheet-open {
+  @keyframes toph-sheet-open {
     from { opacity: .72; translate: 0 100%; }
     to { opacity: 1; translate: 0 0; }
   }
 
-  @keyframes miraj-backdrop-open {
+  @keyframes toph-backdrop-open {
     from { opacity: 0; }
     to { opacity: 1; }
   }

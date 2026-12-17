@@ -22,13 +22,13 @@ export default function DownloadPage() {
   const release = releaseQuery.data ?? null;
 
   return (
-    <div className="miraj-page">
-      <section className="miraj-page-hero px-6 pb-12 pt-52 text-center max-[700px]:px-4 max-[700px]:pt-28">
+    <div className="toph-page">
+      <section className="toph-page-hero px-6 pb-12 pt-52 text-center max-[700px]:px-4 max-[700px]:pt-28">
         <WaterBackdrop />
         <SiteHeader />
         <div className="w-[min(850px,100%)]">
-          <p className="font-miraj-of-icarus text-xs uppercase tracking-[.24em] text-[#a9e9c4]">{t("kicker")}</p>
-          <h1 className="miraj-page-heading mt-4">{t("title")}</h1>
+          <p className="font-toph text-xs uppercase tracking-[.24em] text-[#a9e9c4]">{t("kicker")}</p>
+          <h1 className="toph-page-heading mt-4">{t("title")}</h1>
           <p className="mx-auto mt-7 max-w-2xl text-lg leading-8 text-[#d9e5da]">{t("description")}</p>
           <div className="mx-auto mt-10 grid w-full max-w-[620px] grid-cols-2 gap-3 max-[700px]:grid-cols-1">
             {release ? <a className={`${buttonStyles("primary", true)} w-full !min-w-0`} href={release.launcherUrl}>{t("downloadLauncher")}</a> : <span className={`${buttonStyles("primary", true)} w-full !min-w-0`} aria-disabled="true">{t("preparing")}</span>}

@@ -4,16 +4,16 @@ import type { Locale } from "@/i18n/routing";
 import { localeDetails, pathnames, routing } from "@/i18n/routing";
 
 export const siteConfig = {
-  name: "Miraj of Icarus",
-  url: "https://mirajoficarus.com",
+  name: "Toph",
+  url: "https://toph.vira.ia.br",
   defaultDescription:
-    "Portal oficial de Miraj of Icarus, um MMORPG de fantasia. Conheça as classes e os reinos, crie sua conta e acompanhe o desenvolvimento.",
+    "Portal oficial de Toph, um MMORPG de fantasia. Conheça as classes e os reinos, crie sua conta e acompanhe o desenvolvimento.",
   socialImage: {
-    url: "/media/social/miraj-of-icarus-og.jpg",
+    url: "/media/social/toph-og.jpg",
     width: 1200,
     height: 630,
     type: "image/jpeg",
-    alt: "Miraj of Icarus: um aventureiro alado contempla a cidadela dos reinos",
+    alt: "Toph: um aventureiro alado contempla a cidadela dos reinos",
   },
 } as const;
 

@@ -19,7 +19,7 @@ export function SectionTitlePlaque({ title, titleId, description, className }: S
         <div className="relative z-10 -mx-1 w-[clamp(250px,34vw,430px)] shrink-0">
           <Image className="h-auto w-full" src="/media/game-ui/jade/section-title-center-v1.png" alt="" width={900} height={199} sizes="(max-width: 700px) 250px, 430px" aria-hidden="true" />
           <div className="absolute inset-x-[17%] inset-y-[20%] flex items-center justify-center [text-shadow:0_2px_4px_#010d0b,0_0_10px_#010d0b]">
-            <h2 id={titleId} className="font-miraj-of-icarus text-[clamp(1rem,2.1vw,1.75rem)] font-semibold uppercase leading-none tracking-[.04em] text-[#f8f1d7]">{title}</h2>
+            <h2 id={titleId} className="font-toph text-[clamp(1rem,2.1vw,1.75rem)] font-semibold uppercase leading-none tracking-[.04em] text-[#f8f1d7]">{title}</h2>
           </div>
         </div>
 
