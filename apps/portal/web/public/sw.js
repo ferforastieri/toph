@@ -5,7 +5,7 @@ const PRECACHE_URLS = [
   "/es/sin-conexion",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
-  "/media/branding/toph-mj-mark-jade.png",
+  "/media/branding/toph-mark-jade.png",
   "/fonts/marcellus-regular.ttf",
 ];
 

@@ -26,7 +26,7 @@ export default async function OfflinePage({ params }: Props) {
         <section className="flex w-[min(720px,100%)] flex-col items-center">
         <Image
           className="mb-8 h-40 w-40 object-contain drop-shadow-[0_0_28px_rgba(40,185,111,.35)]"
-          src="/media/branding/toph-mj-mark-jade.png"
+          src="/media/branding/toph-mark-jade.png"
           alt=""
           width={1052}
           height={1167}

@@ -60,7 +60,7 @@ export function SiteHeader() {
 
         <Link className="absolute -top-[72px] left-1/2 z-30 grid h-[214px] w-[180px] -translate-x-1/2 place-items-center max-[1050px]:-top-[58px] max-[1050px]:h-[190px] max-[1050px]:w-[160px] max-[900px]:hidden" href={routes.home} aria-label={t("homeAria")}>
           <Image className="absolute left-1/2 top-1/2 h-[86%] w-[86%] -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_10px_14px_rgba(2,24,20,.62)]" src="/media/branding/toph-header-medallion.png" alt="" width={983} height={1204} priority />
-          <Image className="relative z-10 h-[82%] w-[82%] object-contain drop-shadow-[0_8px_7px_rgba(2,24,20,.78)]" src="/media/branding/toph-mj-mark-jade.png" alt="" width={1052} height={1167} priority />
+          <Image className="relative z-10 h-[82%] w-[82%] object-contain drop-shadow-[0_8px_7px_rgba(2,24,20,.78)]" src="/media/branding/toph-mark-jade.png" alt="" width={1052} height={1167} priority />
         </Link>
 
         <div className="col-start-3 flex min-w-0 items-center max-[900px]:hidden">

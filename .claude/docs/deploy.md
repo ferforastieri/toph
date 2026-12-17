@@ -31,7 +31,7 @@ API R2 usa credenciais S3 próprias.
 | `toph-api` | systemd, `/opt/toph/bin/toph-api` | `127.0.0.1:8080` |
 | `toph-game` | systemd, `/opt/toph/bin/toph-game` | `127.0.0.1:8081` |
 | `toph-download` | systemd, `/opt/toph/bin/toph-download` | `127.0.0.1:8082` |
-| `toph-web` | systemd, Node em `/opt/toph/portal/server.js` | `127.0.0.1:3000` |
+| `toph-web` | systemd, Node em `/opt/toph/portal/server.js` (`HOSTNAME=localhost` + `NODE_OPTIONS=--dns-result-order=ipv4first`) | `127.0.0.1:3000` |
 
 Arquivos e permissões:
 
@@ -42,6 +42,12 @@ Arquivos e permissões:
 - build do portal: `/etc/toph/build.env` legível pelo runner com
   `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_SITE_URL` e
   `TOPH_STANDALONE_BUILD=true`;
+- `toph-web` usa `HOSTNAME=localhost` e `NODE_OPTIONS=--dns-result-order=ipv4first`:
+  o Next standalone usa `HOSTNAME` como origem das rewrites internas e
+  `localhost` no `request.url`; com `HOSTNAME=127.0.0.1` as rotas localizadas
+  (`/en/sign-in`, `/es/iniciar-sesion`, `/pt/sem-conexao`) viram rewrite
+  externa para `https://localhost:3000` e retornam 500. O `NODE_OPTIONS`
+  mantém o bind em `127.0.0.1` para o túnel e o health check;
 - units systemd de referência em `backend/infra/systemd/` (instaladas no CT
   como `toph-api`, `toph-game`, `toph-download` e `toph-web`);
 - runner `act_runner` (`toph-ct100`) com label `toph`; o usuário `toph` pode

@@ -11,7 +11,10 @@ WorkingDirectory=/opt/toph/portal
 EnvironmentFile=/etc/toph/toph.env
 Environment=NODE_ENV=production
 Environment=PORT=3000
-Environment=HOSTNAME=127.0.0.1
+# HOSTNAME=localhost alinha as rewrites internas do Next/next-intl ao
+# request.url; --dns-result-order=ipv4first mantém o bind em 127.0.0.1.
+Environment=HOSTNAME=localhost
+Environment=NODE_OPTIONS=--dns-result-order=ipv4first
 Environment=NEXT_TELEMETRY_DISABLED=1
 ExecStart=/usr/bin/node /opt/toph/portal/server.js
 Restart=always
