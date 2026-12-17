@@ -64,7 +64,7 @@ jobs:
           fi
 
           git reset --hard origin/main
-          git clean -fd
+          git clean -fd -e /bin -e /portal
 
           echo "Commit atual: $(git rev-parse --short HEAD)"
 
@@ -178,7 +178,7 @@ jobs:
           set -euo pipefail
 
           echo "DEPLOY_STARTED=yes" >> "$GITHUB_ENV"
-          cd "$APP_DIR"
+          cd "$APP_DIR/backend"
 
           if [ -f /opt/cargo/env ]; then
             # shellcheck disable=SC1091
@@ -209,10 +209,10 @@ jobs:
           export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
 
           cargo build --release --locked -p toph-api -p toph-game -p toph-download
-          install -d -m 0755 bin
-          install -m 0755 target/release/toph-api target/release/toph-game target/release/toph-download bin/
+          install -d -m 0755 "$APP_DIR/bin"
+          install -m 0755 target/release/toph-api target/release/toph-game target/release/toph-download "$APP_DIR/bin/"
 
-          cd apps/portal/web
+          cd "$APP_DIR/apps/portal/web"
           if [ -f /etc/toph/build.env ]; then
             set -a
             # shellcheck disable=SC1091
@@ -310,9 +310,9 @@ jobs:
             echo "Falha no git reset. Intervenção manual necessária."
             exit 1
           fi
-          git -C "$APP_DIR" clean -fd
+          git -C "$APP_DIR" clean -fd -e /bin -e /portal
 
-          cd "$APP_DIR"
+          cd "$APP_DIR/backend"
           if [ -f /opt/cargo/env ]; then
             # shellcheck disable=SC1091
             source /opt/cargo/env
@@ -345,12 +345,12 @@ jobs:
             echo "Falha no build do rollback. Intervenção manual necessária."
             exit 1
           fi
-          if ! install -m 0755 target/release/toph-api target/release/toph-game target/release/toph-download bin/; then
+          if ! install -d -m 0755 "$APP_DIR/bin" || ! install -m 0755 target/release/toph-api target/release/toph-game target/release/toph-download "$APP_DIR/bin/"; then
             echo "Falha ao instalar binários do rollback. Intervenção manual necessária."
             exit 1
           fi
 
-          cd apps/portal/web
+          cd "$APP_DIR/apps/portal/web"
           if [ -f /etc/toph/build.env ]; then
             set -a
             # shellcheck disable=SC1091
