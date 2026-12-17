@@ -70,6 +70,8 @@ jobs:
 
       - name: Wait for GitHub CI
         shell: bash
+        env:
+          CI_GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
         run: |
           set -euo pipefail
 
