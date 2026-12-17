@@ -165,7 +165,7 @@ jobs:
             fi
           done
 
-          if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2>/dev/null; then
+          if [ "$(id -u)" -ne 0 ] && ! sudo -n -l >/dev/null 2>&1; then
             echo "O runner precisa de sudo sem senha para reiniciar os serviços."
             exit 1
           fi
@@ -205,9 +205,15 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
 
-          rm -rf .next/standalone/.next/static .next/standalone/public
-          cp -r .next/static .next/standalone/.next/static
-          cp -r public .next/standalone/public
+          rm -rf "$APP_DIR/portal.new" "$APP_DIR/portal.old"
+          cp -a .next/standalone "$APP_DIR/portal.new"
+          rm -rf "$APP_DIR/portal.new/.next/static" "$APP_DIR/portal.new/public"
+          mkdir -p "$APP_DIR/portal.new/.next"
+          cp -a .next/static "$APP_DIR/portal.new/.next/static"
+          cp -a public "$APP_DIR/portal.new/public"
+          if [ -d "$APP_DIR/portal" ]; then mv "$APP_DIR/portal" "$APP_DIR/portal.old"; fi
+          mv "$APP_DIR/portal.new" "$APP_DIR/portal"
+          rm -rf "$APP_DIR/portal.old"
 
       - name: Restart and health check
         shell: bash
@@ -222,8 +228,12 @@ jobs:
             fi
           }
 
-          # shellcheck disable=SC2086
-          as_root systemctl restart $(for s in $SERVICES; do printf '%s.service ' "$s"; done)
+          if [ -x /usr/local/sbin/toph-deploy ]; then
+            as_root /usr/local/sbin/toph-deploy
+          else
+            # shellcheck disable=SC2086
+            as_root systemctl restart $(for s in $SERVICES; do printf '%s.service ' "$s"; done)
+          fi
 
           healthy=no
           for attempt in $(seq 1 40); do
@@ -317,12 +327,22 @@ jobs:
             echo "Falha no build do portal no rollback. Intervenção manual necessária."
             exit 1
           fi
-          rm -rf .next/standalone/.next/static .next/standalone/public
-          cp -r .next/static .next/standalone/.next/static
-          cp -r public .next/standalone/public
+          rm -rf "$APP_DIR/portal.new" "$APP_DIR/portal.old"
+          cp -a .next/standalone "$APP_DIR/portal.new"
+          rm -rf "$APP_DIR/portal.new/.next/static" "$APP_DIR/portal.new/public"
+          mkdir -p "$APP_DIR/portal.new/.next"
+          cp -a .next/static "$APP_DIR/portal.new/.next/static"
+          cp -a public "$APP_DIR/portal.new/public"
+          if [ -d "$APP_DIR/portal" ]; then mv "$APP_DIR/portal" "$APP_DIR/portal.old"; fi
+          mv "$APP_DIR/portal.new" "$APP_DIR/portal"
+          rm -rf "$APP_DIR/portal.old"
 
-          # shellcheck disable=SC2086
-          as_root systemctl restart $(for s in $SERVICES; do printf '%s.service ' "$s"; done)
+          if [ -x /usr/local/sbin/toph-deploy ]; then
+            as_root /usr/local/sbin/toph-deploy
+          else
+            # shellcheck disable=SC2086
+            as_root systemctl restart $(for s in $SERVICES; do printf '%s.service ' "$s"; done)
+          fi
 
           for attempt in $(seq 1 40); do
             if curl -fsS --max-time 5 -o /dev/null "http://127.0.0.1:$API_PORT/health/ready" \

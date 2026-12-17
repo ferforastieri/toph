@@ -101,7 +101,7 @@ Dívidas e decisões pendentes vivem como Issues no GitHub, não em arquivo solt
 2. **Quebrar o contrato HTTP/WebSocket.** O portal consome `/v1/**` com JSON em
    `camelCase`; o game server usa mensagens `type` em `snake_case` com campos em
    `camelCase` (`api-contracts.md`).
-3. **Colocar `Miraj` ou o nome antigo em qualquer lugar.** O jogo é Toph.
+3. **Colocar o nome antigo do jogo em qualquer lugar.** O jogo é Toph.
 4. **Vazar segredo.** Chaves, senhas e tokens só em `/etc/toph/*.env` e nos
    secrets dos remotes; nunca no repositório, na UI ou em logs.
 5. **Atualizar dependências sem rodar o gate.** Versões do backend e do portal

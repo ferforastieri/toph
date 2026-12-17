@@ -1,8 +1,10 @@
 # Deploy e operação
 
-O Toph roda em um CT Linux dedicado no host Proxmox, com systemd, SurrealDB em
-Docker e um runner do Gitea Actions. O CI oficial fica no GitHub; o deploy é
-feito pelo espelho Gitea. Não há Cloudflare Workers nem Lightsail.
+O Toph roda no CT **100** (`toph`, `192.168.15.40`) no host Proxmox `vicio`,
+com Ubuntu 24.04, 4 vCPU, 4 GB de RAM, 1 GB de swap, 40 GB de disco, IP fixo,
+systemd, SurrealDB em Docker e um runner do Gitea Actions (`toph-ct100`, label
+`toph`). O CI oficial fica no GitHub; o deploy é feito pelo espelho Gitea. Não
+há Cloudflare Workers nem Lightsail.
 
 ## Topologia
 
@@ -13,9 +15,12 @@ feito pelo espelho Gitea. Não há Cloudflare Workers nem Lightsail.
 | `wss://toph-game.vira.ia.br/ws` | `127.0.0.1:8081` | game server WebSocket |
 | `https://toph-downloads.vira.ia.br` | `127.0.0.1:8082` | download de releases |
 
-A entrada pública usa um túnel Cloudflare (`cloudflared-toph`) com os quatro
-hostnames, sem Cloudflare Access (login próprio do portal, como Claudemon e
-Mimelie). O bucket R2 privado `toph-releases` guarda os arquivos de release; a
+A entrada pública usa o túnel Cloudflare `toph`
+(`72ddc040-49db-4731-85d7-80c23fc0745e`, unit `cloudflared-toph.service`) com
+os quatro hostnames, sem Cloudflare Access (login próprio do portal, como
+Claudemon e Mimelie). Os nomes `*.vira.ia.br` passam pelo Worker `toph-proxy`
+já existente, que encaminha para os equivalentes `*.fer.tec.br` com suporte a
+WebSocket. O bucket R2 privado `toph-releases` guarda os arquivos de release; a
 API R2 usa credenciais S3 próprias.
 
 ## Componentes no CT
@@ -26,19 +31,25 @@ API R2 usa credenciais S3 próprias.
 | `toph-api` | systemd, `/opt/toph/bin/toph-api` | `127.0.0.1:8080` |
 | `toph-game` | systemd, `/opt/toph/bin/toph-game` | `127.0.0.1:8081` |
 | `toph-download` | systemd, `/opt/toph/bin/toph-download` | `127.0.0.1:8082` |
-| `toph-web` | systemd, Node em `/opt/toph/apps/portal/web/.next/standalone` | `127.0.0.1:3000` |
+| `toph-web` | systemd, Node em `/opt/toph/portal/server.js` | `127.0.0.1:3000` |
 
 Arquivos e permissões:
 
-- app: `/opt/toph` (checkout do espelho Gitea + `bin/` + build do portal);
-- usuário do app: `toph` (home `/var/lib/toph`);
+- app: `/opt/toph` (checkout do espelho Gitea + `bin/` + build do portal em
+  `/opt/toph/portal`);
+- usuário do app: `toph` (home `/var/lib/toph`, UID 107);
 - ambiente: `/etc/toph/toph.env` (`root:toph`, modo 640);
 - build do portal: `/etc/toph/build.env` legível pelo runner com
-  `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `NEXT_PUBLIC_SITE_URL`;
-- units systemd de referência em `backend/infra/systemd/`;
-- runner `act_runner` com label `toph`, com `sudo` sem senha para
-  `systemctl restart toph-api toph-game toph-download toph-web`;
-- `cloudflared-toph` apontando os quatro hostnames para as portas locais.
+  `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_SITE_URL` e
+  `TOPH_STANDALONE_BUILD=true`;
+- units systemd de referência em `backend/infra/systemd/` (instaladas no CT
+  como `toph-api`, `toph-game`, `toph-download` e `toph-web`);
+- runner `act_runner` (`toph-ct100`) com label `toph`; o usuário `toph` pode
+  rodar `/usr/local/sbin/toph-deploy`, que reinicia as quatro units e espera os
+  endpoints de saúde, ou reiniciar os serviços via `sudo`;
+- `cloudflared-toph` apontando os quatro hostnames para as portas locais;
+- SurrealDB no container Docker `toph-surrealdb` com volume
+  `toph-surrealdb-data`.
 
 ## Variáveis de produção
 
@@ -70,10 +81,15 @@ arquivo compartilhado.
    `.gitea/workflows/deploy.yml` no runner `toph`.
 3. O workflow atualiza `/opt/toph`, espera o check-run `validate` do mesmo SHA
    ficar verde, compila os três binários Rust em release, instala em
-   `/opt/toph/bin/`, gera o portal standalone, reinicia as quatro units e roda
-   health checks locais.
-4. Se o health check falhar, o workflow volta ao SHA anterior, recompila e
-   reinicia (rollback automático).
+   `/opt/toph/bin/`, gera o portal standalone, publica em `/opt/toph/portal`
+   (troca atômica de diretório), chama `/usr/local/sbin/toph-deploy` para
+   reiniciar as quatro units e confere os health checks locais.
+4. Se o health check falhar, o workflow volta ao SHA anterior, recompila,
+   reinstala binários e portal e reinicia (rollback automático).
+
+O deploy usa `CARGO_PROFILE_RELEASE_DEBUG=0` e `CARGO_BUILD_JOBS=2` por padrão
+para limitar memória no CT. O espelho Gitea `fernando/toph` é sincronizado a
+partir de `ferforastieri/toph` no GitHub.
 
 Para uma primeira implantação manual no CT (após copiar os arquivos
 `backend/infra/systemd/*.service` para `/etc/systemd/system/`):
@@ -109,8 +125,9 @@ O cadastro público nunca cria administrador.
 
 ### Backups
 
-O host faz `vzdump` diário do CT (backup completo do container, incluindo o
-volume do SurrealDB e `/etc/toph`). Não há backup separado de banco no CT.
+O host faz `vzdump` diário às 04:30 do CT 100 (backup completo do container,
+incluindo o volume do SurrealDB e `/etc/toph`). Não há backup separado de banco
+no CT.
 
 ## Observabilidade
 

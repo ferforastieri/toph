@@ -67,7 +67,7 @@ Gitea, rodando no runner `toph` e instalando em `/opt/toph`. As units systemd
 executam os binários de `/opt/toph/bin/` e o portal standalone em
 
 ```
-/opt/toph/apps/portal/web/.next/standalone/server.js
+/opt/toph/portal/server.js
 ```
 
 O ambiente fica em `/etc/toph/toph.env` (`root:toph`, 640) e a site key pública
