@@ -97,3 +97,11 @@ node scripts/process-branding.mjs <origem> <saida>
 ```
 
 Revise os arquivos gerados antes de commitar.
+
+## Acesso ao jogo
+
+O portal cuida de contas, conteúdo e downloads. A versão jogável no navegador
+será uma exportação do [cliente 3D Godot 4](../../game/README.md), com interface
+própria. A rota de download atual consulta releases Windows. Só ofereça botões
+para jogar, instalar pela Steam ou abrir lojas móveis quando os destinos
+estiverem publicados e verificados.

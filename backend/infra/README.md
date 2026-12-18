@@ -75,3 +75,13 @@ do Turnstile em `/etc/toph/build.env`, legível pelo runner.
 
 Passo a passo, variáveis, bucket R2, túnel, administrador e rollback estão em
 [`.claude/docs/deploy.md`](../../.claude/docs/deploy.md).
+
+## Distribuição planejada do cliente
+
+O deploy atual publica os serviços Rust e o portal. As exportações do
+[cliente Godot 4](../../apps/game/README.md) exigirão uma esteira própria.
+O R2 privado já atende releases. Antes de usá-lo para regiões do jogo,
+definir manifesto versionado, validação de integridade, cache por versão,
+acesso temporário e recuperação de downloads interrompidos. Separar os
+executáveis Windows e Linux na Steam e manter credenciais de assinatura e
+publicação fora dos pacotes e do repositório.

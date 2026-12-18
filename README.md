@@ -11,7 +11,7 @@ persistente, de coordenação e de memória da IA.
 toph/
 ├── apps/
 │   ├── portal/web/        portal — Next.js 16 + React 19 + TypeScript + Tailwind v4 (PWA)
-│   └── game/mobile/       futuro cliente móvel (espaço reservado)
+│   └── game/              projeto do cliente 3D Godot 4 (em planejamento)
 ├── backend/
 │   ├── crates/            domain, protocol, security, releases, persistence, simulation
 │   ├── services/          api, game e download (binários Axum)
@@ -86,7 +86,7 @@ cargo run -p toph-download
 | Backend | Rust 1.100.1, Tokio, Axum, Bevy ECS, Rayon |
 | Dados | SurrealDB 4.1.1 (`surrealkv`), bucket privado `toph-releases` no Cloudflare R2 |
 | Portal | Next.js 16, React 19, TypeScript, Tailwind CSS 4, TanStack Query, next-intl (pt/en/es) |
-| Cliente móvel | espaço reservado em `apps/game/mobile/` |
+| [Cliente 3D](apps/game/README.md) | Godot 4 e GDScript para navegador, Windows e Linux via Steam, Android e iOS. Implementação pendente. |
 | Deploy | CT Linux com systemd, Gitea Actions (runner `toph`), GitHub Actions (CI), Cloudflare Tunnel |
 | Administração | scripts Bash, CLI `toph-api admin`, Docker para o SurrealDB local |
 
@@ -97,7 +97,7 @@ flowchart LR
     Browser[Portal web] --> Web[Portal Next.js + BFF]
     Web --> API[API Rust / Axum]
     Web --> Game[Game server Rust / WebSocket]
-    Client[Cliente do jogo] --> API
+    Client[Godot 4 · planejado] --> API
     Client --> Game
     API --> DB[(SurrealDB)]
     Game --> DB
