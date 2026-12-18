@@ -21,6 +21,8 @@ nos executáveis conforme as medições.
 
 1. Manter o [portal](../portal/web/README.md) separado. Obter da API um ticket
    de uso único e mantê-lo em memória. Usar a mesma identidade em todas as plataformas.
+   Manter credenciais em memória ou no armazenamento seguro da plataforma.
+   Toda escrita passa pelos serviços Rust. Nunca acessar o SurrealDB pelo cliente.
 2. Conectar por WSS ao [servidor Rust](../../backend/README.md) com JSON conforme
    os [contratos](../../.claude/docs/api-contracts.md). Enviar `authenticate`,
    `enter_world` e `move`. Interpolar os estados recebidos em `snapshot` entre
