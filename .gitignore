@@ -12,7 +12,6 @@
 **/.dev.vars
 *.key
 *.pem
-!apps/game/windows/launcher/keys/release-signing-public.pem
 *.pfx
 *.bak
 *.mdf

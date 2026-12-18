@@ -116,5 +116,9 @@ Os identificadores usados no código são `warrior`, `guardian`, `thief`,
   PvE/PvP, instâncias, itens, crafting, economia e regras de montarias/fellows.
 - Decisões em aberto: se "Idol" e "Magician" ficam em inglês, se "Salão dos
   Oito" é lugar do mundo ou só nome de seção, e se existem raças jogáveis.
-- Futuro do cliente: o cliente Windows e o cliente web antigo foram removidos;
-  `apps/game/mobile/` é apenas espaço reservado.
+
+## Cliente 3D
+
+Um projeto Godot 4 em GDScript atenderá navegador, Windows e Linux via Steam,
+Android e iOS. O [guia de produção](../../apps/game/README.md) define a integração
+com Rust, arte modular, música, licenças e o estudo proposto para Aurora.

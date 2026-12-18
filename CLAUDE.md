@@ -7,7 +7,7 @@ qualquer lugar: código, UI, docs, URLs, imagens e infraestrutura.
 toph/
 ├── apps/
 │   ├── portal/web/        portal — Next.js 16 + React 19 + TypeScript + Tailwind v4
-│   └── game/mobile/       futuro cliente móvel (espaço reservado)
+│   └── game/              projeto do cliente 3D Godot 4 (em planejamento)
 ├── backend/
 │   ├── crates/            domain, protocol, security, releases, persistence, simulation
 │   ├── services/          api, game e download (Axum)
@@ -66,6 +66,8 @@ docker compose --env-file backend/infra/.env -f backend/infra/compose.yml up --b
 ```
 
 ## Documentação normativa do jogo e do backend
+
+Consulte [o guia do cliente 3D](apps/game/README.md) antes de alterar o jogo, os assets, o áudio ou os contratos compartilhados.
 
 @.claude/docs/game-design.md
 @.claude/docs/backend-architecture.md
