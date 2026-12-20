@@ -11,3 +11,4 @@ inspiration
 .gitea
 .github
 apps/game
+!apps/game/client/solmar/layout.txt

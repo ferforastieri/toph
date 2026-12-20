@@ -71,7 +71,7 @@ services:
       SURREALDB_PASSWORD: ${SURREALDB_PASSWORD:?Set SURREALDB_PASSWORD in backend/infra/.env}
       GAME_TICKET_SIGNING_KEY: ${GAME_TICKET_SIGNING_KEY:?Set GAME_TICKET_SIGNING_KEY in backend/infra/.env}
       GAME_SERVER_ID: toph-alpha
-      WORLD_ID: ${WORLD_ID:-verdalva}
+      WORLD_ID: ${WORLD_ID:-solmar}
       TICK_RATE_HZ: ${TICK_RATE_HZ:-20}
     depends_on:
       - surrealdb
