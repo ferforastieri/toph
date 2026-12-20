@@ -148,7 +148,7 @@ jobs:
             source "$HOME/.cargo/env"
           fi
 
-          for bin in git cargo rustc node npm curl systemctl; do
+          for bin in git git-lfs cargo rustc node npm curl unzip sha512sum systemctl; do
             if ! command -v "$bin" >/dev/null 2>&1; then
               echo "Comando obrigatório ausente no servidor: $bin"
               exit 1
@@ -221,6 +221,9 @@ jobs:
           fi
           export TOPH_STANDALONE_BUILD=true
           rm -rf .next node_modules
+          git lfs pull --include="apps/game/client/**"
+          bash ../../game/install-web-tools.sh
+          GODOT_BIN="${XDG_CACHE_HOME:-$HOME/.cache}/toph/godot-4.5.1/godot" npm run game:export
           npm ci --include=dev --no-audit --no-fund
           node -e "console.log('tailwind-postcss:', require.resolve('@tailwindcss/postcss'))"
           export NODE_ENV=production
@@ -361,6 +364,11 @@ jobs:
           fi
           export TOPH_STANDALONE_BUILD=true
           rm -rf .next node_modules
+          if [ -f ../../game/export-web.sh ]; then
+            git lfs pull --include="apps/game/client/**"
+            bash ../../game/install-web-tools.sh
+            GODOT_BIN="${XDG_CACHE_HOME:-$HOME/.cache}/toph/godot-4.5.1/godot" npm run game:export
+          fi
           if ! npm ci --include=dev --no-audit --no-fund || ! NODE_ENV=production npm run build; then
             echo "Falha no build do portal no rollback. Intervenção manual necessária."
             exit 1

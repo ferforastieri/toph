@@ -7,7 +7,7 @@ qualquer lugar: código, UI, docs, URLs, imagens e infraestrutura.
 toph/
 ├── apps/
 │   ├── portal/web/        portal — Next.js 16 + React 19 + TypeScript + Tailwind v4
-│   └── game/              projeto do cliente 3D Godot 4 (em planejamento)
+│   └── game/              cliente 3D Godot 4, arte modular e exportação Web
 ├── backend/
 │   ├── crates/            domain, protocol, security, releases, persistence, simulation
 │   ├── services/          api, game e download (Axum)

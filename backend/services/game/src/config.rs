@@ -39,7 +39,7 @@ impl GameConfig {
             },
             game_ticket_signing_key: env_or("GAME_TICKET_SIGNING_KEY", DEV_GAME_TICKET_KEY),
             server_id: env_or("GAME_SERVER_ID", "toph-alpha"),
-            world_id: env_or("WORLD_ID", "verdalva"),
+            world_id: env_or("WORLD_ID", "solmar"),
             tick_rate_hz,
             world_half_width: env_or("WORLD_HALF_WIDTH", "128")
                 .parse::<f32>()
@@ -72,7 +72,7 @@ impl GameConfig {
             surreal: store_endpoint,
             game_ticket_signing_key: DEV_GAME_TICKET_KEY.into(),
             server_id: "toph-alpha".into(),
-            world_id: "verdalva".into(),
+            world_id: "solmar".into(),
             tick_rate_hz: 20,
             world_half_width: 128.0,
             world_half_height: 128.0,

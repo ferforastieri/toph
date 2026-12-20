@@ -51,6 +51,9 @@ backend/
 - Valida posse do personagem, carrega a posição persistida e cria a entidade no
   mundo Bevy ECS em uma thread dedicada.
 - Tick fixo de **20 Hz** (`TICK_RATE_HZ`), com `move` atualizando velocidade.
+- O mundo padrão `solmar` usa a planta `apps/game/client/solmar/layout.txt`
+  compilada em `toph-simulation`. O servidor bloqueia a orla e obstáculos em
+  dois eixos. Posições de outra região ou dentro de obstáculos voltam à origem.
 - Visibilidade por sessão calculada em paralelo com Rayon (fora do tick
   crítico e do runtime async).
 - Snapshots periódicos no SurrealDB (`world_snapshot` e `character_position`);

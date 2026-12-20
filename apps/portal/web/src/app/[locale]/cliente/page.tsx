@@ -8,6 +8,7 @@ import { useLogout } from "@/app/api/_react-query/authentication/logout";
 import { useGameServers } from "@/app/api/_react-query/game-servers/get-game-servers";
 import { useLatestRelease } from "@/app/api/_react-query/releases/get-latest-release";
 import { CharacterPanel } from "@/components/account/CharacterPanel";
+import { Play } from "@/components/account/Play";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Button } from "@/components/ui/Button";
@@ -41,7 +42,12 @@ export default function ClientPage() {
       <SiteHeader />
       <main className="mx-auto w-[min(1180px,calc(100%-48px))] pb-20 pt-40 max-[700px]:pt-28 max-[620px]:w-[calc(100%-20px)]">
         <header className="jade-card flex min-h-[230px] items-center justify-between gap-8 max-[700px]:flex-col max-[700px]:items-start">
-          <div><Kicker>{t("kicker")}</Kicker><h1 className="toph-page-heading mb-3">{t("welcome", { name: account.data.userName })}</h1><p className="text-mist">{t("description")}</p></div>
+          <div>
+            <Kicker>{t("kicker")}</Kicker>
+            <h1 className="toph-page-heading mb-3">{t("welcome", { name: account.data.userName })}</h1>
+            <p className="text-mist">{t("description")}</p>
+            <Play />
+          </div>
           <Button type="button" disabled={logout.isPending} onClick={() => logout.mutate(undefined, { onSuccess: () => router.push(routes.login) })}>{t("logout")}</Button>
         </header>
         <section className="my-10 grid grid-cols-4 gap-2 max-[920px]:grid-cols-2 max-[560px]:grid-cols-1" aria-label={t("overviewAria")}>

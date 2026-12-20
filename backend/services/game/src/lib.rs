@@ -227,7 +227,7 @@ async fn handle_socket(mut socket: WebSocket, state: GameState) {
                             continue;
                         }
                         let position = match state.store.load_character_position(&character_id).await {
-                            Ok(Some(saved)) => (saved.x as f32, saved.y as f32),
+                            Ok(Some(saved)) if saved.world_id == state.config.world_id => (saved.x as f32, saved.y as f32),
                             _ => (0.0, 0.0),
                         };
                         let session_id = Uuid::new_v4().to_string();
@@ -247,6 +247,9 @@ async fn handle_socket(mut socket: WebSocket, state: GameState) {
                             }
                         };
                         entered = Some(EnteredContext { session_id });
+                        let position = initial_players.iter()
+                            .find(|player| player.character_id == character_id)
+                            .map_or(position, |player| (player.x, player.y));
                         if !send_message(&mut socket, &ServerMessage::EnteredWorld {
                             server_id: state.config.server_id.clone(),
                             world_id: state.config.world_id.clone(),

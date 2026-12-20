@@ -1,7 +1,48 @@
 # Cliente 3D do Toph
 
-Um único projeto **Godot 4 com GDScript** compartilhará cenas, conta e personagens.
-Esta é a arquitetura escolhida. Ainda não há projeto executável nem medições.
+O projeto [Godot 4.5.1 com GDScript](client/project.godot) compartilha cenas,
+conta e personagens. A primeira região para navegador é Solmar (issue #3).
+Veja a [praça](art/review/praca.jpg), a [vista panorâmica](art/review/panorama.jpg),
+as [arcadas](art/review/casas.jpg), a [feira](art/review/feira.jpg), a
+[orla](art/review/orla.jpg) e o [catálogo com fontes e direitos](art/README.md).
+
+## Solmar no navegador
+
+1. Faça `git lfs pull`. Instale Godot 4.5.1 e os templates Web. No Linux x86_64,
+   `bash apps/game/install-web-tools.sh` baixa os arquivos oficiais, confere
+   SHA-512 e instala no cache do usuário. Nesse caso, defina
+   `export GODOT_BIN="${XDG_CACHE_HOME:-$HOME/.cache}/toph/godot-4.5.1/godot"`.
+2. Execute `bash apps/game/export-web.sh` na raiz antes de iniciar o Next
+   e depois de cada alteração no cliente. A saída em `apps/portal/web/public/game`
+   fica fora do Git. O portal serve o canvas, os arquivos WebAssembly e o pacote.
+3. Inicie [API e jogo](../../backend/README.md) com **o mesmo SurrealDB**,
+   `WORLD_ID=solmar`, o mesmo identificador de servidor e a mesma chave de
+   tickets. Duas instâncias independentes em memória não compartilham contas.
+   O endereço de login do reino é WSS ou WS em localhost.
+4. No [portal](../portal/web/README.md), entre na conta, crie ou selecione
+   um personagem ativo, escolha o reino e clique em **Jogar**. WASD ou setas
+   controlam o movimento; arraste ou use Q/E para girar. A câmera começa a 12 m.
+   A roda permite ajustar a distância de 2,6 a 25 m quando o caminho está livre.
+   No toque, arraste à esquerda para andar e à direita para orientar a câmera.
+   A página emite o ticket quando o Godot está pronto. Se a emissão falhar
+   antes de abrir o WebSocket, **Tentar novamente** mantém o jogo carregado
+   e solicita outro ticket. Após uma desconexão, a tentativa reinicia o cliente.
+
+Para revisar a arte no editor, abra `client/project.godot` e execute a cena.
+Esse modo local é exclusivo do editor, sem conta, persistência ou simulação
+de colisões do servidor. A exportação Web exige o fluxo de conta.
+
+A [planta](client/solmar/layout.txt) usa metros. Cada linha registra módulo,
+X, Z, rotação em graus, meias extensões globais X e Z e altura. Profundidade
+zero indica círculo. A linha `quay` define a área navegável. O eixo Y do
+servidor corresponde a Z no Godot. O servidor incorpora o arquivo na compilação:
+recompile os dois lados ao alterar a planta. Os pontos de colisão no cliente
+protegem a câmera; o servidor decide onde os personagens podem andar.
+
+O cais mede 144 × 160 m, com 50 casas, 12 barracas, 31 árvores e uma avenida
+que passa sob as arcadas. A área jogável termina no parapeito. Os bairros
+em terraços, a cúpula, as ilhas e a serra além do canal compõem o horizonte.
+As fachadas não têm interiores acessíveis.
 
 ## Plataformas
 
@@ -71,11 +112,42 @@ Conferir direitos sobre composição e gravação para jogo, trailers e venda
 separada da trilha. Revisar a [declaração da Steam](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)
 para conteúdo com IA antes da publicação.
 
-## Primeira validação proposta
+## Validação visual e de rede
 
-Na Praça de Aurora, reunir portal, barraca, vegetação, personagem, criatura,
-câmera em terceira pessoa e ambiente sonoro. Após aprovação visual, conectar
-dois jogadores em plataformas diferentes e conferir movimento, reconexão e
-persistência. Medir tempo até jogar, download, memória, fluidez e bateria.
+O exportador executa [o teste de montagem](tests/solmar.gd) em modo headless.
+Ele carrega a cena, verifica o ponto de entrada local e testa a presença de
+malhas em 192 combinações de fachada, telhado, toldo, sacada e lado da chaminé. Compare as
+capturas com o [guia visual](art/direcao.md) para verificar cores e encaixes.
+
+O [teste de navegador](tests/browser.py) cria uma conta e um personagem
+descartáveis. Use apenas com portal, API, jogo e banco locais de desenvolvimento,
+com o bypass local do Turnstile habilitado. Com Python e Playwright 1.66.1 em
+um ambiente virtual, execute na raiz:
+
+```sh
+python -m playwright install chromium
+python apps/game/tests/browser.py --port 3000
+```
+
+Use `--chromium /caminho/do/chromium` para um navegador já instalado e
+`--screenshot /caminho/praca.png` para capturar a chegada. O teste usa
+SwiftShader, verifica a posição pelo WebSocket, simula uma falha HTTP 503
+no próximo ticket e confere a reentrada no mesmo canvas e a volta à conta.
+
+Para validar pelo portal em desenvolvimento, use `localhost` no servidor e
+na URL do navegador. Com API e jogo ligados ao mesmo SurrealDB temporário:
+
+1. Entre em `/pt/entrar`, crie um personagem na conta, selecione o reino e
+   pressione **Jogar**. Confirme a carga de `toph.wasm` e `toph.pck` antes
+   da emissão do ticket. A URL da página deve conter só personagem e reino.
+2. Em outra sessão de navegador, entre com uma segunda conta e outro
+   personagem. Verifique que os dois aparecem no mesmo mapa. A partir da
+   origem, mantenha W até a fonte: o eixo Y do servidor deve parar perto de
+   −17,9 m. Contorne a fonte e atravesse o arco central até o cais.
+3. Solte a tecla e aguarde um ciclo de persistência. Recarregue a página:
+   confira o novo ticket e a posição recuperada. Encerre a conexão e confira
+   a opção de nova tentativa. Teste o retorno à conta e a sessão expirada.
+
+Repetir em plataformas diferentes. Medir tempo até jogar, download, memória, fluidez e bateria.
 Metas iniciais de 60 FPS no computador e 30 FPS em celular intermediário,
 ainda sem resultados.

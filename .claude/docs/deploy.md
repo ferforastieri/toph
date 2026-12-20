@@ -82,6 +82,16 @@ arquivo compartilhado.
 
 ## Fluxo de deploy
 
+O runner precisa de `git-lfs`, `sha512sum` e `unzip` para exportar Solmar.
+O espelho deve servir os objetos LFS em `apps/game/client/`. O script
+`apps/game/install-web-tools.sh` baixa Godot 4.5.1 e os templates Web para o
+usuário do runner, com verificação de SHA-512. `npm run game:export` gera a
+distribuição em `public/game/` antes de empacotar o portal. A primeira execução
+precisa de acesso às releases do Godot no GitHub. Use `WORLD_ID=solmar` ou
+omita a variável para aplicar o novo padrão. Antes de migrar de outro mundo,
+faça backup das posições: ao entrar em Solmar a posição anterior é substituída
+no próximo snapshot do personagem.
+
 1. Um push/merge em `main` dispara o CI no GitHub (`.github/workflows/ci.yml`).
 2. O espelho Gitea `fernando/toph` sincroniza e dispara
    `.gitea/workflows/deploy.yml` no runner `toph`.

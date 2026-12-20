@@ -119,6 +119,7 @@ Os identificadores usados no código são `warrior`, `guardian`, `thief`,
 
 ## Cliente 3D
 
-Um projeto Godot 4 em GDScript atenderá navegador, Windows e Linux via Steam,
-Android e iOS. O [guia de produção](../../apps/game/README.md) define a integração
-com Rust, arte modular, música, licenças e o estudo proposto para Aurora.
+O projeto Godot 4 em GDScript começa no navegador com a praça, as ruas e
+a orla de Solmar. Windows e Linux via Steam, Android e iOS continuam previstos.
+O [guia de produção](../../apps/game/README.md) define a integração com Rust,
+arte modular, música e licenças.

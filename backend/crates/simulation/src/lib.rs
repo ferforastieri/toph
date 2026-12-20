@@ -4,6 +4,9 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::IntoScheduleConfigs;
 use rayon::prelude::*;
 
+mod solmar;
+use solmar::Streets;
+
 pub const MOVE_SPEED: f32 = 6.0;
 
 #[derive(Component, Clone, Debug)]
@@ -111,10 +114,15 @@ fn apply_inputs(mut queue: ResMut<MoveQueue>, mut players: Query<(&Player, &mut 
     }
 }
 
-fn integrate_movement(delta: Res<FixedDelta>, mut players: Query<(&mut Position, &Velocity)>) {
+fn integrate_movement(
+    delta: Res<FixedDelta>,
+    streets: Res<Streets>,
+    mut players: Query<(&mut Position, &Velocity)>,
+) {
     for (mut position, velocity) in players.iter_mut() {
-        position.x += velocity.x * delta.0;
-        position.y += velocity.y * delta.0;
+        if velocity.x != 0.0 || velocity.y != 0.0 {
+            streets.advance(&mut position, velocity.x * delta.0, velocity.y * delta.0);
+        }
     }
 }
 
@@ -139,6 +147,8 @@ pub struct Simulation {
 impl Simulation {
     pub fn new(world_id: impl Into<String>, bounds: WorldBounds, tick_rate_hz: u32) -> Self {
         let mut world = World::new();
+        let world_id = world_id.into();
+        world.insert_resource(Streets::for_world(&world_id));
         world.insert_resource(bounds);
         world.insert_resource(FixedDelta(1.0 / tick_rate_hz.max(1) as f32));
         world.insert_resource(TickCounter(0));
@@ -159,7 +169,7 @@ impl Simulation {
             world,
             schedule,
             entities: HashMap::new(),
-            world_id: world_id.into(),
+            world_id,
         }
     }
 
@@ -177,6 +187,15 @@ impl Simulation {
         if let Some(entity) = self.entities.remove(&session_id) {
             let _ = self.world.despawn(entity);
         }
+        let position = if self
+            .world
+            .resource::<Streets>()
+            .free(position.x, position.y)
+        {
+            position
+        } else {
+            Position::default()
+        };
         let entity = self
             .world
             .spawn((

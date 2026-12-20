@@ -3,6 +3,7 @@ WORKDIR /build
 COPY backend/Cargo.toml backend/Cargo.lock ./
 COPY backend/crates ./crates
 COPY backend/services ./services
+COPY apps/game/client/solmar/layout.txt /apps/game/client/solmar/layout.txt
 RUN cargo build --release --locked -p toph-game --bin toph-game
 
 FROM debian:bookworm-slim
