@@ -27,5 +27,5 @@ run_godot() {
 run_godot --import
 run_godot --script ../tests/solmar.gd --quit-after 30
 run_godot --export-release Web "$dest/toph.html"
-# The localized Next.js page owns the canvas and ticket exchange.
-rm -f "$dest/toph.html"
+# Next.js supplies the page and loading screen; discard Godot's shell and splash.
+rm -f "$dest/toph.html" "$dest/toph.png"
