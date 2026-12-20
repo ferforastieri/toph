@@ -172,12 +172,95 @@ jobs:
             exit 1
           fi
 
+      - name: Prepare LFS helper
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          helper="$(mktemp "${RUNNER_TEMP:-/tmp}/toph-lfs-helper.XXXXXX")"
+          cat > "$helper" <<'BASH'
+          # shellcheck shell=bash
+          # O deploy baixa apenas apps/game/client/** direto do GitHub público.
+          # O batch e o download acontecem no mesmo pull; a URL assinada expira em 1h.
+          pull_game_lfs() {
+            local repo="${1:-$APP_DIR}"
+            local lfs_url="https://github.com/${GITHUB_REPO}.git/info/lfs"
+            local expected_glb_count=46
+            local expected_cleric_size=1362632
+            local glb_count=0
+            local exclude_csv=""
+            local path file size
+            local -a tracked_files=()
+
+            git -C "$repo" lfs install --local
+            git -C "$repo" config --local lfs.url "$lfs_url"
+            git -C "$repo" lfs pull --include="apps/game/client/**"
+
+            # O fsck cobre todo o HEAD; exclui apenas os ponteiros fora do
+            # recorte baixado para validar os objetos LFS de apps/game/client.
+            while IFS= read -r path; do
+              case "$path" in
+                apps/game/client/*) continue ;;
+              esac
+              exclude_csv="${exclude_csv:+$exclude_csv,}$path"
+            done < <(git -C "$repo" lfs ls-files -n)
+
+            if [ -n "$exclude_csv" ]; then
+              git -C "$repo" -c "lfs.fetchexclude=$exclude_csv" lfs fsck
+            else
+              git -C "$repo" lfs fsck
+            fi
+
+            mapfile -d '' -t tracked_files < <(git -C "$repo" ls-files -z -- "apps/game/client")
+            for path in "${tracked_files[@]}"; do
+              case "$path" in
+                *.glb) ;;
+                *) continue ;;
+              esac
+              glb_count=$((glb_count + 1))
+              file="$repo/$path"
+              if [ ! -f "$file" ] || [ -L "$file" ]; then
+                echo "Asset LFS ausente ou inválido no checkout: $path" >&2
+                return 1
+              fi
+              if git -C "$repo" lfs pointer --check --file="$file" >/dev/null 2>&1; then
+                echo "Asset LFS ainda é ponteiro: $path" >&2
+                return 1
+              fi
+            done
+
+            if [ "$glb_count" -ne "$expected_glb_count" ]; then
+              echo "Esperados $expected_glb_count arquivos .glb em apps/game/client; encontrados $glb_count." >&2
+              return 1
+            fi
+
+            file="$repo/apps/game/client/Cleric.glb"
+            size=$(wc -c < "$file")
+            if [ "$size" -ne "$expected_cleric_size" ]; then
+              echo "Cleric.glb com $size bytes; esperado $expected_cleric_size." >&2
+              return 1
+            fi
+
+            echo "LFS OK: $glb_count/$expected_glb_count .glb reais em apps/game/client (Cleric.glb: $size bytes)."
+          }
+          BASH
+          echo "TOPH_LFS_HELPER=$helper" >> "$GITHUB_ENV"
+
       - name: Build
         shell: bash
         run: |
           set -euo pipefail
 
           echo "DEPLOY_STARTED=yes" >> "$GITHUB_ENV"
+
+          if [ -z "${TOPH_LFS_HELPER:-}" ] || [ ! -f "$TOPH_LFS_HELPER" ]; then
+            echo "Helper de LFS ausente no Build."
+            exit 1
+          fi
+          # shellcheck source=/dev/null
+          source "$TOPH_LFS_HELPER"
+          pull_game_lfs "$APP_DIR"
+
           cd "$APP_DIR/backend"
 
           if [ -f /opt/cargo/env ]; then
@@ -221,7 +304,6 @@ jobs:
           fi
           export TOPH_STANDALONE_BUILD=true
           rm -rf .next node_modules
-          git lfs pull --include="apps/game/client/**"
           bash ../../game/install-web-tools.sh
           GODOT_BIN="${XDG_CACHE_HOME:-$HOME/.cache}/toph/godot-4.5.1/godot" npm run game:export
           npm ci --include=dev --no-audit --no-fund
@@ -317,6 +399,20 @@ jobs:
           fi
           git -C "$APP_DIR" clean -fd -e /bin -e /portal
 
+          if [ -z "${TOPH_LFS_HELPER:-}" ] || [ ! -f "$TOPH_LFS_HELPER" ]; then
+            echo "Helper de LFS ausente no rollback. Intervenção manual necessária."
+            exit 1
+          fi
+          # shellcheck source=/dev/null
+          source "$TOPH_LFS_HELPER" || {
+            echo "Falha ao carregar helper de LFS no rollback. Intervenção manual necessária."
+            exit 1
+          }
+          if ! pull_game_lfs "$APP_DIR"; then
+            echo "Falha ao puxar ou validar assets LFS no rollback. Intervenção manual necessária."
+            exit 1
+          fi
+
           cd "$APP_DIR/backend"
           if [ -f /opt/cargo/env ]; then
             # shellcheck disable=SC1091
@@ -365,7 +461,6 @@ jobs:
           export TOPH_STANDALONE_BUILD=true
           rm -rf .next node_modules
           if [ -f ../../game/export-web.sh ]; then
-            git lfs pull --include="apps/game/client/**"
             bash ../../game/install-web-tools.sh
             GODOT_BIN="${XDG_CACHE_HOME:-$HOME/.cache}/toph/godot-4.5.1/godot" npm run game:export
           fi
