@@ -24,7 +24,9 @@ as [arcadas](art/review/casas.jpg), a [feira](art/review/feira.jpg), a
    controlam o movimento; arraste ou use Q/E para girar. A câmera começa a 12 m.
    A roda permite ajustar a distância de 2,6 a 25 m quando o caminho está livre.
    No toque, arraste à esquerda para andar e à direita para orientar a câmera.
-   A página emite o ticket quando o Godot está pronto; repetir a conexão emite outro.
+   A página emite o ticket quando o Godot está pronto. Se a emissão falhar
+   antes de abrir o WebSocket, **Tentar novamente** mantém o jogo carregado
+   e solicita outro ticket. Após uma desconexão, a tentativa reinicia o cliente.
 
 Para revisar a arte no editor, abra `client/project.godot` e execute a cena.
 Esse modo local é exclusivo do editor, sem conta, persistência ou simulação
@@ -130,7 +132,7 @@ python apps/game/tests/browser.py --port 3000
 Use `--chromium /caminho/do/chromium` para um navegador já instalado e
 `--screenshot /caminho/praca.png` para capturar a chegada. O teste usa
 SwiftShader, verifica a posição pelo WebSocket, simula uma falha HTTP 503
-no próximo ticket e confere a reentrada e a volta à conta.
+no próximo ticket e confere a reentrada no mesmo canvas e a volta à conta.
 
 Para validar pelo portal em desenvolvimento, use `localhost` no servidor e
 na URL do navegador. Com API e jogo ligados ao mesmo SurrealDB temporário:

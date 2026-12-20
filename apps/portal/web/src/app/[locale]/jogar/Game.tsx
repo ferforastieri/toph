@@ -36,6 +36,7 @@ export function Game({ character, server }: { character: string; server: string 
   const [engineReady, setEngineReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const retryTicket = useRef<(() => void) | null>(null);
   const user = account.data?.accountId;
 
   useEffect(() => {
@@ -51,10 +52,11 @@ export function Game({ character, server }: { character: string; server: string 
     const fail = () => {
       if (signal.aborted) return;
       controller.abort();
+      retryTicket.current = null;
       setPhase("error");
       engine?.requestQuit();
     };
-    const timeout = window.setTimeout(fail, 120_000);
+    let timeout = window.setTimeout(fail, 120_000);
     async function start(surface: HTMLCanvasElement) {
       if (signal.aborted) return;
       try {
@@ -69,21 +71,34 @@ export function Game({ character, server }: { character: string; server: string 
           setPhase(state);
           if (state === "ready") surface.focus();
         };
-        window.tophJoin = async join => {
+        window.tophJoin = join => {
           if (signal.aborted) return;
           delete window.tophJoin;
-          setPhase("joining");
-          try {
-            const result = await issueTicket(server, signal);
-            if (signal.aborted) return;
-            const url = new URL(result.server.loginEndpoint);
-            const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-            if (url.protocol !== "wss:" && !(local && url.protocol === "ws:")) return fail();
-            join(url.href, result.ticket, character);
-          } catch (error) {
-            if (!signal.aborted && error instanceof ApiError && error.status === 401) location.replace(login);
-            else fail();
+          // Before a socket opens we can retry without restarting the WebAssembly runtime.
+          async function connect() {
+            retryTicket.current = null;
+            setPhase("joining");
+            clearTimeout(timeout);
+            timeout = window.setTimeout(fail, 120_000);
+            const result = await issueTicket(server, signal).catch(error => {
+              if (signal.aborted) return;
+              clearTimeout(timeout);
+              if (error instanceof ApiError && error.status === 401) {
+                location.replace(login);
+                return;
+              }
+              retryTicket.current = connect;
+              setPhase("error");
+            });
+            if (signal.aborted || !result) return;
+            try {
+              const url = new URL(result.server.loginEndpoint);
+              const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+              if (url.protocol !== "wss:" && !(local && url.protocol === "ws:")) return fail();
+              join(url.href, result.ticket, character);
+            } catch { fail(); }
           }
+          void connect();
         };
         engine = new window.Engine({
           canvas: surface, executable: "/game/toph", canvasResizePolicy: 2,
@@ -97,6 +112,7 @@ export function Game({ character, server }: { character: string; server: string 
     return () => {
       clearTimeout(timeout);
       controller.abort();
+      retryTicket.current = null;
       delete window.tophJoin;
       delete window.tophStatus;
       engine?.requestQuit();
@@ -116,7 +132,10 @@ export function Game({ character, server }: { character: string; server: string 
           <h1 className="text-5xl text-ancient-gold">Solmar</h1>
           <p className="max-w-md" role={state === "error" ? "alert" : "status"}>{t(state)}</p>
           {state === "loading" && progress > 0 && <progress aria-label={t("loading")} max={100} value={progress} />}
-          {state === "error" && <Button type="button" onClick={() => location.reload()}>{t("retry")}</Button>}
+          {state === "error" && <Button type="button" onClick={() => {
+            if (retryTicket.current) retryTicket.current();
+            else location.reload();
+          }}>{t("retry")}</Button>}
         </section>
       )}
       <a className="absolute left-4 top-4 rounded border border-ancient-gold/70 bg-abyss/90 px-4 py-2.5 text-sm hover:text-jade"

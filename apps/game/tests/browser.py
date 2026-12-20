@@ -20,7 +20,7 @@ def exercise(context, screenshot):
     page.set_default_timeout(120_000)
     errors = []
     page.on("pageerror", lambda error: errors.append(error.name))
-    page.on("console", lambda m: errors.append("Godot") if m.text.startswith(
+    page.on("console", lambda m: errors.append(m.text[:120]) if m.text.startswith(
         ("ERROR:", "SCRIPT ERROR:")) else None)
     page.goto("/pt/entrar")
     page.fill("[name=userName]", name)
@@ -72,7 +72,9 @@ def exercise(context, screenshot):
     page.route("**/api/game-tickets", lambda r: r.fulfill(status=503, json={}), times=1)
     page.reload()
     page.wait_for_selector("main:has(canvas) [role=alert]")
+    canvas = page.locator("#toph-game").element_handle()
     _, restored = join(lambda: page.click("main:has(canvas) section button"))
+    assert canvas.evaluate("node => node === document.querySelector('#toph-game')")
     assert restored == position(stopped)
     page.click("main:has(canvas) a")
     page.wait_for_url("**/pt/conta")
