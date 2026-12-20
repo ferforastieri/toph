@@ -1,5 +1,9 @@
 # Portal web
 
+Para o botão **Jogar**, exporte o cliente antes de iniciar o Next:
+`npm run game:export` em `apps/portal/web`. Veja [Godot e Solmar](../../game/README.md)
+para instalar a ferramenta, os templates e configurar o reino.
+
 PWA em Next.js do Toph. Reúne landing page, conteúdo do jogo (classes, skills,
 reinos), autenticação, área do jogador, painel administrativo e rotas BFF que
 falam com a API Rust. Pode ser instalada na tela inicial em navegadores

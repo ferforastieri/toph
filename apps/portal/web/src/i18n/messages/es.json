@@ -195,11 +195,28 @@
       "fallback": "No se pudo completar la acción."
     }
   },
+  "Play": {
+    "action": "Jugar",
+    "character": "Personaje",
+    "server": "Reino",
+    "level": "Nivel {level}",
+    "create": "Crear personaje para jugar",
+    "maintenance": "Todos los reinos están en mantenimiento.",
+    "loading": "Cargando Solmar…",
+    "joining": "Entrando al reino…",
+    "error": "No se pudo mantener la conexión con el juego. Inténtalo de nuevo o vuelve a tu cuenta para elegir otro personaje.",
+    "unsupported": "Para explorar Solmar, abre el juego en un navegador con WebGL 2 y aceleración gráfica.",
+    "retry": "Reintentar",
+    "exit": "Volver a la cuenta",
+    "canvas": "Toph · Solmar en 3D",
+    "controls": "Controles",
+    "instructions": "Usa WASD o las flechas para caminar. Arrastra para girar la cámara o pulsa Q y E. La rueda del ratón ajusta la distancia. En pantallas táctiles, desliza a la izquierda para moverte y a la derecha para mirar."
+  },
   "Client": {
     "loading": "Abriendo el área del jugador...",
     "kicker": "Área del jugador",
     "welcome": "Bienvenido, {name}.",
-    "description": "Administra tus viajeros y prepara la próxima entrada al reino.",
+    "description": "Elige un viajero y un reino para explorar Solmar en el navegador.",
     "logout": "Cerrar sesión",
     "overviewAria": "Resumen",
     "account": "Cuenta",
@@ -212,7 +229,7 @@
     "launcher": "Launcher",
     "downloadWindows": "Descargar para Windows",
     "unavailable": "No disponible",
-    "clientAfterLogin": "El cliente se instala después de iniciar sesión",
+    "clientAfterLogin": "También puedes jugar en el navegador.",
     "openAdmin": "Abrir administración",
     "security": "Seguridad",
     "session": "Tu sesión",

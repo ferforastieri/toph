@@ -29,6 +29,9 @@ src/
 
 - Componentes de cliente importam hooks de `src/app/api/_react-query/`.
 - O navegador só chama rotas `/api/**` do próprio portal (mesma origem).
+- O cliente Godot abre o WebSocket do reino após receber o ticket do BFF.
+  A URL do jogo contém os IDs de personagem e reino. O ticket de uso único
+  permanece na memória e é descartado após `authenticate`.
 - Os Route Handlers delegam para `api/_backend`, que fala com a API Rust em
   `TOPH_API_INTERNAL_URL` (padrão de desenvolvimento `http://127.0.0.1:8080`;
   produção `http://127.0.0.1:8080` no CT).
@@ -50,6 +53,7 @@ src/
 | `/comunidade` | futuro fórum |
 | `/entrar` · `/criar-conta` | autenticação |
 | `/conta` (`/cliente`) | área do jogador e personagens |
+| `/jogar` | cliente Godot Web de Solmar; `/en/play` e `/es/jugar` |
 | `/administracao` (`/painel`) | painel admin |
 | `/loja` · `/trocas` | destinos em preparação |
 
@@ -61,6 +65,7 @@ src/
 | `GET /api/account` | `/v1/auth/me` |
 | `GET/POST /api/characters`, `DELETE /api/characters/[id]`, `POST /api/characters/[id]/restore` | `/v1/account/characters*` |
 | `GET /api/game-servers` | `/v1/game-servers` |
+| `POST /api/game-tickets` | `/v1/game-tickets`, autenticado, sem cache |
 | `GET /api/releases/latest` | `/v1/client-releases/windows/latest` |
 | `/api/admin/[...path]` | `/v1/admin/**` |
 | `GET /api/health` | saúde do portal/BFF |

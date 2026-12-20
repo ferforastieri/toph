@@ -195,11 +195,28 @@
       "fallback": "The action could not be completed."
     }
   },
+  "Play": {
+    "action": "Play",
+    "character": "Character",
+    "server": "Realm",
+    "level": "Level {level}",
+    "create": "Create a character to play",
+    "maintenance": "All realms are under maintenance.",
+    "loading": "Loading Solmar…",
+    "joining": "Entering the realm…",
+    "error": "Could not stay connected to the game. Try again or return to your account to choose another character.",
+    "unsupported": "To explore Solmar, open the game in a browser with WebGL 2 and hardware acceleration.",
+    "retry": "Try again",
+    "exit": "Back to account",
+    "canvas": "Toph · Solmar in 3D",
+    "controls": "Controls",
+    "instructions": "Move with WASD or the arrow keys. Drag to turn the camera or press Q and E. Scroll to zoom. On touchscreens, drag on the left to move and on the right to look around."
+  },
   "Client": {
     "loading": "Opening the player area...",
     "kicker": "Player area",
     "welcome": "Welcome, {name}.",
-    "description": "Manage your travelers and prepare your next entry into the realm.",
+    "description": "Choose a traveler and a realm to explore Solmar in your browser.",
     "logout": "Sign out",
     "overviewAria": "Overview",
     "account": "Account",
@@ -212,7 +229,7 @@
     "launcher": "Launcher",
     "downloadWindows": "Download for Windows",
     "unavailable": "Unavailable",
-    "clientAfterLogin": "The client is installed after sign-in",
+    "clientAfterLogin": "You can also play in your browser.",
     "openAdmin": "Open administration",
     "security": "Security",
     "session": "Your session",
