@@ -1,0 +1,95 @@
+"""Local integration test; creates a player in a disposable development realm."""
+
+import argparse
+import json
+import secrets
+import string
+
+from playwright.sync_api import sync_playwright
+
+
+def exercise(context, screenshot):
+    name = "Test" + "".join(secrets.choice(string.ascii_lowercase) for _ in range(8))
+    password = secrets.token_urlsafe(20) + "Aa3!"
+    registration = context.request.post("/api/auth/register", data={
+        "userName": name, "password": password, "turnstileToken": "development-bypass",
+    })
+    assert registration.ok, f"Registration failed: HTTP {registration.status}"
+    context.clear_cookies()
+    page = context.new_page()
+    page.set_default_timeout(120_000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error.name))
+    page.on("console", lambda m: errors.append("Godot") if m.text.startswith(
+        ("ERROR:", "SCRIPT ERROR:")) else None)
+    page.goto("/pt/entrar")
+    page.fill("[name=userName]", name)
+    page.fill("[name=password]", password)
+    page.click("form button[type=submit]")
+    page.wait_for_url("**/pt/conta")
+    page.fill("[name=name]", name)
+    page.locator("[name=archetype][value=archer]").evaluate("el => el.click()")
+    page.click("#personagens button[type=submit]")
+    hero = page.locator("[name=character]").input_value()
+
+    def position(frame):
+        return next((p["y"] for p in json.loads(frame).get("players", [])
+                     if p["characterId"] == hero), None)
+
+    entries = []
+
+    def record(frame):
+        if json.loads(frame)["type"] == "entered_world":
+            entries.append(position(frame))
+
+    page.on("websocket", lambda ws: ws.on("framereceived", record) if ws.url.endswith("/ws") else None)
+
+    def join(click):
+        entries.clear()
+        with page.expect_websocket(lambda ws: ws.url.endswith("/ws")) as connection:
+            click()
+        socket = connection.value
+        page.wait_for_selector("#toph-game")
+        page.wait_for_selector("main:has(canvas) section", state="hidden")
+        assert len(entries) == 1
+        return socket, entries[0]
+
+    socket, start = join(lambda: page.click("form:has([name=character]) button[type=submit]"))
+    assert start == 0 and "/pt/jogar?" in page.url and "ticket" not in page.url
+    print("Entered Solmar")
+    if screenshot:
+        page.mouse.move(1, 799)
+        page.screenshot(path=screenshot)
+    # Wait on the authoritative position, even on a slow software renderer.
+    with socket.expect_event("framereceived", lambda frame: (position(frame) or 0) < -17.6):
+        page.keyboard.down("w")
+    with socket.expect_event("framesent", lambda frame: json.loads(frame).get("dy") == 0):
+        page.keyboard.up("w")
+    stopped = socket.wait_for_event("framereceived", predicate=lambda frame: position(frame) is not None)
+    assert -18.1 < position(stopped) < -17.6
+    print("Stopped at the fountain:", position(stopped))
+
+    page.route("**/api/game-tickets", lambda r: r.fulfill(status=503, json={}), times=1)
+    page.reload()
+    page.wait_for_selector("main:has(canvas) [role=alert]")
+    _, restored = join(lambda: page.click("main:has(canvas) section button"))
+    assert restored == position(stopped)
+    page.click("main:has(canvas) a")
+    page.wait_for_url("**/pt/conta")
+    assert not errors, f"Client errors: {errors[:5]}"
+    print("Retry, persistence and return to account verified")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=3000)
+    parser.add_argument("--chromium")
+    parser.add_argument("--screenshot")
+    args = parser.parse_args()
+    with sync_playwright() as play:
+        browser = play.chromium.launch(executable_path=args.chromium,
+                                       args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        ctx = browser.new_context(base_url=f"http://localhost:{args.port}",
+                                  viewport={"width": 1280, "height": 800}, locale="pt-BR")
+        exercise(ctx, args.screenshot)
+        browser.close()

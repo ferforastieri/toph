@@ -2,6 +2,8 @@
 
 [Praça](review/praca.jpg) · [Panorama](review/panorama.jpg) · [Feira](review/feira.jpg) · [Orla](review/orla.jpg) · [Arcadas](review/casas.jpg).
 Capturas da cena no Godot 4.5.1, renderizador Compatibility, modo local de revisão.
+Veja também [a chegada pelo portal](review/navegador.jpg), capturada no Chromium
+com o cliente Web conectado ao reino local e o minimapa ativo.
 Veja a [direção de arte, paleta e medidas de encaixe](direcao.md) e a
 [prancha da oficina](review/oficina.jpg).
 As imagens de estudo em `inspiration/` não fazem parte do pacote.
