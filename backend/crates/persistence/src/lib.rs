@@ -216,7 +216,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn failed_audit_rolls_back_publication() {
+    async fn failed_audit_rolls_back_news_changes() {
         let store = store().await;
         let audit = AuditRecord {
             audit_id: 10,
@@ -237,8 +237,39 @@ mod tests {
             locale: "pt".into(),
         };
         // The duplicate audit ID makes the second write fail.
-        assert!(store.publish_news(article, audit).await.is_err());
+        assert!(
+            store
+                .publish_news(article.clone(), audit.clone())
+                .await
+                .is_err()
+        );
         assert!(store.list_news("pt".into(), 0, 3).await.unwrap().is_empty());
+
+        store
+            .publish_news(
+                article.clone(),
+                AuditRecord {
+                    audit_id: 11,
+                    ..audit.clone()
+                },
+            )
+            .await
+            .unwrap();
+        let edited = NewsRecord {
+            title: "Novo título".into(),
+            ..article
+        };
+        for replacement in [Some(edited), None] {
+            assert!(
+                store
+                    .change_news("test".into(), replacement, audit.clone())
+                    .await
+                    .is_err()
+            );
+            let feed = store.list_news("pt".into(), 0, 3).await.unwrap();
+            assert_eq!(feed.len(), 1);
+            assert_eq!(feed[0].title, "Título");
+        }
     }
 
     #[tokio::test]

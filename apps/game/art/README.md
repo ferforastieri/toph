@@ -12,6 +12,8 @@ As imagens de estudo em `inspiration/` não fazem parte do pacote.
 
 [Página inicial completa](review/landing.png) · [Brasões e cores](review/brasoes.png) ·
 [Notícias e rodapé](review/rodape.png) · [Rodapé no celular](review/rodape-mobile.png) ·
+[Editor](review/editor.png) · [Notícias publicadas](review/noticias.png) ·
+[Notícias no celular](review/noticias-mobile.png) ·
 [O jogo](review/o-jogo.png) · [Comunidade](review/comunidade-fim.png) ·
 [Personagens no celular](review/personagens-mobile.png) ·
 [Portal](review/portal.png) · [Portal a 375 px](review/portal-celular.png) ·
@@ -21,6 +23,8 @@ As imagens de estudo em `inspiration/` não fazem parte do pacote.
 [Ficha](review/ficha.png) · [Jogo conectado](review/navegador.jpg) ·
 [Jogo com toque no Chromium](review/jogo-celular.png).
 As capturas do portal são PNGs do Chromium; a conta usa dados simulados.
+As notícias das capturas foram publicadas pelo painel em um banco local em
+memória e excluídas ao fim do teste. O portal inicia sem publicações.
 A página completa e as comparações de brasões e algarismos foram reduzidas para revisão.
 As capturas da sessão de jogo e da ficha foram feitas no servidor local de
 testes antes da revisão dos símbolos no portal.

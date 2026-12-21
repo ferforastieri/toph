@@ -846,12 +846,13 @@ impl Store {
         } else {
             "DELETE news WHERE news_id = $news_id RETURN BEFORE"
         };
+        // A single statement is transactional and returns just the block's result.
         let sql = format!(
-            "BEGIN TRANSACTION;
-            LET $changed = ({change});
-            IF array::len($changed) > 0 {{ CREATE audit CONTENT $audit; }};
-            RETURN array::len($changed) > 0;
-            COMMIT TRANSACTION;"
+            "RETURN {{
+                LET $changed = ({change});
+                IF array::len($changed) > 0 {{ CREATE audit CONTENT $audit; }};
+                RETURN array::len($changed) > 0;
+            }};"
         );
         self.db
             .query(sql)
