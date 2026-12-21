@@ -75,6 +75,17 @@ npm run build
 O build de produção no CT usa `TOPH_STANDALONE_BUILD=true npm run build` e gera
 `.next/standalone/`.
 
+Para testar o cadastro localmente, use a [chave pública de teste do Turnstile](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
+em `NEXT_PUBLIC_TURNSTILE_SITE_KEY` ao iniciar `npm run dev`. Com o portal na
+porta 3000 e o Chromium instalado, rode em outro terminal:
+
+```bash
+uv run --with playwright python tests/registration.py
+```
+
+O teste simula o widget e a API. Confere a troca de abas, expiração, erros
+de carregamento e renovação após recusa sem criar contas.
+
 ## Rotas do produto
 
 - `/{locale}`: landing page (`pt`, `en` ou `es`);

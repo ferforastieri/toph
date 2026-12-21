@@ -21,10 +21,17 @@ export function AuthPortal({ registering, initialError }: { registering: boolean
   const [error, setError] = useState(initialError);
   const [retryAfter, setRetryAfter] = useState<number>();
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [challenge, setChallenge] = useState(0);
   const pending = login.isPending || register.isPending;
+
+  function renewChallenge() {
+    setTurnstileToken("");
+    setChallenge(previous => previous + 1);
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     const form = new FormData(event.currentTarget);
     const userName = String(form.get("userName") ?? "").trim();
     const password = String(form.get("password") ?? "");
@@ -39,11 +46,15 @@ export function AuthPortal({ registering, initialError }: { registering: boolean
         setError("turnstile_required");
         return;
       }
-      if (registering) await register.mutateAsync({ userName, password, turnstileToken });
-      else await login.mutateAsync({ userName, password });
+      if (registering) {
+        // Siteverify consumes the token even if account validation later fails.
+        setTurnstileToken("");
+        await register.mutateAsync({ userName, password, turnstileToken });
+      } else await login.mutateAsync({ userName, password });
       router.push(routes.client);
       router.refresh();
     } catch (reason) {
+      if (registering) renewChallenge();
       setError(reason instanceof ApiError ? reason.code : "service_unavailable");
       if (reason instanceof ApiError && reason.retryAfter) setRetryAfter(reason.retryAfter);
     }
@@ -66,12 +77,14 @@ export function AuthPortal({ registering, initialError }: { registering: boolean
           {t.has(`errors.${error}`) ? t(`errors.${error}`) : t("errors.fallback")}
           {error === "rate_limited" && retryAfter ? ` ${t("retryAfter", { minutes: Math.ceil(retryAfter / 60) })}` : ""}
         </Alert>}
-        <form className="grid gap-4" onSubmit={submit}>
+        <form className="grid grid-cols-1 gap-4" onSubmit={submit}>
           <label className={labelClass}><span>{t("account")}</span><Input name="userName" autoComplete="username" minLength={3} maxLength={32} required /></label>
           <label className={labelClass}><span>{t("password")}</span><Input name="password" type="password" autoComplete={registering ? "new-password" : "current-password"} minLength={10} maxLength={200} required /></label>
           {registering && <label className={labelClass}><span>{t("confirmPassword")}</span><Input name="passwordConfirmation" type="password" autoComplete="new-password" minLength={10} maxLength={200} required /></label>}
-          {registering && <Turnstile onToken={setTurnstileToken} />}
-          <Button className="mt-1 w-full" variant="primary" type="submit" disabled={pending}>{t(pending ? "opening" : registering ? "registerSubmit" : "loginSubmit")}</Button>
+          {registering && <Turnstile key={challenge} onToken={setTurnstileToken} onRetry={renewChallenge} />}
+          <Button className="mt-1 w-full" variant="primary" type="submit" disabled={pending || (registering && !turnstileToken)}>
+            {t(pending ? "opening" : registering ? "registerSubmit" : "loginSubmit")}
+          </Button>
         </form>
         <Link className="relative mt-6 block text-center text-xs text-mist" href={routes.home}>← {t("back")}</Link>
       </section>

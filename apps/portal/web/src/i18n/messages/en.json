@@ -189,7 +189,7 @@
       "session_expired": "Your session has ended. Sign in again.",
       "turnstile_required": "Complete the security check.",
       "turnstile_invalid": "The security check has expired. Try again.",
-      "turnstile_failed": "The security check has expired. Try again.",
+      "turnstile_failed": "We could not verify your last attempt. Wait for the new security check and submit the form again.",
       "rate_limited": "Too many attempts. Wait a moment before trying again.",
       "fallback": "The action could not be completed."
     }
@@ -387,6 +387,12 @@
     "reconstruction": "An independent reconstruction in progress"
   },
   "Turnstile": {
+    "loading": "Loading the security check…",
+    "unavailable": "The security check could not load. Check your connection and make sure your browser allows challenges.cloudflare.com.",
+    "failed": "The security check failed. Try again or use a private window.",
+    "expired": "The security check timed out. Complete a new check.",
+    "retry": "Retry security check",
+    "reload": "Reload page",
     "aria": "Security verification",
     "notConfigured": "Security verification has not been configured.",
     "development": "Development verification active"
