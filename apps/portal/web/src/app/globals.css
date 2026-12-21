@@ -30,10 +30,10 @@
   html {
     scroll-behavior: smooth;
     background: #101417;
-    cursor: url("/media/branding/quill.png") 3 3, auto;
+    cursor: url("/media/branding/quill.svg") 2 2, auto;
   }
   a, button, label, select, summary, [role="button"] {
-    cursor: url("/media/branding/quill.png") 3 3, pointer;
+    cursor: url("/media/branding/quill.svg") 2 2, pointer;
   }
   input, textarea, [contenteditable="true"] { cursor: text; }
   body {
@@ -87,7 +87,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    background: url("/media/branding/quill.png") left top / contain no-repeat;
+    background: url("/media/branding/quill.svg") left top / contain no-repeat;
     transform-origin: 10% 8%;
     filter: drop-shadow(0 1px 2px rgb(2 19 15 / .65));
     transition: transform 90ms ease-out, filter 90ms ease-out;
@@ -165,8 +165,8 @@
   .toph-glass-card,
   .jade-card {
     border: 34px solid transparent;
-    border-image-source: url("/media/game-ui/jade/panel-card.png");
-    border-image-slice: 190 160 fill;
+    border-image-source: url("/media/controls/card.svg");
+    border-image-slice: 32% 23% fill;
     border-image-width: 42px 38px;
     border-image-repeat: stretch;
     background: transparent;
@@ -189,7 +189,6 @@
     text-shadow: 0 1px 3px #001410;
   }
   .hud-crest { width: 100%; }
-  .hud-crest[data-tier="bronze"] { filter: brightness(1.5) saturate(1.2); }
   .character-hud h3 { font-size: clamp(.87rem, 6cqi, 1.31rem); }
   .hud-meter {
     position: relative;
@@ -222,14 +221,14 @@
     background-size: contain;
     filter: drop-shadow(0 1px 2px black);
   }
-  .hud-hp::after { background-image: url("/media/hud/hp.png"); }
-  .hud-mana::after { background-image: url("/media/hud/mana.png"); }
-  .hud-hp .hud-fill { background-image: url("/media/hud/hp-fill.webp"); }
-  .hud-mana .hud-fill { background-image: url("/media/hud/mana-fill.webp"); }
+  .hud-hp::after { background-image: url("/media/hud/hp.svg"); }
+  .hud-mana::after { background-image: url("/media/hud/mana.svg"); }
+  .hud-hp .hud-fill { background-image: url("/media/hud/hp-fill.svg"); }
+  .hud-mana .hud-fill { background-image: url("/media/hud/mana-fill.svg"); }
   .hud-frame {
     border: solid transparent;
     border-width: 26px 19px 19px;
-    border-image: url("/media/hud/frame.webp") 124 64 126 fill / 27px 15px 26px;
+    border-image: url("/media/hud/frame.svg") 32% 23% fill / 27px 25px 26px;
     filter: drop-shadow(0 4px 6px #00110d99);
   }
   .jade-card.hud-frame {
@@ -242,8 +241,8 @@
   }
 
   .toph-button {
-    --toph-button-state: url("/media/game-ui/jade/button-default.png");
-    background-image: var(--toph-button-state), url("/media/game-ui/jade/button-default.png");
+    --toph-button-state: url("/media/controls/button-default.svg");
+    background-image: var(--toph-button-state);
     background-position: center;
     background-repeat: no-repeat;
     background-size: 100% 100%;
@@ -255,26 +254,27 @@
     white-space: nowrap;
   }
 
+  input:checked + .toph-button,
   .toph-button:hover,
   .toph-button:focus-visible,
   .toph-button[aria-selected="true"],
   .toph-button[aria-current="page"] {
-    --toph-button-state: url("/media/game-ui/jade/button-focused.png");
+    --toph-button-state: url("/media/controls/button-focused.svg");
   }
 
   .toph-button:active {
-    --toph-button-state: url("/media/game-ui/jade/button-pressed.png");
+    --toph-button-state: url("/media/controls/button-pressed.svg");
   }
 
   .toph-button:disabled,
   .toph-button[aria-disabled="true"] {
-    --toph-button-state: url("/media/game-ui/jade/button-disabled.png");
+    --toph-button-state: url("/media/controls/button-disabled.svg");
   }
 
   .toph-nav-dropdown:hover > button,
   .toph-nav-dropdown:has(> button:focus-visible) > button,
   .toph-nav-dropdown:has(.toph-nav-menu:focus-within) > button {
-    --toph-button-state: url("/media/game-ui/jade/button-focused.png");
+    --toph-button-state: url("/media/controls/button-focused.svg");
   }
 
   .toph-nav-menu {
@@ -352,6 +352,17 @@
   }
 
   .toph-mobile-nav__trigger span:nth-child(2) { width: 15px; justify-self: end; }
+
+  .toph-mobile-nav__trigger--inline {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    animation: none;
+  }
+  .toph-mobile-nav__trigger--inline::before { content: none; }
+  .toph-mobile-nav__trigger--inline span { box-shadow: none; }
 
   @keyframes toph-mobile-trigger-glow {
     0%, 100% {
@@ -479,49 +490,26 @@
     to { opacity: 1; filter: brightness(1) saturate(1); transform: translateY(0) scale(1); }
   }
 
+  .prestige-badge__plate { background: url("/media/prestige/plaque.svg") center / contain no-repeat; }
   .prestige-badge__level {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--prestige-color) 72%, #16231f), #071713 78%);
-    border: 1px solid color-mix(in srgb, var(--prestige-color) 75%, #f4e8c0);
-    box-shadow: inset 0 0 0 2px #061a16, 0 0 10px color-mix(in srgb, var(--prestige-color) 62%, transparent);
-    clip-path: polygon(12% 0, 88% 0, 100% 30%, 92% 100%, 8% 100%, 0 30%);
+    position: absolute;
+    top: 82.5%;
+    left: 50%;
+    translate: -50% -50%;
+    height: 10%;
+    width: 31%;
+    display: flex;
+    justify-content: center;
+    filter: drop-shadow(0 1px 1px #000);
+  }
+  @container (width < 125px) {
+    .prestige-badge__plate { background-size: 135%; background-position: 50% 68%; }
+    .prestige-badge__level { top: 87.5%; height: 15%; width: 38%; }
   }
 
   .prestige-ritual__gate {
     transition: border-color 450ms ease, box-shadow 450ms ease;
   }
-
-  .prestige-ritual__orbit {
-    box-shadow: inset 0 0 28px rgb(121 197 157 / 10%), 0 0 32px rgb(121 197 157 / 8%);
-  }
-
-  .prestige-ritual__orbit::before,
-  .prestige-ritual__orbit::after {
-    position: absolute;
-    inset: 8%;
-    border: 1px solid rgb(214 193 125 / 18%);
-    border-radius: inherit;
-    content: "";
-  }
-
-  .prestige-ritual__orbit::after {
-    inset: 16%;
-    border-color: rgb(112 183 148 / 20%);
-  }
-
-  .prestige-ritual__orbit i {
-    position: absolute;
-    width: 9px;
-    height: 9px;
-    border: 1px solid #d9c478;
-    background: #5baf83;
-    box-shadow: 0 0 12px #79c89b;
-    transform: translate(-50%, -50%) rotate(45deg);
-  }
-
-  .prestige-ritual__orbit i:nth-child(1) { top: 0; left: 50%; }
-  .prestige-ritual__orbit i:nth-child(2) { top: 50%; left: 100%; }
-  .prestige-ritual__orbit i:nth-child(3) { top: 100%; left: 50%; }
-  .prestige-ritual__orbit i:nth-child(4) { top: 50%; left: 0; }
 
   .prestige-ritual__reveal {
     animation: prestige-ascension 900ms cubic-bezier(.18,.75,.2,1) both;
@@ -563,11 +551,11 @@
 
   .auth-panel {
     border: 58px solid transparent;
-    border-image-source: url("/media/game-ui/jade/panel-card.png");
-    border-image-slice: 190 160 fill;
+    border-image-source: url("/media/controls/card.svg");
+    border-image-slice: 32% 23% fill;
     border-image-width: 72px 62px;
     border-image-repeat: stretch;
-    background: #063a34;
+    background: transparent;
   }
 
 }
@@ -579,8 +567,8 @@
   }
 
   .auth-panel {
-    border-width: 38px 24px;
-    border-image-width: 48px 34px;
+    border-width: 32px 18px;
+    border-image-width: 38px 28px;
   }
 
 }

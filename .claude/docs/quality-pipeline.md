@@ -9,7 +9,7 @@ acontece depois do CI verde para o mesmo commit.
 | Job | Comandos |
 |---|---|
 | Rust backend | `cargo fmt --all -- --check` · `cargo clippy --workspace --all-targets --locked -- -D warnings` · `cargo test --workspace --locked` |
-| Portal | `npm ci` · `npm run game:export` · `npm run lint` · `npm run typecheck` · `npm run build` (com `TOPH_STANDALONE_BUILD=true`) |
+| Portal | `npm ci` · `npm run assets:check` · `npm run game:export` · `npm run lint` · `npm run typecheck` · `npm run build` (com `TOPH_STANDALONE_BUILD=true`) |
 | validate | job agregador que só passa com `rust` e `portal` verdes; é o nome que o deploy espera |
 
 Os testes Rust usam o motor em memória do SurrealDB (`kv-mem` nas dependências
@@ -35,6 +35,7 @@ cargo test --workspace --locked
 # portal
 cd apps/portal/web
 npm ci
+npm run assets:check
 npm run game:export
 npm run lint
 npm run typecheck

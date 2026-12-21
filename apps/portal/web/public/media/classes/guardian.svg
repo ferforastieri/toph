@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="brass" x2=".19" y2="1">
+      <stop offset="0%" stop-color="#633a21"/>
+      <stop offset="10%" stop-color="#c49a5e"/>
+      <stop offset="20%" stop-color="#fff0c5"/>
+      <stop offset="30%" stop-color="#ddb47a"/>
+      <stop offset="40%" stop-color="#986338"/>
+      <stop offset="50%" stop-color="#64452b"/>
+      <stop offset="60%" stop-color="#432915"/>
+      <stop offset="70%" stop-color="#a16a33"/>
+      <stop offset="80%" stop-color="#efc782"/>
+      <stop offset="90%" stop-color="#947044"/>
+      <stop offset="100%" stop-color="#371e14"/>
+    </linearGradient>
+    <linearGradient id="lip" x2=".73" y2="1">
+      <stop offset="0%" stop-color="#fff4cc"/>
+      <stop offset="14%" stop-color="#e3bb7c"/>
+      <stop offset="29%" stop-color="#976f44"/>
+      <stop offset="43%" stop-color="#5e3f2b"/>
+      <stop offset="57%" stop-color="#362918"/>
+      <stop offset="71%" stop-color="#bb864a"/>
+      <stop offset="86%" stop-color="#eed69b"/>
+      <stop offset="100%" stop-color="#9d693c"/>
+    </linearGradient>
+    <linearGradient id="iron" x2=".9" y2=".27">
+      <stop offset="0%" stop-color="#1e272a"/>
+      <stop offset="10%" stop-color="#53666c"/>
+      <stop offset="20%" stop-color="#c6d7d4"/>
+      <stop offset="30%" stop-color="#fffff1"/>
+      <stop offset="40%" stop-color="#78a3a5"/>
+      <stop offset="50%" stop-color="#4c6165"/>
+      <stop offset="60%" stop-color="#243239"/>
+      <stop offset="70%" stop-color="#56656c"/>
+      <stop offset="80%" stop-color="#d2d2be"/>
+      <stop offset="90%" stop-color="#536771"/>
+      <stop offset="100%" stop-color="#172027"/>
+    </linearGradient>
+    <radialGradient id="stud" cx=".32" cy=".19" r=".83">
+      <stop offset="0%" stop-color="#fffdeb"/>
+      <stop offset="17%" stop-color="#eac891"/>
+      <stop offset="33%" stop-color="#b28b53"/>
+      <stop offset="50%" stop-color="#775534"/>
+      <stop offset="67%" stop-color="#4e311e"/>
+      <stop offset="83%" stop-color="#311d16"/>
+      <stop offset="100%" stop-color="#976a42"/>
+    </radialGradient>
+    <radialGradient id="enamel" cx=".32" cy=".19" r=".83">
+      <stop offset="0%" stop-color="#5d9ca1"/>
+      <stop offset="20%" stop-color="#1b5860"/>
+      <stop offset="40%" stop-color="#103c45"/>
+      <stop offset="60%" stop-color="#102a35"/>
+      <stop offset="80%" stop-color="#08131b"/>
+      <stop offset="100%" stop-color="#021017"/>
+    </radialGradient>
+    <radialGradient id="jade" cx=".36" cy=".15" r=".94">
+      <stop offset="0%" stop-color="#ddfff3"/>
+      <stop offset="17%" stop-color="#5caf9c"/>
+      <stop offset="33%" stop-color="#137a71"/>
+      <stop offset="50%" stop-color="#0b4c48"/>
+      <stop offset="67%" stop-color="#052928"/>
+      <stop offset="83%" stop-color="#073230"/>
+      <stop offset="100%" stop-color="#27cda7"/>
+    </radialGradient>
+    <filter id="hammered" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".53" numOctaves="3" seed="21" result="grain"/>
+      <feColorMatrix in="grain" type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope=".45"/>
+      </feComponentTransfer>
+      <feComposite operator="in" in2="SourceGraphic"/>
+      <feBlend in2="SourceGraphic" mode="soft-light"/>
+    </filter>
+  </defs>
+  <g filter="url(#hammered)">
+    <g transform="translate(1 3)">
+      <path d="M200 51C226 77 273 88 300 86C296 187 277 249 200 304C123 249 104 187 100 86Q162 86 200 51Z" fill="#130e0b" stroke="#110e0b" stroke-width="7" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M200 51C226 77 273 88 300 86C296 187 277 249 200 304C123 249 104 187 100 86Q162 86 200 51Z" fill="url(#iron)" stroke="url(#brass)" stroke-width="5" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(1 3)">
+      <path d="M200 72Q242 99 282 101C279 183 259 241 200 282C141 241 121 183 118 101Q158 99 200 72Z" fill="#130e0b" stroke="#110e0b" stroke-width="7" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M200 72Q242 99 282 101C279 183 259 241 200 282C141 241 121 183 118 101Q158 99 200 72Z" fill="url(#enamel)" stroke="url(#brass)" stroke-width="5" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <path d="M200 75L200 278Q148 235 136 172L175 169L128 157L127 141L181 160L125 119Q166 109 200 75Z" fill="#070e13" stroke="none" stroke-width="1" opacity="0.33" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(400,0) scale(-1,1)">
+      <path d="M200 75L200 278Q148 235 136 172L175 169L128 157L127 141L181 160L125 119Q166 109 200 75Z" fill="#070e13" stroke="none" stroke-width="1" opacity="0.33" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M194 84Q169 102 128 107C130 142 134 221 194 266M170 106Q153 115 137 116Q139 133 146 144L143 120Q157 122 170 106Z" fill="none" stroke="url(#lip)" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <circle cx="112" cy="96" r="4.4" fill="#22170f"/>
+    <circle cx="112" cy="96" r="3.7" fill="url(#stud)"/>
+    <circle cx="153" cy="90" r="4.4" fill="#22170f"/>
+    <circle cx="153" cy="90" r="3.7" fill="url(#stud)"/>
+    <circle cx="187" cy="75" r="4.4" fill="#22170f"/>
+    <circle cx="187" cy="75" r="3.7" fill="url(#stud)"/>
+    <circle cx="116" cy="135" r="4.4" fill="#22170f"/>
+    <circle cx="116" cy="135" r="3.7" fill="url(#stud)"/>
+    <circle cx="126" cy="178" r="4.4" fill="#22170f"/>
+    <circle cx="126" cy="178" r="3.7" fill="url(#stud)"/>
+    <circle cx="143" cy="221" r="4.4" fill="#22170f"/>
+    <circle cx="143" cy="221" r="3.7" fill="url(#stud)"/>
+    <circle cx="167" cy="257" r="4.4" fill="#22170f"/>
+    <circle cx="167" cy="257" r="3.7" fill="url(#stud)"/>
+    <circle cx="195" cy="286" r="4.4" fill="#22170f"/>
+    <circle cx="195" cy="286" r="3.7" fill="url(#stud)"/>
+    <g transform="translate(400,0) scale(-1,1)">
+      <path d="M194 84Q169 102 128 107C130 142 134 221 194 266M170 106Q153 115 137 116Q139 133 146 144L143 120Q157 122 170 106Z" fill="none" stroke="url(#lip)" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+      <circle cx="112" cy="96" r="4.4" fill="#22170f"/>
+      <circle cx="112" cy="96" r="3.7" fill="url(#stud)"/>
+      <circle cx="153" cy="90" r="4.4" fill="#22170f"/>
+      <circle cx="153" cy="90" r="3.7" fill="url(#stud)"/>
+      <circle cx="187" cy="75" r="4.4" fill="#22170f"/>
+      <circle cx="187" cy="75" r="3.7" fill="url(#stud)"/>
+      <circle cx="116" cy="135" r="4.4" fill="#22170f"/>
+      <circle cx="116" cy="135" r="3.7" fill="url(#stud)"/>
+      <circle cx="126" cy="178" r="4.4" fill="#22170f"/>
+      <circle cx="126" cy="178" r="3.7" fill="url(#stud)"/>
+      <circle cx="143" cy="221" r="4.4" fill="#22170f"/>
+      <circle cx="143" cy="221" r="3.7" fill="url(#stud)"/>
+      <circle cx="167" cy="257" r="4.4" fill="#22170f"/>
+      <circle cx="167" cy="257" r="3.7" fill="url(#stud)"/>
+      <circle cx="195" cy="286" r="4.4" fill="#22170f"/>
+      <circle cx="195" cy="286" r="3.7" fill="url(#stud)"/>
+    </g>
+    <g transform="translate(1 3)">
+      <path d="M200 66L215 149L278 164L216 178L200 263L184 178L122 164L185 149Z" fill="#130e0b" stroke="#110e0b" stroke-width="3.6" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M200 66L215 149L278 164L216 178L200 263L184 178L122 164L185 149Z" fill="url(#brass)" stroke="url(#lip)" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <path d="M200 66V263L216 178L278 164L215 149Z" fill="url(#stud)" stroke="none" stroke-width="1" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <circle cx="200" cy="164" r="43" stroke="url(#brass)" stroke-width="6" fill="none"/>
+    <circle cx="200" cy="164" r="36" fill="url(#iron)"/>
+    <circle cx="200" cy="164" r="28" fill="#130f0d"/>
+    <circle cx="200" cy="164" r="27" stroke="url(#lip)" stroke-width="2.7" fill="none"/>
+    <circle cx="200" cy="164" r="26" fill="url(#stud)"/>
+    <circle cx="191.94" cy="152.04" r="3.5360000000000005" fill="#fff9e4"/>
+    <circle cx="200" cy="164" r="14" fill="#130f0d"/>
+    <circle cx="200" cy="164" r="13" stroke="url(#lip)" stroke-width="2.7" fill="none"/>
+    <circle cx="200" cy="164" r="12" fill="url(#jade)"/>
+    <circle cx="196.28" cy="158.48" r="1.6320000000000001" fill="#fff9e4"/>
+  </g>
+</svg>

@@ -4,7 +4,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { notFound } from "next/navigation";
 import { QueryProvider } from "@/app/api/_react-query/QueryProvider";
 import { JadeCursor } from "@/components/ui/JadeCursor";
-import { MobileNavigation } from "@/components/layout/MobileNavigation";
+import { FloatingNavigation } from "@/components/layout/MobileNavigation";
 import { ServiceWorkerRegistration } from "@/components/system/ServiceWorkerRegistration";
 import { ScrollToTop } from "@/components/system/ScrollToTop";
 import { pageMetadata, siteConfig } from "@/lib/seo";
@@ -38,6 +38,7 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
     icons: {
       icon: [
         { url: "/icons/tab-48.png", type: "image/png", sizes: "48x48" },
+        { url: "/media/branding/seal.svg", type: "image/svg+xml", sizes: "any" },
       ],
       apple: [{ url: "/icons/touch-180.png", type: "image/png", sizes: "180x180" }],
     },
@@ -64,16 +65,13 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   return (
     <html lang={localeDetails[locale].htmlLang} data-scroll-behavior="smooth">
       <head>
-        <link rel="preload" href="/media/game-ui/jade/button-default.png" as="image" />
-        <link rel="preload" href="/media/game-ui/jade/button-focused.png" as="image" />
-        <link rel="preload" href="/media/game-ui/jade/button-pressed.png" as="image" />
-        <link rel="preload" href="/media/game-ui/jade/button-disabled.png" as="image" />
+        <link rel="preload" href="/media/controls/button-default.svg" as="image" />
       </head>
       <body suppressHydrationWarning>
         <NextIntlClientProvider messages={messages}>
           <ScrollToTop />
           <QueryProvider>{children}</QueryProvider>
-          <MobileNavigation />
+          <FloatingNavigation />
         </NextIntlClientProvider>
         <JadeCursor />
         <ServiceWorkerRegistration />

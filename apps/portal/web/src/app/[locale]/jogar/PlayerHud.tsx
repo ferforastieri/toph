@@ -1,4 +1,5 @@
-import Image from "next/image";
+import { ClassCrest } from "@/components/game/ClassCrest";
+import { LevelNumber } from "@/components/game/LevelNumber";
 import { useTranslations } from "next-intl";
 import { prestigeTierForLevel } from "@/components/game/model";
 import type { HudCharacter } from "@/components/game/CharacterHud";
@@ -38,8 +39,7 @@ function Inlays() {
         <stop offset=".28" stopColor="#1999e8"/><stop offset=".7" stopColor="#163895"/>
         <stop offset="1" stopColor="#53d9fd"/>
       </linearGradient>
-      <path id="feather" d="M55 107Q13 103 3 42Q16 59 27 62Q24 87 55 107Z"/>
-      <path id="spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z"/>
+      <path id="spark" d="M0 -7Q1 -1 5 0Q1 1 0 7Q-1 1 -5 0Q-1 -1 0 -7Z"/>
     </defs>
   );
 }
@@ -55,16 +55,12 @@ function Wreath() {
         <g key={String(mirror)} transform={mirror ? "translate(124 0) scale(-1 1)" : undefined}>
           <path d="M12 47Q12 17 55 11L62 4L62 11Q35 16 12 47Z" fill="url(#blade)" stroke="#44210e"/>
           <path d="M14 37Q20 19 40 16Q21 17 16 10Q20 21 14 37" fill="url(#gilt)" stroke="#543117"/>
-          {[0, -18, -35].map((angle, i) => (
-            <g transform={`rotate(${angle} 62 60)`} key={angle}>
-              <use href="#feather" fill={i === 1 ? "url(#blade)" : "url(#deepJade)"} stroke="#382211" strokeWidth="3"/>
-              <use href="#feather" fill="none" stroke="url(#gilt)" strokeWidth="1.8"/>
-              <path d="M6 49Q19 78 44 99Q26 82 22 65Z" fill="url(#blade)"/>
-            </g>
-          ))}
+          <path d="M54 110C37 93 18 101 4 62Q6 96 33 103L20 102Q29 112 54 110Z"
+            fill="url(#blade)" stroke="#522f1b"/>
+          <image href="/media/hud/wave.svg" x="0" y="36" width="55" height="61"/>
         </g>
       ))}
-      <path d="M62 1L72 10L62 20L52 10Z" fill="#06362e" stroke="url(#gilt)" strokeWidth="2"/>
+      <path d="M62 1Q65 8 77 10Q65 12 62 24Q59 12 47 10Q59 8 62 1Z" fill="#06362e" stroke="url(#gilt)" strokeWidth="2"/>
       <path d="M62 4L68 10L62 16L56 10Z" fill="#22b78e"/>
       <path d="M62 4V10H56ZM62 10H68L62 16Z" fill="#a0ffca"/>
       <path d="M28 100Q43 100 47 94H77Q82 100 96 100L79 111Q71 114 62 123Q54 114 45 111Z"
@@ -134,9 +130,10 @@ export function PlayerHud({ hero }: { hero: HudCharacter }) {
         <use href="#spark" x="186" y="100" fill="#ffc973"/>
         <Wreath />
       </svg>
-      <Image className={styles.crest} alt="" width={256} height={256} unoptimized priority
-        src={`/media/game-ui/classes/${tier.id}/${hero.archetype}.png`} />
-      <span className={styles.level} aria-label={t("level", { level: hero.level })}>{hero.level}</span>
+      <ClassCrest className={styles.crest} priority tier={tier.id} classId={hero.archetype} />
+      <span className={styles.level} aria-label={t("level", { level: hero.level })}>
+        <LevelNumber value={hero.level} className="block h-full" />
+      </span>
       <div className={styles.name}>
         <h3>{hero.name}</h3><span>{classes(`items.${hero.archetype}.name`)}</span>
       </div>

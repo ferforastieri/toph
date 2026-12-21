@@ -11,7 +11,7 @@ Versões em `apps/portal/web/package.json` e `package-lock.json`. Requer
 | Tailwind CSS | 4.3.3 | CSS-first, tokens em `src/app/globals.css` |
 | next-intl | 4.13.7 | locales pt/en/es e mensagens |
 | TanStack Query | 5.101.4 | cache e hooks de dados no cliente |
-| country-flag-icons | 1.6.20 | bandeiras do seletor de país |
+| sharp | 0.35.3 | exportação de ícones e imagem de compartilhamento |
 | ESLint | 9.39.5 | `eslint-config-next` 16.3.1 |
 
 ## Scripts
@@ -23,8 +23,8 @@ Versões em `apps/portal/web/package.json` e `package-lock.json`. Requer
 | `npm run start` | inicia o build Next |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run assets:prestige` | regenera assets de prestígio (só quando as fontes mudarem) |
-| `node scripts/process-branding.mjs <src> <out>` | remove fundo magenta dos assets de marca |
+| `npm run assets:export` | gera os ícones PNG e o JPEG de compartilhamento |
+| `npm run assets:check` | verifica SVGs, camadas de prestígio, capturas e dimensões |
 
 ## Decisões
 

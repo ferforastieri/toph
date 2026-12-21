@@ -145,7 +145,7 @@ export function Game({ character, server }: { character: string; server: string 
         className="block size-full touch-none" onContextMenu={e => e.preventDefault()} />
       {state !== "ready" && (
         <section className="toph-scene-citadel absolute inset-0 grid place-content-center justify-items-center gap-5 bg-abyss px-6 text-center">
-          <h1><Image src="/media/branding/toph.png" alt="Toph" width={1200} height={430} priority className="w-[min(64vw,25rem)]" /></h1>
+          <h1><Image src="/media/branding/toph.svg" alt="Toph" width={1200} height={480} preload className="h-auto w-[min(64vw,25rem)]" /></h1>
           <p className="max-w-md" role={state === "error" ? "alert" : "status"}>{t(state)}</p>
           {state === "loading" && progress > 0 && <progress className="w-56 accent-jade" aria-label={t("loading")} max={100} value={progress} />}
           {state === "error" && <Button type="button" onClick={() => {

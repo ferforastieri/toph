@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="rim" x2=".38" y2="1">
+      <stop offset="0%" stop-color="#fffdd6"/>
+      <stop offset="18%" stop-color="#ffdf80"/>
+      <stop offset="30%" stop-color="#a86b36"/>
+      <stop offset="51%" stop-color="#fff3a1"/>
+      <stop offset="57%" stop-color="#d4904d"/>
+      <stop offset="73%" stop-color="#925423"/>
+      <stop offset="97%" stop-color="#ffeeb3"/>
+      <stop offset="100%" stop-color="#ed9e47"/>
+    </linearGradient>
+    <linearGradient id="light" x2=".28" y2="1">
+      <stop offset="0%" stop-color="#fffefa"/>
+      <stop offset="45%" stop-color="#fff6c7"/>
+      <stop offset="72%" stop-color="#ffdd8b"/>
+      <stop offset="98%" stop-color="#fffacb"/>
+    </linearGradient>
+    <linearGradient id="vitre" x2="0" y2="1">
+      <stop offset="0%" stop-color="#142461"/>
+      <stop offset="18%" stop-color="#86f6ff"/>
+      <stop offset="37%" stop-color="#2280e7"/>
+      <stop offset="70%" stop-color="#193d98"/>
+      <stop offset="91%" stop-color="#2a9deb"/>
+      <stop offset="100%" stop-color="#98fff6"/>
+    </linearGradient>
+  </defs>
+  <path d="M50 7Q58 26 74 42C103 86 38 104 22 71Q12 52 50 7Z" fill="url(#vitre)" stroke="#03191e" stroke-width="8" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  <path d="M50 7Q58 26 74 42C103 86 38 104 22 71Q12 52 50 7Z" fill="url(#vitre)" stroke="url(#rim)" stroke-width="5" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  <path d="M50 31L58 51L50 74L42 53Z" fill="#fff5dd" stroke="none" stroke-width="1" opacity="0.65" fill-rule="evenodd" stroke-linejoin="round"/>
+  <circle cx="34" cy="42" r="5" fill="url(#light)"/>
+</svg>

@@ -24,7 +24,7 @@ src/
 ├── app/
 │   ├── [locale]/       páginas localizadas
 │   └── api/            Route Handlers do BFF e hooks TanStack Query
-├── components/         game, layout, auth e ui
+├── components/         account, game, layout, auth e ui
 ├── i18n/               locales e catálogos pt/en/es
 ├── lib/                utilitários e SEO
 └── middleware.ts       resolução de locale
@@ -67,6 +67,7 @@ execução (veja [`backend/infra/README.md`](../../../backend/infra/README.md)).
 
 ```bash
 cd apps/portal/web
+npm run assets:check
 npm run lint
 npm run typecheck
 npm run build
@@ -103,20 +104,22 @@ O portal é implantado pelo Gitea Actions no CT do Toph, depois do CI verde no
 GitHub. O fluxo completo está em
 [`.claude/docs/deploy.md`](../../../.claude/docs/deploy.md).
 
-Scripts de assets só devem rodar quando as fontes correspondentes forem
-atualizadas:
+As interfaces do portal e do jogo usam a [mesma direção vetorial](../../../.claude/docs/design-tokens.md).
+Os fundos vêm de [capturas do jogo](../../game/art/README.md). Ao atualizar
+as marcas ou a captura de Solmar, regenere os ícones e a imagem social:
 
 ```bash
-npm run assets:prestige
-node scripts/process-branding.mjs <origem> <saida>
+npm run assets:export
+npm run assets:check
 ```
 
 Revise os arquivos gerados antes de commitar.
 
 ## Acesso ao jogo
 
-O portal cuida de contas, conteúdo e downloads. A versão jogável no navegador
-será uma exportação do [cliente 3D Godot 4](../../game/README.md), com interface
-própria. A rota de download atual consulta releases Windows. Só ofereça botões
+Após o cadastro, a conta abre a [criação de personagem](../../game/art/review/criacao.jpg).
+Quem já tem personagens pode [escolher um deles e o reino](../../game/art/review/conta.jpg)
+para jogar no [cliente 3D Godot 4](../../game/README.md) pelo navegador.
+A rota de download atual consulta releases Windows. Só ofereça botões
 para jogar, instalar pela Steam ou abrir lojas móveis quando os destinos
 estiverem publicados e verificados.

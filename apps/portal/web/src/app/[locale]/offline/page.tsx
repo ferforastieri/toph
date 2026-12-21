@@ -26,12 +26,12 @@ export default async function OfflinePage({ params }: Props) {
         <section className="flex w-[min(720px,100%)] flex-col items-center">
         <Image
           className="mb-8 h-40 w-40 object-contain drop-shadow-[0_0_28px_rgba(40,185,111,.35)]"
-          src="/media/branding/seal.png"
+          src="/media/branding/seal.svg"
           unoptimized
           alt=""
           width={600}
           height={600}
-          priority
+          preload
         />
         <p className="font-toph text-xs uppercase tracking-[.22em] text-[#9be4b7]">{t("kicker")}</p>
         <h1 className="mt-5 font-toph text-[clamp(3rem,8vw,6.5rem)] leading-[.86] text-[#f4efdc]">{t("title")}</h1>

@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { notFound } from "next/navigation";
+import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -9,11 +11,11 @@ import { SectionTitlePlaque } from "@/components/ui/SectionTitlePlaque";
 import { WaterSurface } from "@/components/ui/WaterSurface";
 import { JsonLd } from "@/components/system/JsonLd";
 import { siteConfig } from "@/lib/seo";
-import { localeDetails, type Locale } from "@/i18n/routing";
-import { routes } from "@/i18n/routing";
+import { localeDetails, routes, routing } from "@/i18n/routing";
 
-export default async function HomePage({ params }: { params: Promise<{ locale: Locale }> }) {
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: "Home" });
   const metadata = await getTranslations({ locale, namespace: "Metadata" });
   const description = metadata("siteDescription");
@@ -34,7 +36,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
 
         <div className="relative flex w-[min(920px,calc(100%-32px))] flex-col items-center pb-24 pt-48 text-center max-[900px]:pt-14 max-[700px]:pb-8">
           <p className="mb-3 font-toph text-[clamp(.74rem,1.3vw,.92rem)] font-bold uppercase tracking-[.32em] text-[#cbffdb] [text-shadow:0_2px_4px_#031b16,0_0_8px_#031b16]">{t("kicker")}</p>
-          <Image className="h-auto w-[min(560px,82vw,64vh)] drop-shadow-[0_10px_14px_rgba(2,20,17,.95)]" src="/media/branding/toph.png" alt="Toph" width={1200} height={430} priority />
+          <Image className="h-auto w-[min(560px,82vw,64vh)] drop-shadow-[0_10px_14px_rgba(2,20,17,.95)]" src="/media/branding/toph.svg" alt="Toph" width={1200} height={480} preload />
           <h1 id="hero-title" className="mt-5 font-toph text-[clamp(2.3rem,5.2vw,5.2rem)] font-semibold leading-none text-[#f6f1d9] [text-shadow:0_4px_3px_#04271f,0_0_22px_#04271f]">{t("title")}</h1>
           <p className="mt-7 max-w-[650px] text-[clamp(1rem,1.6vw,1.25rem)] font-medium leading-8 text-[#f3f5eb] [text-shadow:0_1px_3px_#031b16,0_0_7px_#031b16,0_0_12px_#031b16]">{t("description")}</p>
           <div className="mt-9 grid w-[min(900px,100%)] grid-cols-3 gap-3 max-[760px]:w-full max-[760px]:grid-cols-1">

@@ -59,7 +59,7 @@ export function SiteHeader() {
         </div>
 
         <Link className="absolute -top-[72px] left-1/2 z-30 grid h-[214px] w-[180px] -translate-x-1/2 place-items-center max-[1050px]:-top-[58px] max-[1050px]:h-[190px] max-[1050px]:w-[160px] max-[900px]:hidden" href={routes.home} aria-label={t("homeAria")}>
-          <Image className="relative z-10 h-[82%] w-[82%] object-contain drop-shadow-[0_8px_7px_rgba(2,24,20,.78)]" src="/media/branding/seal.png" alt="" width={600} height={600} priority />
+          <Image className="relative z-10 h-[82%] w-[82%] object-contain drop-shadow-[0_8px_7px_rgba(2,24,20,.78)]" src="/media/branding/seal.svg" alt="" width={600} height={600} preload />
         </Link>
 
         <div className="col-start-3 flex min-w-0 items-center max-[900px]:hidden">

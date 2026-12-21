@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="lip" x2=".73" y2="1">
+      <stop offset="0%" stop-color="#fff4cc"/>
+      <stop offset="14%" stop-color="#e3bb7c"/>
+      <stop offset="29%" stop-color="#976f44"/>
+      <stop offset="43%" stop-color="#5e3f2b"/>
+      <stop offset="57%" stop-color="#362918"/>
+      <stop offset="71%" stop-color="#bb864a"/>
+      <stop offset="86%" stop-color="#eed69b"/>
+      <stop offset="100%" stop-color="#9d693c"/>
+    </linearGradient>
+    <radialGradient id="jade" cx=".36" cy=".15" r=".94">
+      <stop offset="0%" stop-color="#ddfff3"/>
+      <stop offset="17%" stop-color="#5caf9c"/>
+      <stop offset="33%" stop-color="#137a71"/>
+      <stop offset="50%" stop-color="#0b4c48"/>
+      <stop offset="67%" stop-color="#052928"/>
+      <stop offset="83%" stop-color="#073230"/>
+      <stop offset="100%" stop-color="#27cda7"/>
+    </radialGradient>
+  </defs>
+  <path d="M48 136Q63 90 113 63M49 239Q67 286 109 307" fill="none" stroke="#f1cf8e" stroke-width="2" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+  <circle cx="41" cy="186" r="18" stroke="url(#lip)" stroke-width="3" fill="none"/>
+  <circle cx="41" cy="186" r="14" fill="#130f0d"/>
+  <circle cx="41" cy="186" r="13" stroke="url(#lip)" stroke-width="2.7" fill="none"/>
+  <circle cx="41" cy="186" r="12" fill="url(#jade)"/>
+  <circle cx="37.28" cy="180.48" r="1.6320000000000001" fill="#fff9e4"/>
+  <g transform="translate(400,0) scale(-1,1)">
+    <path d="M48 136Q63 90 113 63M49 239Q67 286 109 307" fill="none" stroke="#f1cf8e" stroke-width="2" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <circle cx="41" cy="186" r="18" stroke="url(#lip)" stroke-width="3" fill="none"/>
+    <circle cx="41" cy="186" r="14" fill="#130f0d"/>
+    <circle cx="41" cy="186" r="13" stroke="url(#lip)" stroke-width="2.7" fill="none"/>
+    <circle cx="41" cy="186" r="12" fill="url(#jade)"/>
+    <circle cx="37.28" cy="180.48" r="1.6320000000000001" fill="#fff9e4"/>
+  </g>
+</svg>

@@ -68,6 +68,10 @@ docker compose --env-file backend/infra/.env -f backend/infra/compose.yml up --b
 ## Documentação normativa do jogo e do backend
 
 Consulte [o guia do cliente 3D](apps/game/README.md) antes de alterar o jogo, os assets, o áudio ou os contratos compartilhados.
+Os fundos do portal são capturas do jogo no Godot. A arte de interface do
+portal e do jogo segue o padrão vetorial das marcas aprovadas de Solmar,
+com símbolos de classe e prestígio compartilhados. Consulte os
+[tokens e as fontes de arte](.claude/docs/design-tokens.md).
 
 @.claude/docs/game-design.md
 @.claude/docs/backend-architecture.md

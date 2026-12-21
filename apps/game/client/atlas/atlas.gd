@@ -58,7 +58,7 @@ func setup(original: Node3D, light: DirectionalLight3D) -> void:
 			var id := row[1]
 			town = {"id":id,"title":TITLES.get(id,id.capitalize()),"center":center,
 				"bounds":Rect2(center-half,half*2),"plant":row[6],"lots":[],"exits":[],
-				"palette":PALETTE[id]}
+				"palette":PALETTE[id],"chart":load("res://atlas/charts/%s.svg" % id)}
 			if id == "solmar":
 				town.bounds = original.bounds
 				town.lots = original.landmarks

@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="440" viewBox="0 0 640 440" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="leaf" x2=".14" y2="1">
+      <stop offset="0%" stop-color="#fffcd9"/>
+      <stop offset="13%" stop-color="#ffedbd"/>
+      <stop offset="36%" stop-color="#edbb6d"/>
+      <stop offset="51%" stop-color="#ffe8a0"/>
+      <stop offset="53%" stop-color="#ebbf70"/>
+      <stop offset="74%" stop-color="#c18a40"/>
+      <stop offset="95%" stop-color="#ffe6a3"/>
+      <stop offset="100%" stop-color="#fff8c6"/>
+    </linearGradient>
+    <linearGradient id="bronze" x2=".14" y2="1">
+      <stop offset="0%" stop-color="#f8cf95"/>
+      <stop offset="22%" stop-color="#ce8336"/>
+      <stop offset="45%" stop-color="#79411f"/>
+      <stop offset="60%" stop-color="#a0622d"/>
+      <stop offset="72%" stop-color="#6c371b"/>
+      <stop offset="88%" stop-color="#b27034"/>
+      <stop offset="100%" stop-color="#542612"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".38" y2="1">
+      <stop offset="0%" stop-color="#fffdd6"/>
+      <stop offset="18%" stop-color="#ffdf80"/>
+      <stop offset="30%" stop-color="#a86b36"/>
+      <stop offset="51%" stop-color="#fff3a1"/>
+      <stop offset="57%" stop-color="#d4904d"/>
+      <stop offset="73%" stop-color="#925423"/>
+      <stop offset="97%" stop-color="#ffeeb3"/>
+      <stop offset="100%" stop-color="#ed9e47"/>
+    </linearGradient>
+    <linearGradient id="light" x2=".28" y2="1">
+      <stop offset="0%" stop-color="#fffefa"/>
+      <stop offset="45%" stop-color="#fff6c7"/>
+      <stop offset="72%" stop-color="#ffdd8b"/>
+      <stop offset="98%" stop-color="#fffacb"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".22" y2="1">
+      <stop offset="0%" stop-color="#9ef5d3"/>
+      <stop offset="20%" stop-color="#26d3ad"/>
+      <stop offset="45%" stop-color="#02877c"/>
+      <stop offset="69%" stop-color="#00454e"/>
+      <stop offset="96%" stop-color="#042936"/>
+    </linearGradient>
+    <linearGradient id="surf" x2=".55" y2="1">
+      <stop offset="0%" stop-color="#0f4e55"/>
+      <stop offset="40%" stop-color="#00726d"/>
+      <stop offset="80%" stop-color="#14cda6"/>
+      <stop offset="100%" stop-color="#a3ffbf"/>
+    </linearGradient>
+    <linearGradient id="ink" x2=".14" y2="1">
+      <stop offset="0%" stop-color="#083b3a"/>
+      <stop offset="100%" stop-color="#031921"/>
+    </linearGradient>
+  </defs>
+  <path d="M22 24H618V416H22Z" fill="url(#ink)" stroke="#03191e" stroke-width="9" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  <path d="M22 24H618V416H22Z" fill="url(#ink)" stroke="url(#rim)" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  <path d="M31 33H609V407H31Z" fill="none" stroke="url(#rim)" stroke-width="3" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  <path d="M42 44H598V396H42Z" fill="none" stroke="#56b199" stroke-width="1.6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  <path d="M9 12Q46 33 150 22Q28 26 24 151Q31 56 9 12Z" fill="url(#leaf)" stroke="#03191e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  <path d="M9 12Q46 33 150 22Q28 26 24 151Q31 56 9 12Z" fill="url(#leaf)" stroke="url(#rim)" stroke-width="3" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  <path d="M17 20Q45 47 120 27Q43 45 27 119Q37 47 17 20Z" fill="url(#sea)" stroke="#03191e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  <path d="M17 20Q45 47 120 27Q43 45 27 119Q37 47 17 20Z" fill="url(#sea)" stroke="url(#rim)" stroke-width="3" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  <path d="M18 21Q39 61 111 28Q55 43 31 101Z" fill="url(#bronze)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  <path d="M31 40Q29 72 80 50Q59 52 31 40Z" fill="url(#light)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  <g transform="translate(43,42) scale(0.5660377358490566)">
+    <path d="M0 -53 Q6 -9 36 0 Q6 6 0 54 Q-6 6 -36 0 Q-6 -9 0 -53Z" fill="url(#light)" stroke="#37230e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M0 -53 Q6 -9 36 0 Q6 6 0 54 Q-6 6 -36 0 Q-6 -9 0 -53Z" fill="url(#leaf)" stroke="url(#light)" stroke-width="2" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M0 -53Q6 -9 36 0H0ZM0 0V54Q-6 6 -36 0Z" fill="url(#bronze)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M0 -45L4 -7L0 0Z M-30 0L0 0L-6 4Z" fill="#fffce4" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M0 -27 L15 0L0 27L-15 0Z" fill="url(#ink)" stroke="#ffed9f" stroke-width="2" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M0 -23L12 0L0 22L-12 0Z" fill="url(#surf)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M0 -23L0 0H-12ZM0 22V0H12Z" fill="#4efaca" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M0 -18L6 0L0 18L-6 0Z" fill="#008778" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M0 -18L-6 0H0Z" fill="#e5fff0" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(640,0) scale(-1,1)">
+    <path d="M9 12Q46 33 150 22Q28 26 24 151Q31 56 9 12Z" fill="url(#leaf)" stroke="#03191e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M9 12Q46 33 150 22Q28 26 24 151Q31 56 9 12Z" fill="url(#leaf)" stroke="url(#rim)" stroke-width="3" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M17 20Q45 47 120 27Q43 45 27 119Q37 47 17 20Z" fill="url(#sea)" stroke="#03191e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M17 20Q45 47 120 27Q43 45 27 119Q37 47 17 20Z" fill="url(#sea)" stroke="url(#rim)" stroke-width="3" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M18 21Q39 61 111 28Q55 43 31 101Z" fill="url(#bronze)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M31 40Q29 72 80 50Q59 52 31 40Z" fill="url(#light)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <g transform="translate(43,42) scale(0.5660377358490566)">
+      <path d="M0 -53 Q6 -9 36 0 Q6 6 0 54 Q-6 6 -36 0 Q-6 -9 0 -53Z" fill="url(#light)" stroke="#37230e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -53 Q6 -9 36 0 Q6 6 0 54 Q-6 6 -36 0 Q-6 -9 0 -53Z" fill="url(#leaf)" stroke="url(#light)" stroke-width="2" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -53Q6 -9 36 0H0ZM0 0V54Q-6 6 -36 0Z" fill="url(#bronze)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -45L4 -7L0 0Z M-30 0L0 0L-6 4Z" fill="#fffce4" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -27 L15 0L0 27L-15 0Z" fill="url(#ink)" stroke="#ffed9f" stroke-width="2" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -23L12 0L0 22L-12 0Z" fill="url(#surf)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -23L0 0H-12ZM0 22V0H12Z" fill="#4efaca" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -18L6 0L0 18L-6 0Z" fill="#008778" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -18L-6 0H0Z" fill="#e5fff0" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g transform="translate(0 440) scale(1 -1)">
+    <path d="M9 12Q46 33 150 22Q28 26 24 151Q31 56 9 12Z" fill="url(#leaf)" stroke="#03191e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M9 12Q46 33 150 22Q28 26 24 151Q31 56 9 12Z" fill="url(#leaf)" stroke="url(#rim)" stroke-width="3" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M17 20Q45 47 120 27Q43 45 27 119Q37 47 17 20Z" fill="url(#sea)" stroke="#03191e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M17 20Q45 47 120 27Q43 45 27 119Q37 47 17 20Z" fill="url(#sea)" stroke="url(#rim)" stroke-width="3" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M18 21Q39 61 111 28Q55 43 31 101Z" fill="url(#bronze)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M31 40Q29 72 80 50Q59 52 31 40Z" fill="url(#light)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <g transform="translate(43,42) scale(0.5660377358490566)">
+      <path d="M0 -53 Q6 -9 36 0 Q6 6 0 54 Q-6 6 -36 0 Q-6 -9 0 -53Z" fill="url(#light)" stroke="#37230e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -53 Q6 -9 36 0 Q6 6 0 54 Q-6 6 -36 0 Q-6 -9 0 -53Z" fill="url(#leaf)" stroke="url(#light)" stroke-width="2" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -53Q6 -9 36 0H0ZM0 0V54Q-6 6 -36 0Z" fill="url(#bronze)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -45L4 -7L0 0Z M-30 0L0 0L-6 4Z" fill="#fffce4" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -27 L15 0L0 27L-15 0Z" fill="url(#ink)" stroke="#ffed9f" stroke-width="2" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -23L12 0L0 22L-12 0Z" fill="url(#surf)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -23L0 0H-12ZM0 22V0H12Z" fill="#4efaca" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -18L6 0L0 18L-6 0Z" fill="#008778" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M0 -18L-6 0H0Z" fill="#e5fff0" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(640,0) scale(-1,1)">
+      <path d="M9 12Q46 33 150 22Q28 26 24 151Q31 56 9 12Z" fill="url(#leaf)" stroke="#03191e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M9 12Q46 33 150 22Q28 26 24 151Q31 56 9 12Z" fill="url(#leaf)" stroke="url(#rim)" stroke-width="3" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M17 20Q45 47 120 27Q43 45 27 119Q37 47 17 20Z" fill="url(#sea)" stroke="#03191e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M17 20Q45 47 120 27Q43 45 27 119Q37 47 17 20Z" fill="url(#sea)" stroke="url(#rim)" stroke-width="3" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M18 21Q39 61 111 28Q55 43 31 101Z" fill="url(#bronze)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <path d="M31 40Q29 72 80 50Q59 52 31 40Z" fill="url(#light)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      <g transform="translate(43,42) scale(0.5660377358490566)">
+        <path d="M0 -53 Q6 -9 36 0 Q6 6 0 54 Q-6 6 -36 0 Q-6 -9 0 -53Z" fill="url(#light)" stroke="#37230e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+        <path d="M0 -53 Q6 -9 36 0 Q6 6 0 54 Q-6 6 -36 0 Q-6 -9 0 -53Z" fill="url(#leaf)" stroke="url(#light)" stroke-width="2" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+        <path d="M0 -53Q6 -9 36 0H0ZM0 0V54Q-6 6 -36 0Z" fill="url(#bronze)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+        <path d="M0 -45L4 -7L0 0Z M-30 0L0 0L-6 4Z" fill="#fffce4" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+        <path d="M0 -27 L15 0L0 27L-15 0Z" fill="url(#ink)" stroke="#ffed9f" stroke-width="2" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+        <path d="M0 -23L12 0L0 22L-12 0Z" fill="url(#surf)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+        <path d="M0 -23L0 0H-12ZM0 22V0H12Z" fill="#4efaca" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+        <path d="M0 -18L6 0L0 18L-6 0Z" fill="#008778" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+        <path d="M0 -18L-6 0H0Z" fill="#e5fff0" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </g>
+</svg>
