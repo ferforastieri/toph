@@ -36,6 +36,7 @@ pub fn build_app(state: AppState) -> Router {
             post(routes::restore_character),
         )
         .route("/v1/game-servers", get(routes::list_game_servers))
+        .route("/v1/admin/game-servers", post(routes::create_realm))
         .route("/v1/news", get(news::list))
         .route("/v1/admin/news", post(news::publish))
         .route("/v1/admin/news/{id}", put(news::edit).delete(news::remove))

@@ -289,6 +289,11 @@
     }
   },
   "Admin": {
+    "realmName": "Nome do reino",
+    "region": "Região",
+    "createRealm": "Criar reino",
+    "realmError": "Confira o nome e a região. Use um nome ainda disponível.",
+    "realmCreated": "Reino disponível para jogar.",
     "validating": "Validando administração...",
     "kicker": "Administração do jogo",
     "title": "Painel dos reinos",

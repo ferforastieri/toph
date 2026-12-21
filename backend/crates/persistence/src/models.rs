@@ -2,6 +2,14 @@ use surrealdb::types::SurrealValue;
 use toph_domain::{Account, AccountRole, AccountStatus, Character};
 
 #[derive(Debug, Clone, SurrealValue)]
+pub struct RealmRecord {
+    pub server_id: String,
+    pub name: String,
+    pub normalized_name: String,
+    pub region: String,
+}
+
+#[derive(Debug, Clone, SurrealValue)]
 pub struct NewsRecord {
     pub news_id: String,
     pub published_at: String,

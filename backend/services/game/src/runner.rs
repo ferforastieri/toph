@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::mpsc::{self as std_mpsc, Sender};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -24,6 +25,7 @@ pub struct PersistPlayer {
 
 #[derive(Debug, Clone)]
 pub struct PersistSnapshot {
+    pub realm: String,
     pub world_id: String,
     pub tick: u64,
     pub players: Vec<PersistPlayer>,
@@ -31,6 +33,7 @@ pub struct PersistSnapshot {
 
 enum SimCommand {
     Spawn {
+        realm: String,
         session_id: String,
         account_id: i64,
         character_id: String,
@@ -57,6 +60,7 @@ pub struct SimulationHandle {
 }
 
 pub struct SpawnPlayerRequest {
+    pub realm: String,
     pub session_id: String,
     pub account_id: i64,
     pub character_id: String,
@@ -115,6 +119,7 @@ impl SimulationHandle {
         let (reply_tx, reply_rx) = oneshot::channel();
         self.commands
             .send(SimCommand::Spawn {
+                realm: request.realm,
                 session_id: request.session_id,
                 account_id: request.account_id,
                 character_id: request.character_id,
@@ -164,6 +169,7 @@ fn run_simulation(
         while let Ok(command) = commands.try_recv() {
             match command {
                 SimCommand::Spawn {
+                    realm,
                     session_id,
                     account_id,
                     character_id,
@@ -174,6 +180,7 @@ fn run_simulation(
                     reply,
                 } => {
                     simulation.spawn_player(
+                        realm,
                         session_id.clone(),
                         account_id,
                         character_id,
@@ -217,20 +224,22 @@ fn run_simulation(
         }
 
         if tick.is_multiple_of(persist_every_ticks) {
-            let players = simulation
-                .players()
-                .into_iter()
-                .map(|player| PersistPlayer {
+            let mut worlds = HashMap::<String, Vec<PersistPlayer>>::new();
+            for player in simulation.players() {
+                worlds.entry(player.realm).or_default().push(PersistPlayer {
                     character_id: player.character_id,
                     x: player.x,
                     y: player.y,
-                })
-                .collect();
-            let _ = persistence.send(PersistSnapshot {
-                world_id: world_id.clone(),
-                tick,
-                players,
-            });
+                });
+            }
+            for (realm, players) in worlds {
+                let _ = persistence.send(PersistSnapshot {
+                    realm,
+                    world_id: world_id.clone(),
+                    tick,
+                    players,
+                });
+            }
         }
     }
 }

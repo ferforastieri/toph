@@ -308,21 +308,95 @@ pub async fn restore_character(
     Ok(Json(character_response(&record)))
 }
 
-async fn current_server(state: &AppState) -> Result<GameServerResponse, ApiError> {
-    let maintenance = state
+async fn servers(state: &AppState) -> Result<Vec<GameServerResponse>, ApiError> {
+    let primary = &state.config.game_server;
+    let states = state.store.maintenance_states().await?;
+    let status = |server: &crate::config::GameServerConfig| {
+        server_response(server, states.iter().find(|m| m.server_id == server.id))
+    };
+    let mut list = vec![status(primary)];
+    for realm in state.store.realms().await? {
+        list.push(status(&crate::config::GameServerConfig {
+            id: realm.server_id,
+            name: realm.name,
+            region: realm.region,
+            ..primary.clone()
+        }));
+    }
+    Ok(list)
+}
+
+#[derive(Deserialize)]
+pub struct NewRealm {
+    name: String,
+    region: String,
+}
+
+pub async fn create_realm(
+    State(state): State<AppState>,
+    admin: AdminAccount,
+    Json(input): Json<NewRealm>,
+) -> Result<(StatusCode, Json<GameServerResponse>), ApiError> {
+    let name = input.name.split_whitespace().collect::<Vec<_>>().join(" ");
+    let region = input.region.trim().to_ascii_uppercase();
+    if !(2..=40).contains(&name.chars().count())
+        || !name
+            .chars()
+            .all(|c| c.is_alphanumeric() || " -".contains(c))
+        || !(2..=12).contains(&region.len())
+        || !region
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || c == b'-')
+    {
+        return Err(ApiError::validation("invalid_realm"));
+    }
+    let normalized_name = name.to_lowercase();
+    if servers(&state)
+        .await?
+        .iter()
+        .any(|s| s.name.to_lowercase() == normalized_name)
+    {
+        return Err(ApiError::conflict("realm_exists"));
+    }
+    let id = Uuid::new_v4().to_string();
+    let record = toph_persistence::models::RealmRecord {
+        server_id: id.clone(),
+        name: name.clone(),
+        normalized_name,
+        region: region.clone(),
+    };
+    state
         .store
-        .get_maintenance(&state.config.game_server.id)
+        .create_realm(
+            record,
+            AuditRecord {
+                audit_id: new_numeric_id(),
+                administrator_account_id: admin.0.account_id,
+                action: "server.create".into(),
+                target: id.clone(),
+                details: json!({"name":name,"region":region}).to_string(),
+                created_at: now_rfc3339(),
+            },
+        )
         .await?;
-    Ok(server_response(
-        &state.config.game_server,
-        maintenance.as_ref(),
+    Ok((
+        StatusCode::CREATED,
+        Json(server_response(
+            &crate::config::GameServerConfig {
+                id,
+                name,
+                region,
+                ..state.config.game_server.clone()
+            },
+            None,
+        )),
     ))
 }
 
 pub async fn list_game_servers(
     State(state): State<AppState>,
 ) -> Result<Json<Vec<GameServerResponse>>, ApiError> {
-    Ok(Json(vec![current_server(&state).await?]))
+    Ok(Json(servers(&state).await?))
 }
 
 pub async fn create_game_ticket(
@@ -330,10 +404,11 @@ pub async fn create_game_ticket(
     AuthAccount(account): AuthAccount,
     Json(payload): Json<GameTicketRequest>,
 ) -> Result<Json<GameTicketResponse>, ApiError> {
-    if payload.server_id != state.config.game_server.id {
-        return Err(ApiError::not_found("server_not_found"));
-    }
-    let server = current_server(&state).await?;
+    let server = servers(&state)
+        .await?
+        .into_iter()
+        .find(|s| s.id == payload.server_id)
+        .ok_or_else(|| ApiError::not_found("server_not_found"))?;
     if !server.available {
         return Err(ApiError::conflict("server_unavailable"));
     }
@@ -386,7 +461,7 @@ pub async fn admin_overview(
 ) -> Result<Json<AdministrationOverviewResponse>, ApiError> {
     let accounts = state.store.count_accounts().await?;
     let characters = state.store.count_characters().await?;
-    let server = current_server(&state).await?;
+    let servers = servers(&state).await?;
     let release = fetch_release(&state)
         .await
         .ok()
@@ -394,8 +469,8 @@ pub async fn admin_overview(
     Ok(Json(AdministrationOverviewResponse {
         accounts,
         characters,
-        available_servers: i64::from(server.available),
-        total_servers: 1,
+        available_servers: servers.iter().filter(|s| s.available).count() as i64,
+        total_servers: servers.len() as i64,
         release,
     }))
 }
@@ -576,7 +651,7 @@ pub async fn admin_maintenance(
     Path(server_id): Path<String>,
     Json(payload): Json<SetMaintenanceRequest>,
 ) -> Result<Json<MaintenanceResponse>, ApiError> {
-    if server_id != state.config.game_server.id {
+    if !servers(&state).await?.iter().any(|s| s.id == server_id) {
         return Err(ApiError::not_found("server_not_found"));
     }
     let message = payload

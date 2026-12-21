@@ -38,6 +38,15 @@ pub fn spawn_persistence_worker(
     });
 }
 
+// The primary realm keeps the pre-existing position and snapshot keys.
+fn scoped(realm: &str, key: &str) -> String {
+    if realm.is_empty() {
+        key.to_owned()
+    } else {
+        format!("{realm}:{key}")
+    }
+}
+
 async fn persist_snapshot(store: &Store, snapshot: &PersistSnapshot) {
     let updated_at = now_rfc3339();
     let mut positions = Vec::with_capacity(snapshot.players.len());
@@ -49,7 +58,7 @@ async fn persist_snapshot(store: &Store, snapshot: &PersistSnapshot) {
         }));
         if let Err(error) = store
             .save_character_position(
-                &player.character_id,
+                &scoped(&snapshot.realm, &player.character_id),
                 &snapshot.world_id,
                 f64::from(player.x),
                 f64::from(player.y),
@@ -63,7 +72,7 @@ async fn persist_snapshot(store: &Store, snapshot: &PersistSnapshot) {
     let positions_json = serde_json::to_string(&positions).unwrap_or_else(|_| "[]".into());
     if let Err(error) = store
         .save_world_snapshot(
-            &snapshot.world_id,
+            &scoped(&snapshot.realm, &snapshot.world_id),
             snapshot.tick as i64,
             &positions_json,
             &updated_at,
@@ -155,7 +164,7 @@ async fn handle_socket(mut socket: WebSocket, state: GameState) {
                                 break;
                             }
                         };
-                        if claims.server_id != state.config.server_id {
+                        if claims.server_id != state.config.server_id && !state.store.realms().await.is_ok_and(|realms| realms.iter().any(|r|r.server_id == claims.server_id)) {
                             send_error(&mut socket, "invalid_game_ticket").await;
                             break;
                         }
@@ -197,7 +206,7 @@ async fn handle_socket(mut socket: WebSocket, state: GameState) {
                             .collect();
                         let account_id = account.account_id;
                         let user_name = account.user_name.clone();
-                        authenticated = Some((account_id, user_name.clone()));
+                        authenticated = Some((account_id, claims.server_id));
                         if !send_message(&mut socket, &ServerMessage::Authenticated {
                             account_id,
                             user_name,
@@ -205,7 +214,7 @@ async fn handle_socket(mut socket: WebSocket, state: GameState) {
                         }).await { break; }
                     }
                     ClientMessage::EnterWorld { character_id } => {
-                        let Some((account_id, _)) = authenticated.as_ref() else {
+                        let Some((account_id, server_id)) = authenticated.as_ref() else {
                             if !send_error(&mut socket, "not_authenticated").await { break; }
                             continue;
                         };
@@ -228,12 +237,18 @@ async fn handle_socket(mut socket: WebSocket, state: GameState) {
                             if !send_error(&mut socket, "character_pending_deletion").await { break; }
                             continue;
                         }
-                        let position = match state.store.load_character_position(&character_id).await {
+                        if !matches!(state.store.get_maintenance(server_id).await, Ok(None) | Ok(Some(toph_persistence::MaintenanceRecord{enabled:false,..}))) {
+                            send_error(&mut socket, "server_unavailable").await;
+                            break;
+                        }
+                        let realm = if server_id == &state.config.server_id { String::new() } else { server_id.clone() };
+                        let position = match state.store.load_character_position(&scoped(&realm, &character_id)).await {
                             Ok(Some(saved)) if saved.world_id == state.config.world_id => (saved.x as f32, saved.y as f32),
                             _ => (0.0, 0.0),
                         };
                         let session_id = Uuid::new_v4().to_string();
                         let initial_players = match state.simulation.spawn_player(SpawnPlayerRequest {
+                            realm,
                             session_id: session_id.clone(),
                             account_id: *account_id,
                             character_id: character_id.clone(),
@@ -253,7 +268,7 @@ async fn handle_socket(mut socket: WebSocket, state: GameState) {
                             .find(|player| player.character_id == character_id)
                             .map_or(position, |player| (player.x, player.y));
                         if !send_message(&mut socket, &ServerMessage::EnteredWorld {
-                            server_id: state.config.server_id.clone(),
+                            server_id: server_id.clone(),
                             world_id: state.config.world_id.clone(),
                             character_id,
                             tick_rate_hz: state.config.tick_rate_hz,

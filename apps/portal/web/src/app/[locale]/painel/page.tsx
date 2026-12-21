@@ -12,6 +12,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Kicker } from "@/components/ui/Kicker";
+import { RealmEditor } from "@/components/game/RealmEditor";
 import { NewsEditor } from "@/components/news/NewsEditor";
 import { routes } from "@/i18n/routing";
 import { gameClassIds } from "@/components/game/model";
@@ -91,7 +92,7 @@ export default function AdministrationPage() {
           </section>
 
           <aside className="grid gap-4">
-            <section className="jade-card"><Kicker>{t("operation")}</Kicker><h2 className="mb-5 text-3xl">{t("maintenanceTitle")}</h2><div className="grid gap-3">{servers.data?.map(server => <article className="border-t border-jade/20 pt-4" key={server.id}><div className="mb-4"><strong className="text-xl">{server.name}</strong><p className="text-sm text-mist">{server.available ? t("available") : server.maintenanceMessage || t("unavailable")}</p></div>{server.maintenanceMessage ? <Button className={`${compactButton} w-full`} onClick={() => maintenance.mutate({ serverId: server.id, enabled: false })}>{t("endMaintenance")}</Button> : <Button className={`${compactButton} w-full`} variant="danger" onClick={() => { const message = window.prompt(t("maintenanceMessage")); if (message) maintenance.mutate({ serverId: server.id, enabled: true, message }); }}>{t("startMaintenance")}</Button>}</article>)}</div></section>
+            <section className="jade-card"><Kicker>{t("operation")}</Kicker><h2 className="mb-5 text-3xl">{t("maintenanceTitle")}</h2><RealmEditor /><div className="grid gap-3">{servers.data?.map(server => <article className="border-t border-jade/20 pt-4" key={server.id}><div className="mb-4"><strong className="text-xl">{server.name}</strong><p className="text-sm text-mist">{server.available ? t("available") : server.maintenanceMessage || t("unavailable")}</p></div>{!server.available ? <Button className={`${compactButton} w-full`} onClick={() => maintenance.mutate({ serverId: server.id, enabled: false })}>{t("endMaintenance")}</Button> : <Button className={`${compactButton} w-full`} variant="danger" onClick={() => { const message = window.prompt(t("maintenanceMessage")); if (message) maintenance.mutate({ serverId: server.id, enabled: true, message }); }}>{t("startMaintenance")}</Button>}</article>)}</div></section>
             <section className="jade-card"><Kicker>{t("security")}</Kicker><h2 className="mb-5 text-3xl">{t("audit")}</h2><div className="grid max-h-[420px] gap-1 overflow-y-auto pr-1">{audit.data?.map(entry => <article className="border-t border-jade/20 py-3" key={entry.id}><strong className="block text-sm">{entry.action}</strong><span className="text-sm text-ancient-gold">{entry.target}</span><time className="block text-xs text-mist">{format.dateTime(new Date(entry.createdAt), { dateStyle: "short", timeStyle: "short" })}</time></article>)}</div></section>
           </aside>
         </div>

@@ -17,3 +17,11 @@ export function useRestoreAccount() { const client = useQueryClient(); return us
 export function useAdminDeleteCharacter() { const client = useQueryClient(); return useMutation({ mutationFn: ({ accountId, characterId }: { accountId: number; characterId: string }) => request(`/api/admin/accounts/${accountId}/characters/${characterId}`, { method: "DELETE" }), onSuccess: () => client.invalidateQueries({ queryKey: ["admin"] }) }); }
 export function useAdminRestoreCharacter() { const client = useQueryClient(); return useMutation({ mutationFn: ({ accountId, characterId }: { accountId: number; characterId: string }) => request(`/api/admin/accounts/${accountId}/characters/${characterId}/restore`, { method: "POST" }), onSuccess: () => client.invalidateQueries({ queryKey: ["admin"] }) }); }
 export function useSetMaintenance() { const client = useQueryClient(); return useMutation({ mutationFn: ({ serverId, enabled, message }: { serverId: string; enabled: boolean; message?: string }) => request(`/api/admin/game-servers/${serverId}/maintenance`, { method: "PUT", body: JSON.stringify({ enabled, message }) }), onSuccess: () => { client.invalidateQueries({ queryKey: ["admin"] }); client.invalidateQueries({ queryKey: ["game-servers"] }); } }); }
+export function useCreateRealm() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { name: string; region: string }) =>
+      request("/api/admin/game-servers", { method: "POST", body: JSON.stringify(input) }),
+    onSuccess: () => Promise.all(["admin", "game-servers"].map(key => client.invalidateQueries({ queryKey: [key] }))),
+  });
+}

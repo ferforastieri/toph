@@ -114,6 +114,8 @@ impl Store {
             DEFINE INDEX IF NOT EXISTS session_account_id ON session FIELDS account_id;
             DEFINE INDEX IF NOT EXISTS ticket_use_jti ON ticket_use FIELDS jti UNIQUE;
             DEFINE INDEX IF NOT EXISTS server_state_server_id ON server_state FIELDS server_id UNIQUE;
+            DEFINE INDEX IF NOT EXISTS realm_server ON realm FIELDS server_id UNIQUE;
+            DEFINE INDEX IF NOT EXISTS realm_name ON realm FIELDS normalized_name UNIQUE;
             DEFINE INDEX IF NOT EXISTS world_snapshot_world_id ON world_snapshot FIELDS world_id UNIQUE;
             DEFINE INDEX IF NOT EXISTS character_position_character_id ON character_position FIELDS character_id UNIQUE;
             DEFINE INDEX IF NOT EXISTS ai_memory_entity_id ON ai_memory FIELDS entity_id;
@@ -605,6 +607,39 @@ impl Store {
     }
 
     // ---- Servers, snapshots and positions ----
+
+    pub async fn create_realm(
+        &self,
+        realm: crate::models::RealmRecord,
+        audit: AuditRecord,
+    ) -> Result<(), StoreError> {
+        self.db.query("BEGIN TRANSACTION; CREATE realm CONTENT $realm; CREATE audit CONTENT $audit; COMMIT TRANSACTION;")
+            .bind(("realm", realm)).bind(("audit", audit))
+            .await.map_err(db_error)?.check().map_err(db_error)?;
+        Ok(())
+    }
+
+    pub async fn realms(&self) -> Result<Vec<crate::models::RealmRecord>, StoreError> {
+        self.db
+            .query("SELECT * OMIT id FROM realm ORDER BY name")
+            .await
+            .map_err(db_error)?
+            .check()
+            .map_err(db_error)?
+            .take(0)
+            .map_err(db_error)
+    }
+
+    pub async fn maintenance_states(&self) -> Result<Vec<MaintenanceRecord>, StoreError> {
+        self.db
+            .query("SELECT * OMIT id FROM server_state")
+            .await
+            .map_err(db_error)?
+            .check()
+            .map_err(db_error)?
+            .take(0)
+            .map_err(db_error)
+    }
 
     pub async fn get_maintenance(
         &self,
