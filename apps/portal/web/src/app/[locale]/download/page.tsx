@@ -3,10 +3,8 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useLatestRelease } from "@/app/api/_react-query/releases/get-latest-release";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import { PortalPage, PortalIntro } from "@/components/layout/PortalPage";
 import { buttonStyles } from "@/components/ui/Button";
-import { WaterBackdrop } from "@/components/ui/WaterBackdrop";
 import { routes } from "@/i18n/routing";
 
 function formatBytes(bytes: number) {
@@ -22,23 +20,15 @@ export default function DownloadPage() {
   const release = releaseQuery.data ?? null;
 
   return (
-    <div className="toph-page">
-      <section className="toph-page-hero px-6 pb-12 pt-52 text-center max-[700px]:px-4 max-[700px]:pt-28">
-        <WaterBackdrop />
-        <SiteHeader />
-        <div className="w-[min(850px,100%)]">
-          <p className="font-toph text-xs uppercase tracking-[.24em] text-[#a9e9c4]">{t("kicker")}</p>
-          <h1 className="toph-page-heading mt-4">{t("title")}</h1>
-          <p className="mx-auto mt-7 max-w-2xl text-lg leading-8 text-[#d9e5da]">{t("description")}</p>
-          <div className="mx-auto mt-10 grid w-full max-w-[620px] grid-cols-2 gap-3 max-[700px]:grid-cols-1">
-            {release ? <a className={`${buttonStyles("primary", true)} w-full !min-w-0`} href={release.launcherUrl}>{t("downloadLauncher")}</a> : <span className={`${buttonStyles("primary", true)} w-full !min-w-0`} aria-disabled="true">{t("preparing")}</span>}
-            <Link className={`${buttonStyles("ghost", true)} w-full !min-w-0`} href={routes.register}>{t("createAccount")}</Link>
-          </div>
-          {release && <p className="mt-5 text-xs uppercase tracking-[.12em] text-[#c9d8ca]">{t("releaseDetails", { version: release.version.slice(0, 8), size: formatBytes(release.totalSize), date: format.dateTime(new Date(release.publishedAt)) })}</p>}
-          {releaseQuery.isError && <p className="mx-auto mt-6 max-w-xl text-sm text-[#d8cfae]">{t("error")}</p>}
+    <PortalPage scene="solmar">
+      <PortalIntro kicker={t("kicker")} title={t("title")} description={t("description")}>
+        <div className="portal-actions">
+          {release ? <a className={buttonStyles("primary", true)} href={release.launcherUrl}>{t("downloadLauncher")}</a> : <button className={buttonStyles("primary", true)} type="button" disabled>{t("preparing")}</button>}
+          <Link className={buttonStyles("secondary", true)} href={routes.register}>{t("createAccount")}</Link>
         </div>
-      </section>
-      <SiteFooter />
-    </div>
+        {release && <p className="text-lg text-ancient-gold">{t("releaseDetails", { version: release.version.slice(0, 8), size: formatBytes(release.totalSize), date: format.dateTime(new Date(release.publishedAt)) })}</p>}
+        {releaseQuery.isError && <p role="alert" className="max-w-xl text-lg text-[#ffdfb2]">{t("error")}</p>}
+      </PortalIntro>
+    </PortalPage>
   );
 }

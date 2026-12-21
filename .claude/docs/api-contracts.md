@@ -62,11 +62,24 @@ O ticket é JWT HS256 de 120 segundos, consumido uma única vez no game server.
 | GET | `/v1/client-releases/windows/latest` | `{ version, totalSize, launcherUrl, publishedAt }` |
 | POST | `/v1/client-releases/windows/download-session` | Bearer → `{ version, totalSize, manifestUrl, signatureUrl, filesBaseUrl, accessToken, expiresAt }` |
 
+### Notícias públicas
+
+`GET /v1/news?locale=pt&page=1` devolve `{ items, hasMore }`, com até três
+notícias por página em ordem decrescente de `publishedAt` e depois `id`.
+Idioma obrigatório (`pt`, `en` ou `es`); página começa em 1 e é opcional.
+Cada item contém `id`, `publishedAt` em UTC e os campos de publicação:
+`locale`, `category` (1–40 caracteres), `title` (1–140), `body` (1–4000,
+texto simples) e `scene` (`aurora`, `corsaria`, `serena` ou `solmar`).
+Não há notícias semeadas nem tradução automática.
+
 ### Administração (Bearer `Administrator`)
 
 | Método | Rota | Observação |
 |---|---|---|
 | GET | `/v1/admin/overview` | contagens e release atual |
+| POST | `/v1/admin/news` | campos de publicação → `201` com a notícia publicada |
+| PUT | `/v1/admin/news/{id}` | substitui os campos, preserva data e ID → `204` ou `404` |
+| DELETE | `/v1/admin/news/{id}` | exclusão definitiva → `204` ou `404` |
 | GET | `/v1/admin/accounts` | lista paginada de contas |
 | GET | `/v1/admin/accounts/{id}/characters` | personagens da conta |
 | POST | `/v1/admin/accounts/{id}/suspend` | `{ reason }` |

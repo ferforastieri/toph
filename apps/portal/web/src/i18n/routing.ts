@@ -2,6 +2,7 @@ import { defineRouting } from "next-intl/routing";
 
 export const routes = {
   home: "/",
+  news: { pathname: "/", hash: "noticias" },
   login: "/entrar",
   register: "/criar-conta",
   client: "/cliente",

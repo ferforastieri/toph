@@ -45,7 +45,7 @@ src/
 
 | Caminho (pt) | Conteúdo |
 |---|---|
-| `/` | landing page |
+| `/` | landing page com notícias do painel em `#noticias` |
 | `/o-jogo` | proposta do jogo e reconstrução |
 | `/personagens` · `/skills` | classes e comparação de estilos |
 | `/classes/[slug]` | detalhe da classe e evolução do brasão |
@@ -77,6 +77,7 @@ compartilham a arte do portal com a ficha e o jogo.
 | `GET /api/account` | `/v1/auth/me` |
 | `GET/POST /api/characters`, `DELETE /api/characters/[id]`, `POST /api/characters/[id]/restore` | `/v1/account/characters*` |
 | `GET /api/game-servers` | `/v1/game-servers` |
+| `GET /api/news?locale=pt&page=1` | `/v1/news`, sem cache |
 | `POST /api/game-tickets` | `/v1/game-tickets`, autenticado, sem cache |
 | `GET /api/releases/latest` | `/v1/client-releases/windows/latest` |
 | `/api/admin/[...path]` | `/v1/admin/**` |
@@ -95,3 +96,7 @@ e encaminha `cf-connecting-ip` quando presente para o rate limit da API.
 - Conteúdo de jogo (classes, reinos, textos) vive em `src/i18n/messages/*.json`
   e nos componentes de domínio; mantenha a mesma árvore de chaves nos três
   idiomas.
+- Em **Administração → Notícias do portal**, escolha o idioma, preencha título,
+  categoria e texto e selecione uma captura do jogo para a capa. Publicar e
+  salvar têm efeito imediato. Cada idioma possui sua própria lista. A exclusão
+  exige confirmação e é definitiva. Os textos são exibidos sem interpretar HTML.

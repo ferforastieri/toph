@@ -36,6 +36,16 @@ def check_level_positions(page):
 
 def exercise(page):
     page.goto("/pt", wait_until="networkidle")
+    assert page.evaluate("""() => {
+        const inset = id => {
+            const section = document.getElementById(id);
+            return section.querySelector('.toph-plaque').getBoundingClientRect().top
+                - section.getBoundingClientRect().top;
+        };
+        const nav = document.querySelector('#inicio nav .toph-nav-item');
+        return Math.abs(inset('classes') - inset('noticias')) < 1 &&
+            (!nav.offsetWidth || nav.getBoundingClientRect().top <= 16);
+    }""")
     account = page.locator("#inicio .toph-account-links")
     assert account.evaluate("el => el.getBoundingClientRect().top >= document.querySelector('#inicio .toph-button').getBoundingClientRect().bottom")
     expect(account.locator(':scope > a[href="/pt/entrar"]')).to_be_visible()
@@ -75,6 +85,14 @@ def exercise(page):
         assert bronze != "none" and core.evaluate(tint) not in ("none", bronze)
         check_level_positions(page)
         check_width(page)
+
+    page.goto("/pt/personagens", wait_until="networkidle")
+    showcase = page.locator("main [aria-pressed]")
+    expect(showcase).to_have_count(8)
+    showcase.nth(5).press("Enter")
+    expect(showcase.nth(5)).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("main h2")).to_have_text("Arqueiro")
+    check_width(page)
 
     page.route("**/api/account", lambda r: r.fulfill(json={
         "accountId": 1, "userName": "Teste", "role": "Player", "status": "Active",

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { ClassChooser } from "./ClassChooser";
 import { Range } from "@/components/ui/Range";
 import { LevelNumber } from "./LevelNumber";
 import { useTranslations } from "next-intl";
@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 import { PrestigeBadge } from "@/components/game/PrestigeBadge";
 import { buttonStyles } from "@/components/ui/Button";
-import { classHref, gameClassIds, MAX_CHARACTER_LEVEL, prestigeTierForLevel, prestigeTiers, type GameClassId } from "@/components/game/model";
+import { classHref, MAX_CHARACTER_LEVEL, prestigeTierForLevel, prestigeTiers, type GameClassId } from "@/components/game/model";
 
 export function PrestigeEvolution() {
   const classesT = useTranslations("Classes");
@@ -60,21 +60,7 @@ export function PrestigeEvolution() {
   return (
     <div className="mx-auto mt-0 w-[min(1240px,100%)]" data-testid="prestige-evolution">
       <div className="border-b border-[#d4b867] bg-transparent px-[clamp(1rem,2.4vw,2.5rem)] pb-9 pt-2 text-[#f7f4e8] [text-shadow:0_2px_4px_#010e0c,0_0_10px_#021713]">
-        <div className="grid grid-cols-8 gap-2 max-[1050px]:grid-cols-4 max-[520px]:gap-1" role="group" aria-label={classesT("chooseAria")}>
-          {gameClassIds.map(gameClassId => (
-            <button
-              className="toph-class-option grid place-items-center pb-5 text-center"
-              key={gameClassId}
-              type="button"
-              aria-pressed={classId === gameClassId}
-              aria-label={classesT("showEvolution", { name: className(gameClassId) })}
-              onClick={() => setClassId(gameClassId)}
-            >
-              <Image className="w-full max-w-32" src={`/media/classes/${gameClassId}.svg`} alt="" width={400} height={400} />
-              <span className="-mt-4 text-sm font-semibold uppercase tracking-[.055em] max-[600px]:-mt-1 max-[600px]:text-[clamp(.68rem,3.1vw,.84rem)] max-[600px]:normal-case max-[600px]:tracking-normal">{className(gameClassId)}</span>
-            </button>
-          ))}
-        </div>
+        <ClassChooser selected={classId} onSelect={setClassId} />
 
         <div className="mt-10 grid grid-cols-[minmax(0,460px)_minmax(0,460px)] items-center justify-center gap-12 max-[900px]:grid-cols-1 max-[900px]:gap-7">
           <div className="grid justify-items-center">

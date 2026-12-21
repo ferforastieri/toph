@@ -15,8 +15,10 @@ export function FloatingNavigation() {
 
 export function MobileNavigation({ inAccount = false }: { inAccount?: boolean }) {
   const t = useTranslations("Navigation");
+  const home = useTranslations("Home");
   const navigationItems = [
     { href: routes.home, label: t("home") },
+    { href: routes.news, label: home("newsTitle") },
     { href: routes.gameAbout, label: t("aboutGame") },
     { href: routes.classes, label: t("characters") },
     { href: routes.skills, label: t("skills") },

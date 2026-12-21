@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { NewsList } from "@/components/news/NewsList";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { AccountLinks } from "@/components/layout/AccountLinks";
 import { PrestigeEvolution } from "@/components/game/PrestigeEvolution";
@@ -25,10 +26,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     { "@context": "https://schema.org", "@type": "WebSite", name: siteConfig.name, url: `${siteConfig.url}/${locale}`, description, inLanguage: localeDetails[locale].htmlLang },
     { "@context": "https://schema.org", "@type": "VideoGame", name: siteConfig.name, url: `${siteConfig.url}/${locale}`, image: `${siteConfig.url}${siteConfig.socialImage.url}`, description, genre: ["MMORPG", "Fantasy"], gamePlatform: "PC", operatingSystem: "Windows", playMode: "MultiPlayer", inLanguage: localeDetails[locale].htmlLang },
   ];
-  const news = [1, 2, 3].map((item, index) => ({ category: t(`news${item}Category`), title: t(`news${item}Title`), description: t(`news${item}Description`), href: [routes.classes, routes.realms, routes.game][index] }));
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-abyss">
+    <div className="toph-page portal-home" data-scene="serena">
       <JsonLd data={structuredData} />
       <section className="relative isolate grid min-h-[100svh] place-items-center overflow-hidden" id="inicio" aria-labelledby="hero-title">
         <WaterSurface overlay className="opacity-60" />
@@ -53,7 +53,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       <main>
-        <section className="toph-dark-section toph-scene-classes flex min-h-[100svh] flex-col px-6 py-[clamp(1rem,3vh,2rem)] max-[700px]:px-4" id="classes">
+        <section className="toph-dark-section toph-scene-classes flex min-h-[100svh] flex-col px-6 max-[700px]:px-4" id="classes">
           <SectionTitlePlaque
             title={t("charactersTitle")}
             description={t("charactersDescription")}
@@ -63,29 +63,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </section>
 
-        <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[url('/media/landing/serena.webp')] bg-cover bg-center px-6 py-[clamp(1rem,3vh,2rem)] text-[#f2f0e2] max-[700px]:bg-[62%_center] max-[700px]:px-4" id="noticias" aria-labelledby="news-title">
-          <div className="mx-auto flex min-h-[calc(100svh-clamp(2rem,6vh,4rem))] w-[min(1200px,100%)] flex-col">
-            <SectionTitlePlaque title={t("newsTitle")} titleId="news-title" />
-            <div className="mb-[clamp(1rem,3vh,2.5rem)] mt-1 text-center">
-              <Link className="text-sm uppercase tracking-[.12em] text-[#e8d795] underline decoration-[#a8e5bc] underline-offset-8" href={routes.community}>{t("followCommunity")}</Link>
-            </div>
-
-            <div className="grid flex-1 grid-cols-[1.5fr_.85fr] gap-5 max-[980px]:grid-cols-1">
-              {news.map((item, index) => (
-                <Link className={`group flex flex-col overflow-hidden border border-ancient-gold/70 bg-abyss/95 shadow-xl hover:border-jade-light ${index === 0 ? "row-span-2 min-h-[660px]" : "min-h-[320px]"} max-[980px]:min-h-[520px]`} href={item.href} key={item.title}>
-                  <div className={`relative shrink-0 overflow-hidden ${index === 0 ? "h-[360px]" : "h-[132px]"} max-[980px]:h-[230px]`}>
-                    <Image className="h-full w-full object-cover" src={["/media/landing/aurora.webp", "/media/landing/corsaria.webp", "/media/landing/solmar.webp"][index]} alt="" width={1920} height={1080} unoptimized />
-                  </div>
-                  <article className={`flex flex-1 flex-col text-[#f1f0e2] ${index === 0 ? "p-10" : "p-6"} max-[700px]:p-7`}>
-                    <p className="text-[.62rem] uppercase tracking-[.18em] text-[#99deb4]">{item.category}</p>
-                    <h3 className={`mt-4 font-toph leading-tight ${index === 0 ? "text-[clamp(2rem,3vw,3.4rem)]" : "text-[clamp(1.25rem,1.65vw,1.8rem)]"}`}>{item.title}</h3>
-                    <p className="mt-5 text-sm leading-6 text-[#c6d4ca]">{item.description}</p>
-                    <span className="mt-auto pt-7 text-[.65rem] uppercase tracking-[.12em] text-[#dac17c]">{t("discover")} →</span>
-                  </article>
-                </Link>
-              ))}
-            </div>
-          </div>
+        <section className="mx-auto grid w-[min(1280px,100%)] grid-cols-1 gap-7 px-4 text-center text-moonsteel sm:px-8" id="noticias" aria-labelledby="news-title">
+          <SectionTitlePlaque title={t("newsTitle")} titleId="news-title" />
+          <NewsList locale={locale} />
+          <Link className={`${buttonStyles("secondary")} justify-self-center`} href={routes.community}>{t("followCommunity")}</Link>
         </section>
       </main>
       <SiteFooter />

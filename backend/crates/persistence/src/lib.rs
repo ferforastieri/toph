@@ -3,7 +3,7 @@ pub mod store;
 
 pub use models::{
     AccountRecord, AiMemoryRecord, AuditRecord, CharacterCreateOutcome, CharacterIdRow,
-    CharacterPositionRecord, CharacterRecord, MaintenanceRecord, SessionRecord,
+    CharacterPositionRecord, CharacterRecord, MaintenanceRecord, NewsRecord, SessionRecord,
     WorldSnapshotRecord,
 };
 pub use store::{Store, StoreError, SurrealConfig};
@@ -213,6 +213,63 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!((position.x, position.y), (3.0, 4.0));
+    }
+
+    #[tokio::test]
+    async fn failed_audit_rolls_back_news_changes() {
+        let store = store().await;
+        let audit = AuditRecord {
+            audit_id: 10,
+            administrator_account_id: 1,
+            action: "news.publish".into(),
+            target: "test".into(),
+            details: String::new(),
+            created_at: "2026-12-21T00:00:00Z".into(),
+        };
+        store.append_audit(&audit).await.unwrap();
+        let article = NewsRecord {
+            news_id: "test".into(),
+            title: "Título".into(),
+            category: "Aviso".into(),
+            published_at: audit.created_at.clone(),
+            scene: "solmar".into(),
+            body: "Texto".into(),
+            locale: "pt".into(),
+        };
+        // The duplicate audit ID makes the second write fail.
+        assert!(
+            store
+                .publish_news(article.clone(), audit.clone())
+                .await
+                .is_err()
+        );
+        assert!(store.list_news("pt".into(), 0, 3).await.unwrap().is_empty());
+
+        store
+            .publish_news(
+                article.clone(),
+                AuditRecord {
+                    audit_id: 11,
+                    ..audit.clone()
+                },
+            )
+            .await
+            .unwrap();
+        let edited = NewsRecord {
+            title: "Novo título".into(),
+            ..article
+        };
+        for replacement in [Some(edited), None] {
+            assert!(
+                store
+                    .change_news("test".into(), replacement, audit.clone())
+                    .await
+                    .is_err()
+            );
+            let feed = store.list_news("pt".into(), 0, 3).await.unwrap();
+            assert_eq!(feed.len(), 1);
+            assert_eq!(feed[0].title, "Título");
+        }
     }
 
     #[tokio::test]
