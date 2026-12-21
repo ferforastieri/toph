@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { notFound } from "next/navigation";
+import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -9,11 +11,11 @@ import { SectionTitlePlaque } from "@/components/ui/SectionTitlePlaque";
 import { WaterSurface } from "@/components/ui/WaterSurface";
 import { JsonLd } from "@/components/system/JsonLd";
 import { siteConfig } from "@/lib/seo";
-import { localeDetails, type Locale } from "@/i18n/routing";
-import { routes } from "@/i18n/routing";
+import { localeDetails, routes, routing } from "@/i18n/routing";
 
-export default async function HomePage({ params }: { params: Promise<{ locale: Locale }> }) {
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: "Home" });
   const metadata = await getTranslations({ locale, namespace: "Metadata" });
   const description = metadata("siteDescription");

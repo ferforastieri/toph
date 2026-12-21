@@ -6,6 +6,9 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "192.168.15.10"],
   output: process.env.TOPH_STANDALONE_BUILD === "true" ? "standalone" : undefined,
+  async rewrites() {
+    return [{ source: "/favicon.ico", destination: "/icons/tab-48.png" }];
+  },
   async headers() {
     return [
       {
