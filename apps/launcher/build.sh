@@ -20,5 +20,5 @@ else
   fi
   cc=("$cache/$version/zig" cc -target x86_64-windows-gnu)
 fi
-"${cc[@]}" -Os -s -mwindows main.c -lshell32 -luser32 -o "$dest/TophLauncher.exe"
+"${cc[@]}" -Os -s -Wl,--subsystem,windows main.c -lshell32 -luser32 -o "$dest/TophLauncher.exe"
 test "$(head -c 2 "$dest/TophLauncher.exe")" = MZ
