@@ -185,12 +185,11 @@ jobs:
           pull_game_lfs() {
             local repo="${1:-$APP_DIR}"
             local lfs_url="https://github.com/${GITHUB_REPO}.git/info/lfs"
-            local expected_glb_count=46
             local expected_cleric_size=1362632
-            local glb_count=0
             local exclude_csv=""
             local path file size
-            local -a tracked_files=()
+            local cleric_found=no
+            local -a tracked_files=() expected_glbs=()
 
             git -C "$repo" lfs install --local
             git -C "$repo" config --local lfs.url "$lfs_url"
@@ -211,13 +210,20 @@ jobs:
               git -C "$repo" lfs fsck
             fi
 
+            # O conjunto esperado vem do índice do commit, sem quantidade fixa.
             mapfile -d '' -t tracked_files < <(git -C "$repo" ls-files -z -- "apps/game/client")
             for path in "${tracked_files[@]}"; do
               case "$path" in
-                *.glb) ;;
-                *) continue ;;
+                *.glb) expected_glbs+=("$path") ;;
               esac
-              glb_count=$((glb_count + 1))
+            done
+
+            if [ "${#expected_glbs[@]}" -eq 0 ]; then
+              echo "Nenhum arquivo .glb rastreado em apps/game/client." >&2
+              return 1
+            fi
+
+            for path in "${expected_glbs[@]}"; do
               file="$repo/$path"
               if [ ! -f "$file" ] || [ -L "$file" ]; then
                 echo "Asset LFS ausente ou inválido no checkout: $path" >&2
@@ -227,10 +233,13 @@ jobs:
                 echo "Asset LFS ainda é ponteiro: $path" >&2
                 return 1
               fi
+              if [ "$path" = "apps/game/client/Cleric.glb" ]; then
+                cleric_found=yes
+              fi
             done
 
-            if [ "$glb_count" -ne "$expected_glb_count" ]; then
-              echo "Esperados $expected_glb_count arquivos .glb em apps/game/client; encontrados $glb_count." >&2
+            if [ "$cleric_found" != "yes" ]; then
+              echo "Cleric.glb ausente do conjunto de .glb em apps/game/client." >&2
               return 1
             fi
 
@@ -241,7 +250,7 @@ jobs:
               return 1
             fi
 
-            echo "LFS OK: $glb_count/$expected_glb_count .glb reais em apps/game/client (Cleric.glb: $size bytes)."
+            echo "LFS OK: ${#expected_glbs[@]} .glb reais em apps/game/client (Cleric.glb: $size bytes)."
           }
           BASH
           echo "TOPH_LFS_HELPER=$helper" >> "$GITHUB_ENV"
