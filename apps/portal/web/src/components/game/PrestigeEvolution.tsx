@@ -63,15 +63,15 @@ export function PrestigeEvolution() {
         <div className="grid grid-cols-8 gap-2 max-[1050px]:grid-cols-4 max-[520px]:gap-1" role="group" aria-label={classesT("chooseAria")}>
           {gameClassIds.map(gameClassId => (
             <button
-              className="toph-choice grid place-items-center pb-3 text-center"
+              className="toph-class-option grid place-items-center pb-5 text-center"
               key={gameClassId}
               type="button"
               aria-pressed={classId === gameClassId}
               aria-label={classesT("showEvolution", { name: className(gameClassId) })}
               onClick={() => setClassId(gameClassId)}
             >
-              <Image className="w-full max-w-28" src={`/media/classes/${gameClassId}.svg`} alt="" width={400} height={400} />
-              <span className="text-sm font-semibold uppercase tracking-[.055em] max-[600px]:text-[clamp(.68rem,3.1vw,.84rem)] max-[600px]:normal-case max-[600px]:tracking-normal">{className(gameClassId)}</span>
+              <Image className="w-full max-w-32" src={`/media/classes/${gameClassId}.svg`} alt="" width={400} height={400} />
+              <span className="-mt-4 text-sm font-semibold uppercase tracking-[.055em] max-[600px]:-mt-1 max-[600px]:text-[clamp(.68rem,3.1vw,.84rem)] max-[600px]:normal-case max-[600px]:tracking-normal">{className(gameClassId)}</span>
             </button>
           ))}
         </div>

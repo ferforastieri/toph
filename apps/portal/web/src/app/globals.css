@@ -351,25 +351,58 @@
   }
   .toph-choice:has(:focus-visible) { outline: 2px solid var(--color-jade-light); outline-offset: 2px; }
   .toph-choice:disabled { opacity: .65; }
-  .toph-button, .toph-plaque {
+  .toph-class-option {
+    position: relative;
+    isolation: isolate;
+    color: #e5f5e8;
+    --trim: linear-gradient(#74bf9d, #346357 35%, #34735b);
+    --cloth: linear-gradient(#003f32, #021e19);
+  }
+  .toph-class-option::before, .toph-class-option::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--trim);
+    clip-path: polygon(0 0, 50% 3%, 100% 0, 97% 84%, 92% 90%, 50% 100%, 8% 90%, 3% 84%);
+  }
+  .toph-class-option::after {
+    inset: 1px;
+    background: var(--cloth);
+  }
+  .toph-class-option:is(:hover, :focus-visible) {
+    --trim: var(--color-jade-light);
+    --cloth: linear-gradient(#06634a, #002a22);
+  }
+  .toph-class-option[aria-pressed="true"] {
+    --trim: linear-gradient(#ffecad, #b87b39 35%, #ebb96e 75%, #fff9d1);
+    --cloth: radial-gradient(ellipse at 50% 65%, #008061, #004535 65%, #002c24);
+    color: #fff4cb;
+  }
+  .toph-class-option[aria-pressed="true"]::after { inset: 2px; }
+  .toph-button, .toph-nav-item, .toph-plaque {
     position: relative;
     isolation: isolate;
     --enamel: linear-gradient(#25d4a2 13%, #006248 32%, #004531 49%, #003526 51%, #00271e 74%, #07ba8c 87%);
   }
-  .toph-button::before, .toph-plaque::before,
-  .toph-button::after, .toph-plaque::after {
+  :is(.toph-button, .toph-nav-item, .toph-plaque)::before,
+  :is(.toph-button, .toph-nav-item, .toph-plaque)::after {
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
     content: "";
   }
-  .toph-button::before, .toph-plaque::before {
+  :is(.toph-button, .toph-nav-item, .toph-plaque)::before {
     background: var(--enamel);
-    mask: url("/media/controls/enamel.svg") center / 100% 100% no-repeat;
+    mask: var(--mask, url("/media/controls/wing-mask.svg")) center / 100% 100% no-repeat;
   }
-  .toph-button::after, .toph-plaque::after {
-    background: url("/media/controls/button.svg") center / 100% 100% no-repeat;
+  :is(.toph-button, .toph-nav-item, .toph-plaque)::after {
+    background: var(--frame, url("/media/controls/wing.svg")) center / 100% 100% no-repeat;
+  }
+  .toph-plaque {
+    --mask: url("/media/controls/enamel.svg");
+    --frame: url("/media/controls/button.svg");
   }
   .toph-button {
     max-width: 100%;
@@ -384,7 +417,7 @@
     letter-spacing: .055em;
   }
   .toph-button--primary {
-    --enamel: linear-gradient(#8affe0 15%, #00855e 32%, #006343 49%, #004b35 51%, #00694d 72%, #37dbac 85%);
+    --enamel: linear-gradient(#63ecc4 12%, #00855e 32%, #006343 49%, #004b35 51%, #00694d 72%, #37dbac 88%);
   }
   .toph-button--ghost {
     --enamel: linear-gradient(#0c765e 15%, #043b2f 34%, #001d19 72%, #047559 86%);
@@ -411,9 +444,7 @@
   .toph-button:is(:disabled,[aria-disabled="true"])::after { filter: grayscale(.8); opacity: .75; }
 
   .toph-nav-item {
-    border-color: #d4b16f;
-    background: linear-gradient(#07634b, #003729 52%, #022a20);
-    box-shadow: inset 0 0 0 2px #02241b, inset 0 0 0 3px #4a9d7b, 0 2px 4px #001d1877;
+    --enamel: linear-gradient(#0c8769 11%, #04533e 30%, #003d30 49%, #003126 51%, #012620 75%, #007b5e 90%);
     color: #fff5da;
     font-weight: 600;
     font-size: clamp(.74rem, .92vw, .86rem);
@@ -421,11 +452,14 @@
     letter-spacing: .05em;
     text-transform: uppercase;
     text-shadow: 0 1px 2px #001d17;
-    border-radius: 8px 2px;
   }
-  .toph-nav-item:hover, .toph-nav-item:focus-visible, .toph-nav-dropdown:focus-within > button {
-    background: linear-gradient(#058963, #005340 55%, #00382b);
-    border-color: var(--color-jade-light);
+  .toph-nav-item:is(:hover, :focus-visible, [aria-current="page"]), .toph-nav-dropdown:focus-within > button {
+    --enamel: linear-gradient(#68ffd2 11%, #088563 32%, #005c46 50%, #004535 52%, #006349 73%, #45e5b2 90%);
+    color: white;
+  }
+  .toph-nav-item[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: .25em;
   }
 
   .toph-nav-menu {
@@ -618,6 +652,26 @@
   .prestige-badge {
     container-type: inline-size;
   }
+
+  /* The inner ring is centred on (200,186), with a radius of 132. */
+  .crest-core::before, .crest-core::after {
+    content: "";
+    position: absolute;
+    inset: 14% 17.5% 21%;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .crest-core::before {
+    background: radial-gradient(circle at 50% 42%, var(--metal), transparent 73%);
+    opacity: .38;
+  }
+  .crest-core::after {
+    background: radial-gradient(closest-side, var(--metal) 75%, transparent);
+    mix-blend-mode: color;
+    opacity: .72;
+  }
+  [data-order="jade"] .crest-core { --metal: var(--color-jade); }
+  [data-order="jade"] .crest-core::after { opacity: .32; }
 
   .character-showcase__glow {
     background: radial-gradient(circle, rgb(77 205 132 / 24%), rgb(77 205 132 / 4%) 52%, transparent 70%);

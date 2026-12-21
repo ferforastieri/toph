@@ -46,7 +46,7 @@
       <stop offset="1" stop-color="#006455"/>
     </linearGradient>
   </defs>
-  <g transform="translate(200 193) scale(0.94) translate(-200 -181)">
+  <g transform="translate(200 178) scale(0.75) translate(-200 -181)">
     <path d="M109 109Q200 123 291 109L281 131H119Z" fill="url(#edge)" stroke="#03201f" stroke-width="4"/>
     <path d="M152 120V260" fill="none" stroke="#fff9d3" stroke-width="3"/>
     <path d="M168 120V260" fill="none" stroke="#fff9d3" stroke-width="3"/>

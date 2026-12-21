@@ -9,7 +9,7 @@ from playwright.sync_api import expect, sync_playwright
 def check_width(page):
     page.evaluate("document.fonts.ready")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    for element in page.locator(".toph-field, .toph-button, .toph-choice, .toph-range").all():
+    for element in page.locator(".toph-field, .toph-button, .toph-choice, .toph-range, .toph-nav-item, .toph-class-option").all():
         if element.is_visible() and not element.evaluate("e => e.closest('.overflow-x-auto') !== null"):
             assert element.evaluate("""e => {
                 const bounds = e.getBoundingClientRect();
@@ -36,8 +36,13 @@ def exercise(page):
         level.press("ArrowRight")
         expect(level).to_have_value("1")
         expect(page.locator('.prestige-ritual__reveal [data-level="1"]')).to_be_visible()
+        core = page.locator(".prestige-ritual__reveal .crest-core")
+        tint = "e => getComputedStyle(e, '::after').backgroundImage"
+        bronze = core.evaluate(tint)
         level.press("End")
         expect(level).to_have_value("110")
+        expect(page.locator('.prestige-ritual__reveal [data-level="110"]')).to_be_visible()
+        assert bronze != "none" and core.evaluate(tint) not in ("none", bronze)
         check_width(page)
 
     page.route("**/api/account", lambda r: r.fulfill(json={

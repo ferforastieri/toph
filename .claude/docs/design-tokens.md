@@ -51,12 +51,16 @@ aprovadas em `public/media/branding/`: `toph.svg` (nome) e `seal.svg`
 facetado e azul-petróleo. Preserve os contornos e a leitura em tamanho pequeno.
 As fontes editáveis são SVGs ou vetores nos próprios componentes.
 
-- `controls/button.svg` desenha a moldura. A máscara `enamel.svg` recebe a
-  cor de cada estado por CSS. Em `card.svg` ficam os cantos; os filetes
+- `controls/wing.svg` desenha a moldura das ações e da navegação. A máscara
+  `wing-mask.svg` recebe a cor de cada estado por CSS. Reserve `button.svg`
+  e `enamel.svg` para os títulos de seção. Em `card.svg` ficam os cantos; os filetes
   retos são desenhados em CSS para preservar a espessura em cada largura.
   Evite filtros sobre o cartão inteiro e ampliação das miniaturas por `transform`.
 - `classes/` e `prestige/`: `ClassCrest` sobrepõe símbolo, moldura e seleção
-  no mesmo `viewBox` de 400 × 400. Reutilize as camadas na landing page, na
+  no mesmo `viewBox` de 400 × 400. O aro interno tem raio 132 e centro em
+  (200, 186). Centralize cada símbolo em (200, 180) para deixar espaço para
+  a placa. A camada `crest-core` aplica a cor do prestígio ao fundo e ao
+  símbolo preservando o relevo. Reutilize as camadas na landing page, na
   criação de personagem, na ficha e no jogo. Siga as referências de Solmar:
   luz lateral, relevos de bronze, aço polido, madeira e couro. Preserve a
   silhueta de cada peça mesmo nas miniaturas.

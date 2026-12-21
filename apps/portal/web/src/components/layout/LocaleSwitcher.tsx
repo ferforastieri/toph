@@ -52,7 +52,7 @@ export function LocaleSwitcher({ mobile = false }: { mobile?: boolean }) {
         {routing.locales.map(item => {
           return (
             <Link
-              className="toph-choice toph-nav-item grid min-h-12 place-items-center px-2"
+              className="toph-nav-item grid min-h-12 place-items-center px-2"
               aria-current={locale === item ? "page" : undefined}
               href={hrefFor(item) as never}
               locale={item}
@@ -74,7 +74,7 @@ export function LocaleSwitcher({ mobile = false }: { mobile?: boolean }) {
   return (
     <div className="toph-nav-dropdown relative z-50 w-[120px]" aria-label={t("label")}>
       <button
-        className="toph-choice toph-nav-item grid min-h-11 w-full place-items-center px-4"
+        className="toph-nav-item grid min-h-11 w-full place-items-center px-4"
         type="button"
         aria-haspopup="menu"
         title={t(locale)}
@@ -90,7 +90,7 @@ export function LocaleSwitcher({ mobile = false }: { mobile?: boolean }) {
         {routing.locales.map(item => {
           return (
             <Link
-              className="toph-choice toph-nav-item flex min-h-12 w-[220px] items-center justify-center gap-3 px-4"
+              className="toph-nav-item flex min-h-12 w-[220px] items-center justify-center gap-3 px-4"
               href={hrefFor(item) as never}
               locale={item}
               key={item}

@@ -10,6 +10,7 @@ As imagens de estudo em `inspiration/` não fazem parte do pacote.
 
 ## Marca, ficha e HUD de jogo
 
+[Página inicial completa](review/landing.png) · [Brasões e cores](review/brasoes.png) ·
 [Portal](review/portal.png) · [Portal a 375 px](review/portal-celular.png) ·
 [Classes e níveis](review/classes.png) · [Cards](review/cards.png) ·
 [Entrar](review/entrar.png) · [Criação](review/criacao.png) ·
@@ -17,6 +18,7 @@ As imagens de estudo em `inspiration/` não fazem parte do pacote.
 [Ficha](review/ficha.png) · [Jogo conectado](review/navegador.jpg) ·
 [Jogo com toque no Chromium](review/jogo-celular.png).
 As capturas do portal são PNGs em densidade 2×; a conta usa dados simulados.
+A página completa e a comparação dos brasões foram reduzidas para revisão.
 As capturas da sessão de jogo e da ficha foram feitas no servidor local de
 testes antes da revisão dos símbolos no portal.
 

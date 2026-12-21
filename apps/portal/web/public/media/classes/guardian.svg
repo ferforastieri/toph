@@ -54,7 +54,7 @@
       <stop offset="1" stop-color="#006455"/>
     </linearGradient>
   </defs>
-  <g transform="translate(200 193) scale(0.93) translate(-200 -181)">
+  <g transform="translate(200 178) scale(0.78) translate(-200 -181)">
     <path d="M200 50C176 88 124 101 79 98C84 214 109 259 200 315C291 259 316 214 321 98C276 101 224 88 200 50Z" fill="url(#edge)" stroke="#03201f" stroke-width="6"/>
     <path d="M200 74Q163 110 96 113Q102 237 200 295Q298 237 304 113Q237 110 200 74Z" fill="url(#deep)" stroke="#03201f" stroke-width="4"/>
     <path d="M200 90Q158 123 107 122Q120 235 200 282Z" fill="url(#sea)" stroke="url(#gold)" stroke-width="3"/>

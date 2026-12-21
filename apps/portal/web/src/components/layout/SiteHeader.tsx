@@ -6,9 +6,9 @@ import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
 import { cn } from "@/lib/cn";
 import { routes } from "@/i18n/routing";
 
-const navItem = "toph-choice toph-nav-item z-10 grid min-h-11 w-[clamp(110px,10vw,154px)] shrink-0 place-items-center px-2";
-const accountItem = "toph-choice toph-nav-item grid min-h-11 min-w-[122px] place-items-center px-4";
-const dropdownMenuLink = "toph-choice toph-nav-item grid min-h-11 w-[210px] place-items-center px-4";
+const navItem = "toph-nav-item z-10 grid min-h-12 w-[clamp(114px,10.8vw,166px)] shrink-0 place-items-center px-3";
+const accountItem = "toph-nav-item grid min-h-11 min-w-[132px] place-items-center px-5";
+const dropdownMenuLink = "toph-nav-item grid min-h-11 w-[210px] place-items-center px-6";
 
 type DropdownProps = {
   label: string;
