@@ -6,6 +6,7 @@ signal failed
 
 var socket := WebSocketPeer.new()
 var character_id := ""
+var character := {}
 var connected := false
 var _ticket := ""
 var _deadline := 0
@@ -45,6 +46,14 @@ func _process(_delta: float) -> void:
 			return
 		match data.get("type"):
 			"authenticated":
+				character = {}
+				for owned in data.characters:
+					if owned.id == character_id:
+						character = owned
+						break
+				if character.is_empty():
+					_fail()
+					return
 				_deadline = Time.get_ticks_msec() + TIMEOUT_MS
 				_send({"type": "enter_world", "characterId": character_id})
 			"entered_world":

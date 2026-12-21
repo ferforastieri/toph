@@ -2,11 +2,13 @@ extends Node3D
 
 const Traveler = preload("res://traveler.gd")
 const Chart = preload("res://chart.gd")
+const Atlas = preload("res://atlas/atlas.gd")
 @onready var camera: Camera3D = $Camera
 @onready var realm = $Realm
 @onready var city = $Solmar
 var actors := {}
 var chart := Chart.new()
+var atlas := Atlas.new()
 var yaw := 0.0
 var pitch := .075
 var zoom := 12.0
@@ -15,15 +17,16 @@ var touch_look := -1
 var dragging := false
 var focused := true
 var web_callback
+var map_callback
 var preview := false
 
 func _ready() -> void:
+	add_child(atlas)
+	atlas.setup(city,$Sun)
 	add_child(chart)
 	chart.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	chart.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chart.streets = city.landmarks
-	chart.bounds = city.bounds
-	chart.fountain = city.fountain
+	chart.atlas = atlas
 	chart.travelers = actors
 	realm.players_changed.connect(_players)
 	realm.failed.connect(_failed)
@@ -31,10 +34,13 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		# Don't submit a full frame of the city behind the login overlay.
 		city.hide()
+		atlas.hide()
 		chart.hide()
 		var window = JavaScriptBridge.get_interface("window")
 		city.reduced_motion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 		web_callback = JavaScriptBridge.create_callback(_credentials)
+		map_callback = JavaScriptBridge.create_callback(_map_button)
+		window.tophToggleMap = map_callback
 		window.tophJoin(web_callback)
 	elif OS.has_feature("editor"):
 		# Local art review only. Web releases always require a ticket.
@@ -46,16 +52,25 @@ func _ready() -> void:
 func _credentials(args: Array) -> void:
 	realm.join(args[0], args[1], args[2])
 
+func _map_button(_args: Array) -> void:
+	if chart.visible:
+		chart.expanded = not chart.expanded
+		JavaScriptBridge.get_interface("window").tophMap(chart.expanded)
+
 func _entered() -> void:
 	chart.local_id = realm.character_id
 	city.show()
+	atlas.show()
 	chart.show()
 	_process(0.0)
 	if OS.has_feature("web"):
-		JavaScriptBridge.get_interface("window").tophStatus("ready")
+		var hero: Dictionary = realm.character
+		JavaScriptBridge.get_interface("window").tophStatus("ready",hero.name,hero.archetype,
+			hero.level,hero.get("hpPercent"),hero.get("manaPercent"))
 
 func _failed() -> void:
 	city.hide()
+	atlas.hide()
 	chart.hide()
 	if OS.has_feature("web"):
 		JavaScriptBridge.get_interface("window").tophStatus("error")
@@ -91,9 +106,13 @@ func _notification(what: int) -> void:
 
 func _look(offset: Vector2) -> void:
 	yaw -= offset.x * .004
-	pitch = clampf(pitch + offset.y * .003, -.07, 1.15)
+	pitch = clampf(pitch + offset.y * .003, -.29, 1.15)
 
 func _input(event: InputEvent) -> void:
+	if chart.visible and chart.toggle(event):
+		if OS.has_feature("web"):
+			JavaScriptBridge.get_interface("window").tophMap(chart.expanded)
+		return
 	if event is InputEventMouseButton:
 		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			dragging = event.pressed
@@ -149,7 +168,11 @@ func _process(delta: float) -> void:
 	else:
 		realm.move(direction)
 	for actor in actors.values():
+		actor.position.y = 0
 		actor.advance(delta)
+	atlas.follow(Vector2(hero.position.x,hero.position.z))
+	for actor in actors.values():
+		actor.position.y = atlas.ground(Vector2(actor.position.x,actor.position.z))
 	# Aim below the horizon while keeping the avatar in the lower third.
 	var target := hero.position + Vector3.UP * 1.45
 	var lift := .19 * smoothstep(2.6, 10.0, zoom)
@@ -158,6 +181,17 @@ func _process(delta: float) -> void:
 	var query := PhysicsRayQueryParameters3D.create(target, target + offset*zoom)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	var distance := zoom if hit.is_empty() else maxf(.22, target.distance_to(hit.position)-.32)
+	# Terrain is displaced by the district shader, outside the physics ray.
+	if not atlas.current.is_empty() and atlas.current.id != "solmar":
+		var district = atlas.active[atlas.current.id]
+		for step in range(1,ceili(distance*2.)+1):
+			var probe := target+offset*(step*.5)
+			var local_point: Vector2 = Vector2(probe.x,probe.z)-atlas.current.center
+			if probe.y < district.height_at(local_point)+.27:
+				distance = maxf(.22,float(step-1)*.5)
+				break
+	elif offset.y < 0.:
+		distance = minf(distance,1.16/-offset.y)
 	camera.position = target + offset * distance
 	camera.rotation = Vector3(-orbit + lift * smoothstep(1.0, 4.0, distance), yaw, 0)
 	hero.visible = distance > .94

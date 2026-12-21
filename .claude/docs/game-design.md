@@ -11,8 +11,8 @@ vez de ser inventada.
 - Slogan: **"O céu não é o limite."**
 - Frases de chamada: "Atravesse o grande portal", "O chamado dos reinos",
   "Abra sua passagem".
-- Direção visual: jade/verde-água, dourado e azul-petróleo escuro, com portal,
-  cidadela sobre as nuvens e superfícies de água.
+- Direção visual: jade/verde-água, dourado e azul-petróleo escuro, com a
+  praça de Solmar, vistas das regiões e detalhes dos brasões na interface.
 - Idiomas do portal: português, inglês e espanhol.
 
 ## Mundo
@@ -96,7 +96,8 @@ Os identificadores usados no código são `warrior`, `guardian`, `thief`,
   Turnstile.
 - Até **4 personagens** por conta.
 - Personagem: nome de 3 a 24 letras/números, classe, gênero masculino/feminino,
-  nível.
+  nível e indicadores de vida e mana. A HUD mostra percentuais, inicialmente
+  cheios. Máximos absolutos, dano, consumo e regeneração continuam em aberto.
 - Exclusão de personagem com carência de **7 dias**, cancelável/restaurável.
 
 ## Em preparação (planejado)

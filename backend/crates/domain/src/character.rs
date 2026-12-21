@@ -38,6 +38,8 @@ pub struct Character {
     pub archetype: String,
     pub gender: String,
     pub level: i64,
+    pub hp_percent: i64,
+    pub mana_percent: i64,
     pub created_at: String,
     pub deletion_scheduled_at: Option<String>,
 }
@@ -60,6 +62,8 @@ impl Character {
             archetype: archetype.to_string(),
             gender: gender.to_string(),
             level: 1,
+            hp_percent: 100,
+            mana_percent: 100,
             created_at,
             deletion_scheduled_at: None,
         }

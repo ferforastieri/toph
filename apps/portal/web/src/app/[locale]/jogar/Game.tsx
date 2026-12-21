@@ -2,11 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useAccount } from "@/app/api/_react-query/authentication/get-account";
 import { issueTicket } from "@/app/api/_react-query/game-servers/game-ticket";
 import { ApiError } from "@/app/api/_react-query/http";
 import { Button } from "@/components/ui/Button";
+import type { HudCharacter } from "@/components/game/CharacterHud";
+import { PlayerHud } from "./PlayerHud";
+import { FieldTools } from "./FieldTools";
 import { getPathname } from "@/i18n/navigation";
 import { routes } from "@/i18n/routing";
 
@@ -23,7 +27,9 @@ declare global {
       onProgress: (loaded: number, total: number) => void;
     }) => Engine;
     tophJoin?: (join: Join) => void;
-    tophStatus?: (state: "ready" | "error") => void;
+    tophStatus?: (...message: ["error"] | ["ready", string, string, number, number, number]) => void;
+    tophMap?: (expanded: boolean) => void;
+    tophToggleMap?: () => void;
   }
 }
 
@@ -35,6 +41,8 @@ export function Game({ character, server }: { character: string; server: string 
   const [phase, setPhase] = useState<Phase>("loading");
   const [engineReady, setEngineReady] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [hero, setHero] = useState<HudCharacter>();
+  const [mapOpen, setMapOpen] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const retryTicket = useRef<(() => void) | null>(null);
   const user = account.data?.accountId;
@@ -65,11 +73,17 @@ export function Game({ character, server }: { character: string; server: string 
           setPhase("unsupported");
           return;
         }
-        window.tophStatus = state => {
+        window.tophMap = setMapOpen;
+        window.tophStatus = (...message) => {
           if (signal.aborted) return;
           clearTimeout(timeout);
-          setPhase(state);
-          if (state === "ready") surface.focus();
+          setPhase(message[0]);
+          if (message[0] === "ready") {
+            const [, name, archetype, level, hpPercent, manaPercent] = message;
+            setHero({ name, archetype, level, hpPercent, manaPercent });
+            setMapOpen(false);
+            surface.focus();
+          }
         };
         window.tophJoin = join => {
           if (signal.aborted) return;
@@ -115,6 +129,8 @@ export function Game({ character, server }: { character: string; server: string 
       retryTicket.current = null;
       delete window.tophJoin;
       delete window.tophStatus;
+      delete window.tophMap;
+      delete window.tophToggleMap;
       engine?.requestQuit();
     };
   }, [character, server, login, user, engineReady]);
@@ -125,25 +141,22 @@ export function Game({ character, server }: { character: string; server: string 
       {user !== undefined && (
         <Script src="/game/toph.js" onReady={() => setEngineReady(true)} onError={() => setPhase("error")} />
       )}
-      <canvas id="toph-game" ref={canvas} tabIndex={0} aria-label={t("canvas")} aria-describedby="controls"
+      <canvas id="toph-game" ref={canvas} tabIndex={0} aria-label={t("canvas")} aria-describedby={state === "ready" && !mapOpen ? "controls" : undefined}
         className="block size-full touch-none" onContextMenu={e => e.preventDefault()} />
       {state !== "ready" && (
         <section className="toph-scene-citadel absolute inset-0 grid place-content-center justify-items-center gap-5 bg-abyss px-6 text-center">
-          <h1 className="text-5xl text-ancient-gold">Solmar</h1>
+          <h1><Image src="/media/branding/toph.png" alt="Toph" width={1200} height={430} priority className="w-[min(64vw,25rem)]" /></h1>
           <p className="max-w-md" role={state === "error" ? "alert" : "status"}>{t(state)}</p>
-          {state === "loading" && progress > 0 && <progress aria-label={t("loading")} max={100} value={progress} />}
+          {state === "loading" && progress > 0 && <progress className="w-56 accent-jade" aria-label={t("loading")} max={100} value={progress} />}
           {state === "error" && <Button type="button" onClick={() => {
             if (retryTicket.current) retryTicket.current();
             else location.reload();
           }}>{t("retry")}</Button>}
         </section>
       )}
-      <a className="absolute left-4 top-4 rounded border border-ancient-gold/70 bg-abyss/90 px-4 py-2.5 text-sm hover:text-jade"
-        href={getPathname({ locale, href: routes.client })}>← {t("exit")}</a>
-      <details className="absolute bottom-4 left-4 max-w-[min(22rem,85vw)] rounded border border-ancient-gold/70 bg-abyss/90 px-4 py-2 text-sm">
-        <summary className="cursor-pointer">{t("controls")}</summary>
-        <p className="pt-2" id="controls">{t("instructions")}</p>
-      </details>
+      {state === "ready" && hero && !mapOpen && <PlayerHud hero={hero} />}
+      <FieldTools exit={getPathname({ locale, href: routes.client })} active={state === "ready"}
+        expanded={mapOpen} toggle={() => { window.tophToggleMap?.(); canvas.current?.focus(); }} />
     </main>
   );
 }

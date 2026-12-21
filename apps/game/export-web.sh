@@ -9,7 +9,7 @@ if [[ "$("$engine" --version)" != 4.5.1.stable.* ]]; then
   echo "Use Godot 4.5.1 stable e os templates de exportação da mesma versão." >&2
   exit 1
 fi
-for asset in client/*.glb client/solmar/*.glb; do
+for asset in client/*.glb client/solmar/*.glb client/atlas/*.glb; do
   if [[ "$(head -c 4 "$asset")" != glTF ]]; then
     echo "GLB ausente: $asset. Recupere os arquivos com git lfs pull." >&2
     exit 1
@@ -25,7 +25,8 @@ run_godot() {
   fi
 }
 run_godot --import
-run_godot --script ../tests/solmar.gd --quit-after 30
+run_godot --script ../tests/solmar.gd --quit-after 100
+grep -q '^Atlas: 15 regiões' "$log"
 run_godot --export-release Web "$dest/toph.html"
 # Next.js supplies the page and loading screen; discard Godot's shell and splash.
 rm -f "$dest/toph.html" "$dest/toph.png"

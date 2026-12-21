@@ -31,7 +31,7 @@ Versões em `apps/portal/web/package.json` e `package-lock.json`. Requer
 - **Sem Cloudflare Workers/OpenNext.** O portal é buildado como standalone e
   servido pelo Node em `127.0.0.1:3000` no CT.
 - **Sem `localStorage` para sessão.** Cookies `HttpOnly` definidos pelo BFF.
-- **Fontes e marca locais.** Marcellus em `public/fonts/`; assets em
+- **Fontes e marca locais.** Alegreya em `public/fonts/`; assets em
   `public/media/branding/` e `public/media/social/`.
 - **Datas e textos localizados** em `src/i18n/messages/{pt,en,es}.json`.
 - Dependências são travadas em `package-lock.json`; use `npm ci` no CI/deploy.

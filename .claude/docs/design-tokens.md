@@ -20,7 +20,7 @@ Também aparecem nos componentes os tons de apoio `#101417` (fundo base),
 
 ## Tipografia
 
-- Família única: **Marcellus** (`public/fonts/marcellus-regular.ttf`), via
+- Família única: **Alegreya** (`public/fonts/alegreya.ttf`), via
   `--font-display` e `--font-toph`.
 - Títulos grandes do jogo usam `font-toph` com `clamp()` e `line-height`
   apertado; textos corridos usam a mesma família em corpo legível.
@@ -41,11 +41,17 @@ Também aparecem nos componentes os tons de apoio `#101417` (fundo base),
 
 ## Assets de marca
 
-- `public/media/branding/toph-wordmark-jade.png` — wordmark "TOPH";
-- `public/media/branding/toph-mark-jade.png` — monograma "T";
-- `public/media/branding/toph-header-medallion.png` — medalhão do cabeçalho;
-- `public/media/branding/toph-jade-cursor-pointer.png` — cursor;
-- `public/media/social/toph-og.jpg` — imagem Open Graph 1200×630.
+- `public/media/branding/toph.png` — wordmark "TOPH";
+- `public/media/branding/seal.png` — monograma "T";
+- `public/media/branding/quill.png` — cursor;
+- `public/media/social/solmar.jpg` — imagem Open Graph 1200×630.
+- `public/media/landing/` — vistas do cliente 3D sem a interface.
+- `public/media/hud/` — joias, preenchimentos e ornamento de título.
+
+`CharacterHud` compõe a ficha da conta. Na sessão Web, `PlayerHud` e
+`FieldTools` têm ilustrações vetoriais próprias. Godot desenha a bússola.
+A [fonte da arte](../../apps/game/art/identity.py) deriva a marca do botão
+jade; [instruções](../../apps/game/art/README.md).
 
 Assets de classes e prestígio ficam em `public/media/game-ui/` e são gerados
 por `scripts/build-prestige-assets.mjs` quando as fontes mudam.

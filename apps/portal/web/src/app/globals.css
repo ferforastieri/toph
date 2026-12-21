@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Marcellus";
-  src: url("/fonts/marcellus-regular.ttf") format("truetype");
+  font-family: "Alegreya";
+  src: url("/fonts/alegreya.ttf") format("truetype");
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 900;
   font-display: swap;
 }
 
@@ -15,8 +15,8 @@
   --color-jade: #28b96f;
   --color-ancient-gold: #b99a5b;
   --color-danger: #a34247;
-  --font-display: "Marcellus";
-  --font-toph: "Marcellus";
+  --font-display: "Alegreya";
+  --font-toph: "Alegreya";
   --animate-hero-arrival: hero-arrival 2.2s cubic-bezier(.2,.7,.2,1) both;
 }
 
@@ -30,17 +30,17 @@
   html {
     scroll-behavior: smooth;
     background: #101417;
-    cursor: url("/media/branding/toph-jade-cursor-pointer.png") 3 3, auto;
+    cursor: url("/media/branding/quill.png") 3 3, auto;
   }
   a, button, label, select, summary, [role="button"] {
-    cursor: url("/media/branding/toph-jade-cursor-pointer.png") 3 3, pointer;
+    cursor: url("/media/branding/quill.png") 3 3, pointer;
   }
   input, textarea, [contenteditable="true"] { cursor: text; }
   body {
     margin: 0;
     background: #101417;
     color: var(--color-moonsteel);
-    font-family: "Marcellus";
+    font-family: "Alegreya";
     -webkit-font-smoothing: antialiased;
   }
   button, input, select, textarea { font: inherit; }
@@ -87,7 +87,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    background: url("/media/branding/toph-jade-cursor-pointer.png") left top / contain no-repeat;
+    background: url("/media/branding/quill.png") left top / contain no-repeat;
     transform-origin: 10% 8%;
     filter: drop-shadow(0 1px 2px rgb(2 19 15 / .65));
     transition: transform 90ms ease-out, filter 90ms ease-out;
@@ -106,7 +106,7 @@
     min-height: 100svh;
     flex-direction: column;
     overflow-x: hidden;
-    background: #101417 url("/media/portal-hero-v3.png") center top / cover fixed no-repeat;
+    background: #101417 url("/media/landing/solmar.webp") center top / cover fixed no-repeat;
   }
 
   .toph-page > footer {
@@ -128,7 +128,7 @@
     overflow: hidden;
     background:
       linear-gradient(90deg, rgb(8 13 15 / 82%), rgb(12 16 18 / 58%), rgb(8 13 15 / 82%)),
-      url("/media/landing/news-frontier-v1.webp") center / cover no-repeat;
+      url("/media/landing/serena.webp") center / cover no-repeat;
     color: #edf1e7;
   }
 
@@ -144,13 +144,13 @@
   .toph-scene-classes {
     background:
       linear-gradient(90deg, rgb(8 13 15 / 78%), rgb(10 14 16 / 42%), rgb(8 13 15 / 78%)),
-      url("/media/landing/classes-hall-v1.webp") center / cover no-repeat;
+      url("/media/landing/aurora.webp") center / cover no-repeat;
   }
 
   .toph-scene-citadel {
     background:
       linear-gradient(90deg, rgb(8 13 15 / 76%), rgb(10 14 16 / 38%), rgb(8 13 15 / 76%)),
-      url("/media/portal-hero-v3.png") center / cover no-repeat;
+      url("/media/landing/solmar.webp") center / cover no-repeat;
   }
 
   .toph-page-heading {
@@ -176,6 +176,69 @@
 
   .jade-card {
     padding: clamp(1.25rem, 2.4vw, 2rem);
+  }
+
+  .character-hud {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: 24% minmax(0,1fr);
+    align-items: center;
+    gap: 4%;
+    width: 100%;
+    color: var(--color-moonsteel);
+    text-shadow: 0 1px 3px #001410;
+  }
+  .hud-crest { width: 100%; }
+  .hud-crest[data-tier="bronze"] { filter: brightness(1.5) saturate(1.2); }
+  .character-hud h3 { font-size: clamp(.87rem, 6cqi, 1.31rem); }
+  .hud-meter {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: clamp(17px, 6cqi, 22px);
+    background: #0c161a;
+    border: 1px solid #d8b871;
+    border-radius: 0 12px 12px 0;
+    box-shadow: 0 0 0 1px #1a1007, inset 0 1px 4px #030b0b;
+    margin-left: 8px;
+    padding: 0 9px 0 16px;
+    color: white;
+    font: 700 .8rem/1 var(--font-toph);
+    text-shadow: 0 1px 2px black, 0 0 3px #000, 0 0 3px #000;
+  }
+  .hud-fill {
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    background-size: 100% 100%;
+  }
+  .hud-meter::after {
+    content: "";
+    position: absolute;
+    left: -15px;
+    width: 28px;
+    aspect-ratio: 1;
+    background-size: contain;
+    filter: drop-shadow(0 1px 2px black);
+  }
+  .hud-hp::after { background-image: url("/media/hud/hp.png"); }
+  .hud-mana::after { background-image: url("/media/hud/mana.png"); }
+  .hud-hp .hud-fill { background-image: url("/media/hud/hp-fill.webp"); }
+  .hud-mana .hud-fill { background-image: url("/media/hud/mana-fill.webp"); }
+  .hud-frame {
+    border: solid transparent;
+    border-width: 26px 19px 19px;
+    border-image: url("/media/hud/frame.webp") 124 64 126 fill / 27px 15px 26px;
+    filter: drop-shadow(0 4px 6px #00110d99);
+  }
+  .jade-card.hud-frame {
+    border-width: 42px 27px 32px;
+    border-image-width: 43px 24px 40px;
+  }
+  @container (width < 232px) {
+    .character-hud h3 + span { font-size: .65rem; }
+    .hud-meter { font-size: .72rem; }
   }
 
   .toph-button {

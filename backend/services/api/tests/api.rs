@@ -214,6 +214,8 @@ async fn character_rules_and_game_ticket_flow() {
     )
     .await;
     assert_eq!(status, StatusCode::CREATED, "create failed: {character}");
+    assert_eq!(character["hpPercent"], 100);
+    assert_eq!(character["manaPercent"], 100);
     let character_id = character["id"].as_str().unwrap().to_string();
 
     let (status, value) = request(

@@ -26,10 +26,11 @@ export default async function OfflinePage({ params }: Props) {
         <section className="flex w-[min(720px,100%)] flex-col items-center">
         <Image
           className="mb-8 h-40 w-40 object-contain drop-shadow-[0_0_28px_rgba(40,185,111,.35)]"
-          src="/media/branding/toph-mark-jade.png"
+          src="/media/branding/seal.png"
+          unoptimized
           alt=""
-          width={1052}
-          height={1167}
+          width={600}
+          height={600}
           priority
         />
         <p className="font-toph text-xs uppercase tracking-[.22em] text-[#9be4b7]">{t("kicker")}</p>

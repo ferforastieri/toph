@@ -41,13 +41,13 @@ impl GameConfig {
             server_id: env_or("GAME_SERVER_ID", "toph-alpha"),
             world_id: env_or("WORLD_ID", "solmar"),
             tick_rate_hz,
-            world_half_width: env_or("WORLD_HALF_WIDTH", "128")
+            world_half_width: env_or("WORLD_HALF_WIDTH", "5400")
                 .parse::<f32>()
-                .unwrap_or(128.0)
+                .unwrap_or(5400.0)
                 .max(1.0),
-            world_half_height: env_or("WORLD_HALF_HEIGHT", "128")
+            world_half_height: env_or("WORLD_HALF_HEIGHT", "3000")
                 .parse::<f32>()
-                .unwrap_or(128.0)
+                .unwrap_or(3000.0)
                 .max(1.0),
             view_radius: env_or("VIEW_RADIUS", "64")
                 .parse::<f32>()
@@ -74,8 +74,8 @@ impl GameConfig {
             server_id: "toph-alpha".into(),
             world_id: "solmar".into(),
             tick_rate_hz: 20,
-            world_half_width: 128.0,
-            world_half_height: 128.0,
+            world_half_width: 5400.0,
+            world_half_height: 3000.0,
             view_radius: 64.0,
             persist_every_ticks: 2,
         }

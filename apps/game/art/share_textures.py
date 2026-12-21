@@ -1,6 +1,7 @@
 """Move Blender's embedded Solmar textures into the shared glTF material folder."""
 
 import json
+import os
 from pathlib import Path
 import struct
 
@@ -10,7 +11,7 @@ def chunk(kind, data, pad):
     return struct.pack("<I4s", len(data), kind) + data
 
 
-def convert(path):
+def convert(path, folder=None):
     raw = path.read_bytes()
     magic, version, length, size, kind = struct.unpack_from("<4sIII4s", raw)
     if (magic, version, length, kind) != (b"glTF", 2, len(raw), b"JSON"):
@@ -25,8 +26,8 @@ def convert(path):
         "sparse" in a for a in doc["accessors"]
     ):
         raise ValueError(f"Only ordinary uncompressed Blender exports supported: {path}")
-    folder = path.parent / "materiais"
-    folder.mkdir(exist_ok=True)
+    folder = folder or path.parent / "materiais"
+    folder.mkdir(parents=True, exist_ok=True)
     removed = set()
     for image in images:
         name = image["name"]
@@ -43,7 +44,7 @@ def convert(path):
             raise ValueError(f"Different image with the same name: {target}")
         if not target.exists():
             target.write_bytes(data)
-        image["uri"] = target.relative_to(path.parent).as_posix()
+        image["uri"] = Path(os.path.relpath(target, path.parent)).as_posix()
 
     # Blender interleaves images and vertex data. Rebuild aligned offsets and indices.
     views, remap, content = [], {}, bytearray()
@@ -66,6 +67,8 @@ def convert(path):
 
 
 if __name__ == "__main__":
-    for asset in (Path(__file__).parent.parent / "client/solmar").glob("*.glb"):
-        if asset.stem not in {"arbusto", "barril", "caixote", "cesto", "lanterna"}:
-            convert(asset)
+    client = Path(__file__).parent.parent / "client"
+    for source in ("solmar", "atlas"):
+        for asset in (client / source).glob("*.glb"):
+            if asset.stem not in {"arbusto", "barril", "caixote", "cesto", "lanterna"}:
+                convert(asset, client / "solmar/materiais")

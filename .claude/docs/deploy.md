@@ -90,7 +90,9 @@ distribuição em `public/game/` antes de empacotar o portal. A primeira execuç
 precisa de acesso às releases do Godot no GitHub. Use `WORLD_ID=solmar` ou
 omita a variável para aplicar o novo padrão. Antes de migrar de outro mundo,
 faça backup das posições: ao entrar em Solmar a posição anterior é substituída
-no próximo snapshot do personagem.
+no próximo snapshot do personagem. Remova limites antigos de 128 m:
+os padrões `WORLD_HALF_WIDTH=5400` e `WORLD_HALF_HEIGHT=3000` cobrem as
+15 cidades. Publique jogo e portal com a mesma versão das duas plantas.
 
 1. Um push/merge em `main` dispara o CI no GitHub (`.github/workflows/ci.yml`).
 2. O espelho Gitea `fernando/toph` sincroniza e dispara

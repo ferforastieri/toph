@@ -9,11 +9,11 @@ export const siteConfig = {
   defaultDescription:
     "Portal oficial de Toph, um MMORPG de fantasia. Conheça as classes e os reinos, crie sua conta e acompanhe o desenvolvimento.",
   socialImage: {
-    url: "/media/social/toph-og.jpg",
+    url: "/media/social/solmar.jpg",
     width: 1200,
     height: 630,
     type: "image/jpeg",
-    alt: "Toph: um aventureiro alado contempla a cidadela dos reinos",
+    alt: "Toph · Praça de Solmar",
   },
 } as const;
 

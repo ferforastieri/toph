@@ -1,4 +1,4 @@
-"""Re-export individual Solmar meshes with Blender 4.3, without saving the scenes."""
+"""Re-export individual Toph meshes with Blender 4.3, without saving the scenes."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -44,39 +44,42 @@ def export(obj, destination):
     )
     if result != {"FINISHED"}:
         raise RuntimeError(f"Failed to export {obj.name}")
-    convert(path)
+    convert(path, destination.parent / "solmar/materiais")
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("modules", nargs="+", help="Object names without .glb")
-    parser.add_argument("--output", type=Path, default=ART.parent / "client/solmar")
+    parser.add_argument("--output", type=Path, default=ART.parent / "client")
     options = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     target = options.output.resolve()
     target.mkdir(parents=True, exist_ok=True)
     pending = set(options.modules)
     with TemporaryDirectory(dir=target) as work:
         stage = Path(work)
-        for source in ("Oficina", "Distancia", "Solmar", "Horizonte"):
+        regional = ("Regioes", "Oficios", "Marcos", "Botanica", "Relevo", "Abetos")
+        for source in ("Oficina", "Distancia", "Solmar", "Horizonte", *regional):
             bpy.ops.wm.open_mainfile(filepath=str(ART / (source + ".blend")), load_ui=False)
             prepare_materials()
+            folder = stage / ("atlas" if source in regional else "solmar")
+            folder.mkdir(exist_ok=True)
             for obj in bpy.context.scene.objects:
                 if obj.name in pending and obj.type == "MESH":
-                    export(obj, stage)
+                    export(obj, folder)
                     pending.remove(obj.name)
             if not pending:
                 break
         if pending:
             parser.error(f"Unknown modules: {sorted(pending)}")
         # A local edit must never replace a shared texture used by other modules.
-        images = list((stage / "materiais").glob("*"))
+        images = list((stage / "solmar/materiais").glob("*"))
         for image in images:
             current = target / image.relative_to(stage)
             if current.exists() and current.read_bytes() != image.read_bytes():
                 raise ValueError(f"Rename the modified texture in Blender: {image.name}")
-        for asset in images + list(stage.glob("*.glb")):
+        for asset in images + list(stage.glob("*/*.glb")):
             final = target / asset.relative_to(stage)
-            final.parent.mkdir(exist_ok=True)
+            final.parent.mkdir(parents=True, exist_ok=True)
             if not final.exists() or final.read_bytes() != asset.read_bytes():
                 asset.replace(final)
 
