@@ -1,139 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" stroke-linejoin="round">
   <defs>
-    <linearGradient id="brass" x2=".19" y2="1">
-      <stop offset="0%" stop-color="#633a21"/>
-      <stop offset="10%" stop-color="#c49a5e"/>
-      <stop offset="20%" stop-color="#fff0c5"/>
-      <stop offset="30%" stop-color="#ddb47a"/>
-      <stop offset="40%" stop-color="#986338"/>
-      <stop offset="50%" stop-color="#64452b"/>
-      <stop offset="60%" stop-color="#432915"/>
-      <stop offset="70%" stop-color="#a16a33"/>
-      <stop offset="80%" stop-color="#efc782"/>
-      <stop offset="90%" stop-color="#947044"/>
-      <stop offset="100%" stop-color="#371e14"/>
+    <linearGradient id="gold" x2=".24" y2="1">
+      <stop offset="0" stop-color="#fffde0"/>
+      <stop offset="0.167" stop-color="#ffe7a2"/>
+      <stop offset="0.333" stop-color="#d79a48"/>
+      <stop offset="0.5" stop-color="#9e5424"/>
+      <stop offset="0.667" stop-color="#f6cc79"/>
+      <stop offset="0.833" stop-color="#fff6c5"/>
+      <stop offset="1" stop-color="#bf772e"/>
     </linearGradient>
-    <linearGradient id="lip" x2=".73" y2="1">
-      <stop offset="0%" stop-color="#fff4cc"/>
-      <stop offset="14%" stop-color="#e3bb7c"/>
-      <stop offset="29%" stop-color="#976f44"/>
-      <stop offset="43%" stop-color="#5e3f2b"/>
-      <stop offset="57%" stop-color="#362918"/>
-      <stop offset="71%" stop-color="#bb864a"/>
-      <stop offset="86%" stop-color="#eed69b"/>
-      <stop offset="100%" stop-color="#9d693c"/>
+    <linearGradient id="edge" x2=".85" y2=".45">
+      <stop offset="0" stop-color="#864821"/>
+      <stop offset="0.167" stop-color="#fff4bd"/>
+      <stop offset="0.333" stop-color="#ffe197"/>
+      <stop offset="0.5" stop-color="#c38137"/>
+      <stop offset="0.667" stop-color="#fff8db"/>
+      <stop offset="0.833" stop-color="#ffda87"/>
+      <stop offset="1" stop-color="#955522"/>
     </linearGradient>
-    <linearGradient id="bone" x2=".19" y2="1">
-      <stop offset="0%" stop-color="#f4e4b9"/>
-      <stop offset="25%" stop-color="#fff8d9"/>
-      <stop offset="50%" stop-color="#d3b789"/>
-      <stop offset="75%" stop-color="#967451"/>
-      <stop offset="100%" stop-color="#412d26"/>
+    <linearGradient id="shade" x2=".2" y2="1">
+      <stop offset="0" stop-color="#bd8139"/>
+      <stop offset="0.2" stop-color="#6a3216"/>
+      <stop offset="0.4" stop-color="#341c13"/>
+      <stop offset="0.6" stop-color="#91532d"/>
+      <stop offset="0.8" stop-color="#e5a957"/>
+      <stop offset="1" stop-color="#77411e"/>
     </linearGradient>
-    <linearGradient id="hide" x2="1" y2="0">
-      <stop offset="0%" stop-color="#1a1010"/>
-      <stop offset="25%" stop-color="#8c422d"/>
-      <stop offset="50%" stop-color="#53271e"/>
-      <stop offset="75%" stop-color="#321a17"/>
-      <stop offset="100%" stop-color="#180f13"/>
+    <linearGradient id="light" x2=".33" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.25" stop-color="#fff8d6"/>
+      <stop offset="0.5" stop-color="#f2b967"/>
+      <stop offset="0.75" stop-color="#ffea9a"/>
+      <stop offset="1" stop-color="#fffff2"/>
     </linearGradient>
-    <radialGradient id="jade" cx=".36" cy=".15" r=".94">
-      <stop offset="0%" stop-color="#ddfff3"/>
-      <stop offset="17%" stop-color="#5caf9c"/>
-      <stop offset="33%" stop-color="#137a71"/>
-      <stop offset="50%" stop-color="#0b4c48"/>
-      <stop offset="67%" stop-color="#052928"/>
-      <stop offset="83%" stop-color="#073230"/>
-      <stop offset="100%" stop-color="#27cda7"/>
-    </radialGradient>
-    <radialGradient id="ruby" cx=".32" cy=".19" r=".83">
-      <stop offset="0%" stop-color="#ffd5ac"/>
-      <stop offset="20%" stop-color="#d95334"/>
-      <stop offset="40%" stop-color="#7c3023"/>
-      <stop offset="60%" stop-color="#520c0a"/>
-      <stop offset="80%" stop-color="#290f0e"/>
-      <stop offset="100%" stop-color="#a52a14"/>
-    </radialGradient>
-    <filter id="hammered" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".53" numOctaves="3" seed="21" result="grain"/>
-      <feColorMatrix in="grain" type="saturate" values="0"/>
-      <feComponentTransfer>
-        <feFuncA type="linear" slope=".45"/>
-      </feComponentTransfer>
-      <feComposite operator="in" in2="SourceGraphic"/>
-      <feBlend in2="SourceGraphic" mode="soft-light"/>
-    </filter>
+    <linearGradient id="sea" x2=".28" y2="1">
+      <stop offset="0" stop-color="#a8ffde"/>
+      <stop offset="0.2" stop-color="#35efbc"/>
+      <stop offset="0.4" stop-color="#00b788"/>
+      <stop offset="0.6" stop-color="#00785e"/>
+      <stop offset="0.8" stop-color="#005451"/>
+      <stop offset="1" stop-color="#00292e"/>
+    </linearGradient>
+    <linearGradient id="wave" x2=".3" y2="1">
+      <stop offset="0" stop-color="#00393a"/>
+      <stop offset="0.333" stop-color="#006853"/>
+      <stop offset="0.667" stop-color="#05bd8d"/>
+      <stop offset="1" stop-color="#7fffd4"/>
+    </linearGradient>
+    <linearGradient id="deep" x2=".75" y2=".5">
+      <stop offset="0" stop-color="#008d78"/>
+      <stop offset="0.333" stop-color="#00403e"/>
+      <stop offset="0.667" stop-color="#002228"/>
+      <stop offset="1" stop-color="#006455"/>
+    </linearGradient>
   </defs>
-  <g filter="url(#hammered)">
-    <circle cx="200" cy="128" r="83" stroke="url(#lip)" stroke-width="2" fill="none"/>
-    <circle cx="200" cy="128" r="76" stroke="url(#brass)" stroke-width="5" fill="none" stroke-dasharray="2 9"/>
-    <g transform="translate(1 3)">
-      <path d="M198 204Q169 172 81 184L96 272Q158 263 200 291Z" fill="#130e0b" stroke="#110e0b" stroke-width="6" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+  <g transform="translate(200 193) scale(0.88) translate(-200 -181)">
+    <path d="M67 185Q133 183 200 224V310Q158 272 78 276Z" fill="url(#gold)" stroke="#03201f" stroke-width="6"/>
+    <path d="M79 198Q143 204 200 231V295Q148 262 88 264Z" fill="url(#deep)"/>
+    <path d="M86 172Q146 175 200 223V284Q159 248 95 249Z" fill="url(#light)" stroke="#03201f" stroke-width="4"/>
+    <path d="M103 199Q155 202 198 248V275Q161 247 101 241Z" fill="url(#gold)"/>
+    <path d="M103 218Q158 221 194 263M105 232Q159 236 191 269" fill="none" stroke="url(#shade)" stroke-width="2.5"/>
+    <g transform="translate(400 0) scale(-1 1)">
+      <path d="M67 185Q133 183 200 224V310Q158 272 78 276Z" fill="url(#gold)" stroke="#03201f" stroke-width="6"/>
+      <path d="M79 198Q143 204 200 231V295Q148 262 88 264Z" fill="url(#deep)"/>
+      <path d="M86 172Q146 175 200 223V284Q159 248 95 249Z" fill="url(#light)" stroke="#03201f" stroke-width="4"/>
+      <path d="M103 199Q155 202 198 248V275Q161 247 101 241Z" fill="url(#gold)"/>
+      <path d="M103 218Q158 221 194 263M105 232Q159 236 191 269" fill="none" stroke="url(#shade)" stroke-width="2.5"/>
     </g>
-    <path d="M198 204Q169 172 81 184L96 272Q158 263 200 291Z" fill="url(#hide)" stroke="url(#brass)" stroke-width="4" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <g transform="translate(1 3)">
-      <path d="M199 205Q170 174 93 177L106 259Q165 253 200 279Z" fill="#130e0b" stroke="#110e0b" stroke-width="3.6" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <path d="M202 233C126 202 113 157 141 104Q145 143 164 147C138 101 216 75 188 36Q257 62 235 140Q262 124 258 95Q311 170 202 233Z" fill="url(#gold)" stroke="#03201f" stroke-width="5"/>
+    <path d="M201 219Q134 189 139 138Q148 163 181 172C152 131 217 104 204 59Q238 94 211 166Q260 155 267 128Q274 187 201 219Z" fill="url(#sea)"/>
+    <path d="M203 216Q161 186 208 132Q201 164 234 171Q215 174 211 189Q232 186 250 164Q241 203 203 216Z" fill="url(#light)"/>
+    <path d="M196 48C241 89 176 117 183 161Q158 120 201 83Q207 69 196 48Z M141 131Q143 166 171 181Q139 174 141 131Z" fill="url(#light)"/>
+    <path d="M261 117Q272 155 238 191M102 195Q149 200 193 241M298 195Q251 200 207 241" fill="none" stroke="#fff9d3" stroke-width="2"/>
+    <g transform="translate(200 271) scale(0.9 0.96875)">
+      <path d="M0 -36L24 0 0 36 -24 0Z" fill="url(#edge)" stroke="#03201f" stroke-width="3"/>
+      <path d="M0 -28L18 0 0 28 -18 0Z" fill="url(#sea)" stroke="#03201f" stroke-width="2"/>
+      <path d="M0 -27L-17 0 -8 0Z M0 26L17 0 8 0Z" fill="#abffe4"/>
+      <path d="M0 -26L9 0 0 25 -9 0Z" fill="url(#wave)"/>
+      <path d="M0 -25L-9 0H0Z" fill="#f1ffed"/>
+      <path d="M0 25L-9 0H0Z" fill="#00706a"/>
     </g>
-    <path d="M199 205Q170 174 93 177L106 259Q165 253 200 279Z" fill="url(#bone)" stroke="url(#lip)" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <path d="M199 205Q167 165 107 165L116 243Q161 243 200 273Z" fill="url(#bone)" stroke="none" stroke-width="1" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <path d="M104 185L113 249Q167 247 196 272M98 186L107 253Q167 251 197 276" fill="none" stroke="#715239" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <g transform="translate(400,0) scale(-1,1)">
-      <g transform="translate(1 3)">
-        <path d="M198 204Q169 172 81 184L96 272Q158 263 200 291Z" fill="#130e0b" stroke="#110e0b" stroke-width="6" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-      </g>
-      <path d="M198 204Q169 172 81 184L96 272Q158 263 200 291Z" fill="url(#hide)" stroke="url(#brass)" stroke-width="4" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-      <g transform="translate(1 3)">
-        <path d="M199 205Q170 174 93 177L106 259Q165 253 200 279Z" fill="#130e0b" stroke="#110e0b" stroke-width="3.6" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-      </g>
-      <path d="M199 205Q170 174 93 177L106 259Q165 253 200 279Z" fill="url(#bone)" stroke="url(#lip)" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-      <path d="M199 205Q167 165 107 165L116 243Q161 243 200 273Z" fill="url(#bone)" stroke="none" stroke-width="1" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-      <path d="M104 185L113 249Q167 247 196 272M98 186L107 253Q167 251 197 276" fill="none" stroke="#715239" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(117 136) scale(0.61)">
+      <path d="M0 -32Q3 -4 24 0Q3 3 0 32Q-3 3 -24 0Q-3 -4 0 -32Z" fill="url(#light)"/>
     </g>
-    <path d="M122 184q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <g transform="translate(400,0) scale(-1,1)">
-      <path d="M122 184q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(269 78) scale(0.53)">
+      <path d="M0 -32Q3 -4 24 0Q3 3 0 32Q-3 3 -24 0Q-3 -4 0 -32Z" fill="url(#light)"/>
     </g>
-    <path d="M123 191q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <g transform="translate(400,0) scale(-1,1)">
-      <path d="M123 191q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(153 83) scale(0.34)">
+      <path d="M0 -32Q3 -4 24 0Q3 3 0 32Q-3 3 -24 0Q-3 -4 0 -32Z" fill="url(#light)"/>
     </g>
-    <path d="M124 198q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <g transform="translate(400,0) scale(-1,1)">
-      <path d="M124 198q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    </g>
-    <path d="M125 205q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <g transform="translate(400,0) scale(-1,1)">
-      <path d="M125 205q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    </g>
-    <path d="M126 212q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <g transform="translate(400,0) scale(-1,1)">
-      <path d="M126 212q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    </g>
-    <path d="M127 219q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <g transform="translate(400,0) scale(-1,1)">
-      <path d="M127 219q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    </g>
-    <path d="M128 226q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <g transform="translate(400,0) scale(-1,1)">
-      <path d="M128 226q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    </g>
-    <path d="M129 233q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <g transform="translate(400,0) scale(-1,1)">
-      <path d="M129 233q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    </g>
-    <g transform="translate(1 3)">
-      <path d="M185 260L200 271L215 260L211 298L200 289L189 298Z" fill="#130e0b" stroke="#110e0b" stroke-width="3.6" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    </g>
-    <path d="M185 260L200 271L215 260L211 298L200 289L189 298Z" fill="url(#hide)" stroke="url(#lip)" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <g transform="translate(1 3)">
-      <path d="M201 211C155 207 116 171 151 109Q150 137 169 144C157 95 216 90 187 41C245 66 217 118 238 130Q252 116 247 93C289 159 241 197 201 211Z" fill="#130e0b" stroke="#110e0b" stroke-width="3.6" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    </g>
-    <path d="M201 211C155 207 116 171 151 109Q150 137 169 144C157 95 216 90 187 41C245 66 217 118 238 130Q252 116 247 93C289 159 241 197 201 211Z" fill="url(#brass)" stroke="url(#lip)" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <path d="M201 207Q143 184 156 148Q169 163 185 156C163 119 222 96 203 67Q227 104 204 140C254 132 258 161 201 207Z" fill="url(#jade)" stroke="none" stroke-width="1" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <path d="M196 196Q169 177 204 121Q194 163 226 148Q236 178 196 196Z" fill="url(#bone)" stroke="none" stroke-width="1" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
-    <circle cx="200" cy="277" r="9" fill="#130f0d"/>
-    <circle cx="200" cy="277" r="8" stroke="url(#lip)" stroke-width="2.7" fill="none"/>
-    <circle cx="200" cy="277" r="7" fill="url(#ruby)"/>
-    <circle cx="197.83" cy="273.78" r="0.9520000000000001" fill="#fff9e4"/>
   </g>
 </svg>

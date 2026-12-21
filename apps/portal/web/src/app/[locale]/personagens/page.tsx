@@ -18,7 +18,7 @@ export default function CharactersPage() {
     <div className="toph-page">
       <main className="relative isolate overflow-hidden pt-52 max-[700px]:pt-28">
         <div className="absolute inset-0 -z-30 bg-[url('/media/landing/aurora.webp')] bg-cover bg-center" aria-hidden="true" />
-        <div className="absolute inset-0 -z-20 bg-[linear-gradient(180deg,rgba(8,13,15,.48),rgba(9,14,16,.78)_48%,rgba(9,14,16,.94))]" aria-hidden="true" />
+        <div className="absolute inset-0 -z-20 bg-[linear-gradient(180deg,#001e1999,#00291fba_48%,#011b16ef)]" aria-hidden="true" />
         <SiteHeader />
         <CharacterShowcase />
       </main>

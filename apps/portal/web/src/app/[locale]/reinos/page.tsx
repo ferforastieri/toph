@@ -60,7 +60,7 @@ export default function RealmsPage() {
               <h2 className="mt-4 font-toph text-[clamp(2.8rem,5.5vw,5.5rem)] leading-[.88] text-[#f4efdc]">{t("systemsTitle")}</h2>
               <p className="mx-auto mt-7 max-w-2xl leading-7 text-[#bfcfc4]">{t("systemsText")}</p>
             </header>
-            <div className="relative mt-16 grid grid-cols-3 gap-8 before:absolute before:left-[12%] before:right-[12%] before:top-5 before:h-px before:bg-[#b59a5c] max-[760px]:grid-cols-1 max-[760px]:before:bottom-[12%] max-[760px]:before:left-5 max-[760px]:before:right-auto max-[760px]:before:top-[12%] max-[760px]:before:h-auto max-[760px]:before:w-px">
+            <div className="relative mt-16 grid grid-cols-3 gap-8 before:absolute before:left-[12%] before:right-[12%] before:top-5 before:h-px before:bg-[#b59a5c] max-[980px]:grid-cols-1 max-[980px]:before:bottom-[12%] max-[980px]:before:left-5 max-[980px]:before:right-auto max-[980px]:before:top-[12%] max-[980px]:before:h-auto max-[980px]:before:w-px">
               {realmSystems.map((system, index) => (
                 <article className="toph-glass-card relative z-10 px-7 pb-8 pt-14" key={system.title}>
                   <span className="absolute left-1/2 top-0 grid size-10 -translate-x-1/2 -translate-y-1/2 rotate-45 place-items-center border border-[#ddc57d] bg-[#116640] shadow-[0_0_15px_rgba(66,190,119,.45)]"><b className="-rotate-45 font-toph text-xs">{index + 1}</b></span>

@@ -9,11 +9,13 @@
 }
 
 @theme {
-  --color-abyss: #061f20;
+  --color-abyss: #041d19;
   --color-moonsteel: #eaf1e7;
-  --color-mist: #aebdb2;
-  --color-jade: #28b96f;
-  --color-ancient-gold: #b99a5b;
+  --color-mist: #bdd8cd;
+  --color-jade: #26d3ad;
+  --color-jade-light: #9ef5d3;
+  --color-emerald-deep: #004535;
+  --color-ancient-gold: #e6c383;
   --color-danger: #a34247;
   --font-display: "Alegreya";
   --font-toph: "Alegreya";
@@ -29,7 +31,8 @@
   * { box-sizing: border-box; }
   html {
     scroll-behavior: smooth;
-    background: #101417;
+    background: var(--color-abyss);
+    accent-color: var(--color-jade);
     cursor: url("/media/branding/quill.svg") 2 2, auto;
   }
   a, button, label, select, summary, [role="button"] {
@@ -38,14 +41,14 @@
   input, textarea, [contenteditable="true"] { cursor: text; }
   body {
     margin: 0;
-    background: #101417;
+    background: var(--color-abyss);
     color: var(--color-moonsteel);
     font-family: "Alegreya";
     -webkit-font-smoothing: antialiased;
   }
   button, input, select, textarea { font: inherit; }
   ::selection { color: var(--color-abyss); background: var(--color-jade); }
-  :focus-visible { outline: 2px solid var(--color-jade); outline-offset: 4px; }
+  :focus-visible { outline: 2px solid var(--color-jade-light); outline-offset: 3px; }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -54,13 +57,13 @@
   html[data-jade-cursor="active"] a,
   html[data-jade-cursor="active"] button,
   html[data-jade-cursor="active"] label,
-  html[data-jade-cursor="active"] select,
+  html[data-jade-cursor="active"] input[type="range"],
   html[data-jade-cursor="active"] summary,
   html[data-jade-cursor="active"] [role="button"] {
     cursor: none;
   }
 
-  html[data-jade-cursor="active"] input,
+  html[data-jade-cursor="active"] input:not([type="range"]),
   html[data-jade-cursor="active"] textarea,
   html[data-jade-cursor="active"] [contenteditable="true"] {
     cursor: text;
@@ -106,7 +109,7 @@
     min-height: 100svh;
     flex-direction: column;
     overflow-x: hidden;
-    background: #101417 url("/media/landing/solmar.webp") center top / cover fixed no-repeat;
+    background: var(--color-abyss) url("/media/landing/solmar.webp") center top / cover fixed no-repeat;
   }
 
   .toph-page > footer {
@@ -127,7 +130,7 @@
     isolation: isolate;
     overflow: hidden;
     background:
-      linear-gradient(90deg, rgb(8 13 15 / 82%), rgb(12 16 18 / 58%), rgb(8 13 15 / 82%)),
+      linear-gradient(90deg, #001f19ed, #04291fb0, #001f19ed),
       url("/media/landing/serena.webp") center / cover no-repeat;
     color: #edf1e7;
   }
@@ -143,13 +146,13 @@
 
   .toph-scene-classes {
     background:
-      linear-gradient(90deg, rgb(8 13 15 / 78%), rgb(10 14 16 / 42%), rgb(8 13 15 / 78%)),
+      linear-gradient(90deg, #021e18e6, #04291f99, #021e18e6),
       url("/media/landing/aurora.webp") center / cover no-repeat;
   }
 
   .toph-scene-citadel {
     background:
-      linear-gradient(90deg, rgb(8 13 15 / 76%), rgb(10 14 16 / 38%), rgb(8 13 15 / 76%)),
+      linear-gradient(90deg, #021e18de, #04291f88, #021e18de),
       url("/media/landing/solmar.webp") center / cover no-repeat;
   }
 
@@ -163,15 +166,21 @@
   }
 
   .toph-glass-card,
-  .jade-card {
-    border: 34px solid transparent;
-    border-image-source: url("/media/controls/card.svg");
-    border-image-slice: 32% 23% fill;
-    border-image-width: 42px 38px;
-    border-image-repeat: stretch;
-    background: transparent;
-    filter: drop-shadow(0 18px 26px rgb(1 8 10 / 28%));
-    color: #edf1e7;
+  .jade-card,
+  .auth-panel {
+    /* Only the four ornaments scale; the rails keep their CSS pixel widths. */
+    border: 30px solid transparent;
+    border-image: url("/media/controls/card.svg") 36% 25% / 52px / 8px;
+    background:
+      radial-gradient(ellipse at 50% 0%, #09634e70, transparent 68%) center / calc(100% - 14px) calc(100% - 14px),
+      linear-gradient(155deg, #053c30, #032a23 54%, #011b17) center / calc(100% - 14px) calc(100% - 14px),
+      linear-gradient(135deg, #d6bd78, #826337, #e6c383) center / calc(100% - 12px) calc(100% - 12px),
+      linear-gradient(#03281e, #03281e) center / calc(100% - 4px) calc(100% - 4px),
+      linear-gradient(145deg, #fce7a4, #b8843e, #ffe8ad);
+    background-origin: border-box;
+    background-repeat: no-repeat;
+    box-shadow: 0 12px 26px #00160f66;
+    color: var(--color-moonsteel);
   }
 
   .jade-card {
@@ -240,41 +249,183 @@
     .hud-meter { font-size: .72rem; }
   }
 
-  .toph-button {
-    --toph-button-state: url("/media/controls/button-default.svg");
-    background-image: var(--toph-button-state);
-    background-position: center;
+  .toph-field {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 9px 14px;
+    color: var(--color-moonsteel);
+    caret-color: var(--color-jade-light);
+    font: 500 1.0625rem/1.35 var(--font-toph);
+    letter-spacing: normal;
+    text-transform: none;
+    background-color: #021f19;
+    border: 1px solid #619e86;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 3px #063b30, inset 0 4px 10px #001811;
+    transition: background-color .15s, border-color .15s;
+  }
+  .toph-field:hover:enabled { border-color: var(--color-jade-light); }
+  .toph-field:focus {
+    background-color: #06362b;
+    border-color: var(--color-jade);
+    box-shadow: inset 0 0 0 3px var(--color-abyss);
+  }
+  .toph-field:is([aria-invalid="true"], :user-invalid) { border-color: #ff9186; }
+  .toph-field:disabled { color: #aed1c2; border-color: #57736b; background-color: #162b27; }
+  .toph-field:autofill {
+    -webkit-text-fill-color: var(--color-moonsteel);
+    box-shadow: inset 0 0 0 3px #063b30, inset 0 0 0 100px #021f19;
+  }
+  select.toph-field {
+    appearance: none;
+    padding-right: 44px;
+    background-image: url("/media/controls/chevron.svg");
     background-repeat: no-repeat;
-    background-size: 100% 100%;
+    background-position: right 12px center;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .toph-field option { color: var(--color-moonsteel); background: var(--color-abyss); }
+  @supports (appearance: base-select) {
+    select.toph-field, select.toph-field::picker(select) { appearance: base-select; }
+    select.toph-field { align-items: center; }
+    select.toph-field::picker-icon { display: none; }
+    select.toph-field::picker(select) {
+      margin-block: 4px;
+      border: 1px solid var(--color-ancient-gold);
+      background: var(--color-abyss);
+      padding: 4px;
+      box-shadow: 0 8px 16px #00120fc9;
+    }
+    .toph-field option { padding: 10px; min-height: 44px; cursor: pointer; }
+    .toph-field option:checked { color: var(--color-jade-light); background: var(--color-emerald-deep); }
+    .toph-field option:is(:focus, :hover) { background: #07664e; color: white; outline-offset: -2px; }
+  }
+  .toph-range {
+    appearance: none;
+    height: 44px;
+    width: 100%;
+    min-width: 0;
+    cursor: pointer;
+    background:
+      linear-gradient(to right, #09a977, var(--color-jade-light) var(--fill), #031c17 var(--fill)) center / calc(100% - 4px) 5px no-repeat,
+      linear-gradient(to right, #927643, #ffe39f, #927643) center / 100% 7px no-repeat;
+    --thumb: url("/media/controls/jewel.svg") center / contain no-repeat;
+  }
+  .toph-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 26px;
+    height: 36px;
+    background: var(--thumb);
+  }
+  .toph-range::-moz-range-thumb {
+    width: 26px;
+    height: 36px;
+    border: 0;
+    background: var(--thumb);
+  }
+  .toph-range::-moz-range-track { background: transparent; }
+  .toph-range:disabled { opacity: .55; cursor: not-allowed; }
+  @media (forced-colors: active) {
+    select.toph-field, .toph-range { appearance: auto; background: none; }
+    .toph-range::-webkit-slider-thumb { appearance: auto; }
+    .toph-range::-moz-range-thumb { background: ButtonText; }
+  }
+
+  .toph-choice {
+    position: relative;
+    color: #d4eddf;
+    background: linear-gradient(160deg, #093d30, #021d19);
+    border: 1px solid #508d73;
+    box-shadow: inset 0 0 0 3px #03201a;
+    transition: border-color .16s, color .16s;
+  }
+  .toph-choice:hover { border-color: var(--color-jade-light); color: white; }
+  .toph-choice:is(:has(:checked), [aria-pressed="true"], [aria-selected="true"], [aria-current="page"]) {
+    color: #fff3d2;
+    border-color: var(--color-ancient-gold);
+    background: radial-gradient(ellipse at 50% 100%, #077657, #004535 75%);
+    box-shadow: inset 0 0 0 3px #00392b, inset 0 0 0 4px var(--color-jade);
+  }
+  .toph-choice:has(:focus-visible) { outline: 2px solid var(--color-jade-light); outline-offset: 2px; }
+  .toph-choice:disabled { opacity: .65; }
+  .toph-button, .toph-plaque {
+    position: relative;
+    isolation: isolate;
+    --enamel: linear-gradient(#25d4a2 13%, #006248 32%, #004531 49%, #003526 51%, #00271e 74%, #07ba8c 87%);
+  }
+  .toph-button::before, .toph-plaque::before,
+  .toph-button::after, .toph-plaque::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+  }
+  .toph-button::before, .toph-plaque::before {
+    background: var(--enamel);
+    mask: url("/media/controls/enamel.svg") center / 100% 100% no-repeat;
+  }
+  .toph-button::after, .toph-plaque::after {
+    background: url("/media/controls/button.svg") center / 100% 100% no-repeat;
+  }
+  .toph-button {
     max-width: 100%;
     overflow: hidden;
-    line-height: 1.05;
+    line-height: 1.2;
     text-align: center;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    color: #fff9df;
+    text-shadow: 0 1px 2px #00140d;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .055em;
   }
-
-  input:checked + .toph-button,
-  .toph-button:hover,
-  .toph-button:focus-visible,
-  .toph-button[aria-selected="true"],
-  .toph-button[aria-current="page"] {
-    --toph-button-state: url("/media/controls/button-focused.svg");
+  .toph-button--primary {
+    --enamel: linear-gradient(#8affe0 15%, #00855e 32%, #006343 49%, #004b35 51%, #00694d 72%, #37dbac 85%);
   }
-
+  .toph-button--ghost {
+    --enamel: linear-gradient(#0c765e 15%, #043b2f 34%, #001d19 72%, #047559 86%);
+    color: var(--color-jade-light);
+  }
+  .toph-button:is(:hover,:focus-visible) {
+    --enamel: linear-gradient(#a8ffde 15%, #079771 31%, #00684e 49%, #00543e 51%, #007651 69%, #5cf4bf 85%);
+    color: white;
+  }
   .toph-button:active {
-    --toph-button-state: url("/media/controls/button-pressed.svg");
+    --enamel: linear-gradient(#001913 18%, #003424 46%, #007558 76%, #0fc891 87%);
   }
-
+  .toph-button--danger:enabled {
+    --enamel: linear-gradient(#d06d56 15%, #89362e 35%, #541a1f 64%, #97382f 84%);
+  }
+  .toph-button--danger:enabled:is(:hover, :focus-visible) {
+    --enamel: linear-gradient(#ffb096 15%, #a9302e 37%, #721e24 64%, #d65442 84%);
+  }
   .toph-button:disabled,
   .toph-button[aria-disabled="true"] {
-    --toph-button-state: url("/media/controls/button-disabled.svg");
+    --enamel: linear-gradient(#405951, #1d302a, #33483e);
+    color: #bfcec7;
   }
+  .toph-button:is(:disabled,[aria-disabled="true"])::after { filter: grayscale(.8); opacity: .75; }
 
-  .toph-nav-dropdown:hover > button,
-  .toph-nav-dropdown:has(> button:focus-visible) > button,
-  .toph-nav-dropdown:has(.toph-nav-menu:focus-within) > button {
-    --toph-button-state: url("/media/controls/button-focused.svg");
+  .toph-nav-item {
+    border-color: #d4b16f;
+    background: linear-gradient(#07634b, #003729 52%, #022a20);
+    box-shadow: inset 0 0 0 2px #02241b, inset 0 0 0 3px #4a9d7b, 0 2px 4px #001d1877;
+    color: #fff5da;
+    font-weight: 600;
+    font-size: clamp(.74rem, .92vw, .86rem);
+    line-height: 1.15;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 2px #001d17;
+    border-radius: 8px 2px;
+  }
+  .toph-nav-item:hover, .toph-nav-item:focus-visible, .toph-nav-dropdown:focus-within > button {
+    background: linear-gradient(#058963, #005340 55%, #00382b);
+    border-color: var(--color-jade-light);
   }
 
   .toph-nav-menu {
@@ -284,8 +435,7 @@
   }
 
   .toph-nav-dropdown:hover > .toph-nav-menu,
-  .toph-nav-dropdown:has(> button:focus-visible) > .toph-nav-menu,
-  .toph-nav-dropdown:has(.toph-nav-menu:focus-within) > .toph-nav-menu {
+  .toph-nav-dropdown:focus-within > .toph-nav-menu {
     display: grid;
     animation: toph-menu-open 140ms ease-out both;
   }
@@ -309,21 +459,21 @@
     width: 9px;
     height: 9px;
     border: 1px solid #e9d9a4;
-    background: #28b96f;
+    background: var(--color-jade);
     box-shadow: inset 0 0 0 2px #0b5d3f, 0 0 8px rgb(60 225 133 / 72%);
     content: "";
     transform: translateX(-50%) rotate(45deg);
   }
 
-  .toph-nav-menu > .toph-button + .toph-button {
+  .toph-nav-menu > .toph-nav-item + .toph-nav-item {
     margin-top: 2px;
   }
 
   .toph-mobile-nav__trigger {
     position: relative;
     display: grid;
-    width: 58px;
-    height: 58px;
+    width: 50px;
+    height: 50px;
     place-content: center;
     gap: 6px;
     border: 2px solid rgb(238 219 157 / 88%);
@@ -428,7 +578,7 @@
     width: 108px;
     padding-inline: 1.25rem;
     color: #eee7d6;
-    font-size: .58rem;
+    font-size: .75rem;
     letter-spacing: .08em;
     text-transform: uppercase;
   }
@@ -440,7 +590,7 @@
     place-items: center;
     padding-inline: 1rem;
     color: #eef1e5;
-    font-size: .62rem;
+    font-size: .76rem;
     letter-spacing: .06em;
     text-align: center;
     text-transform: uppercase;
@@ -481,7 +631,7 @@
   }
 
   .character-showcase__ring--reverse { animation-direction: reverse; animation-duration: 24s; }
-  .character-showcase__crest { animation: character-arrival 700ms cubic-bezier(.2,.75,.2,1) both; }
+  .character-showcase__crest { animation: character-arrival 700ms cubic-bezier(.2,.75,.2,1); }
 
   @keyframes character-orbit { to { transform: rotate(405deg); } }
   @keyframes character-glow { 50% { opacity: .58; transform: scale(1.08); } }
@@ -512,7 +662,7 @@
   }
 
   .prestige-ritual__reveal {
-    animation: prestige-ascension 900ms cubic-bezier(.18,.75,.2,1) both;
+    animation: prestige-ascension 900ms cubic-bezier(.18,.75,.2,1);
   }
 
   .prestige-ritual__beam {
@@ -550,25 +700,19 @@
   }
 
   .auth-panel {
-    border: 58px solid transparent;
-    border-image-source: url("/media/controls/card.svg");
-    border-image-slice: 32% 23% fill;
-    border-image-width: 72px 62px;
-    border-image-repeat: stretch;
-    background: transparent;
+    border-width: 40px;
+    border-image-width: 76px;
+    border-image-outset: 11px;
   }
 
 }
 
 @media (max-width: 620px) {
-  .jade-card {
-    border-width: 28px;
-    border-image-width: 30px 38px;
-  }
-
+  .toph-glass-card, .jade-card,
   .auth-panel {
-    border-width: 32px 18px;
-    border-image-width: 38px 28px;
+    border-width: 26px 18px;
+    border-image-width: 44px;
+    border-image-outset: 7px;
   }
 
 }

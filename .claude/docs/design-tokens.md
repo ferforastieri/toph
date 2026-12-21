@@ -7,16 +7,17 @@ novos entram lá; não use valores mágicos quando existir token semântico.
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--color-abyss` | `#061f20` | fundo profundo, texto sobre jade |
+| `--color-abyss` | `#041d19` | fundo profundo, texto sobre jade |
 | `--color-moonsteel` | `#eaf1e7` | texto principal claro |
-| `--color-mist` | `#aebdb2` | texto secundário |
-| `--color-jade` | `#28b96f` | destaque, foco, seleção e ações |
-| `--color-ancient-gold` | `#b99a5b` | detalhes, bordas e ornamentos |
+| `--color-mist` | `#bdd8cd` | texto secundário |
+| `--color-jade` | `#26d3ad` | jade da marca, seleção e ações |
+| `--color-jade-light` | `#9ef5d3` | foco, rótulos e reflexos |
+| `--color-emerald-deep` | `#004535` | fundo de controles selecionados |
+| `--color-ancient-gold` | `#e6c383` | detalhes, bordas e ornamentos |
 | `--color-danger` | `#a34247` | erros e alertas destrutivos |
 
-Também aparecem nos componentes os tons de apoio `#101417` (fundo base),
-`#d6bd78` (dourado claro), `#92dfaf`/`#8fdcb0` (jade claro) e superfícies
-`#071310`/`#0c4b3c`.
+Os tons de jade vêm do gradiente `sea` de `branding/toph.svg`. Conserve as
+cores próprias dos materiais de prestígio, da vida, da mana e dos alertas.
 
 ## Tipografia
 
@@ -33,7 +34,10 @@ Também aparecem nos componentes os tons de apoio `#101417` (fundo base),
 | `toph-page-hero` | herói com imagem de fundo e sobreposição |
 | `toph-dark-section` | seção escura com textura e gradiente |
 | `toph-glass-card` | cartão de vidro escuro com borda dourada |
-| `toph-button` | botão base (variantes primária/ghost) |
+| `toph-button` | ação primária, secundária, discreta ou destrutiva |
+| `toph-field` | `Input` e `select` nativo com suporte progressivo a `::picker(select)` |
+| `toph-choice` | seleção de classe, gênero, personagem, idioma ou aba |
+| `toph-range` | controle `Range`, com indicador de jade e valor preenchido |
 | `toph-nav-menu`, `toph-nav-dropdown` | navegação principal |
 | `toph-mobile-nav`, `toph-mobile-sheet` | navegação mobile |
 | `toph-scene-classes`, `toph-scene-citadel` | cenas de fundo temáticas |
@@ -47,7 +51,10 @@ aprovadas em `public/media/branding/`: `toph.svg` (nome) e `seal.svg`
 facetado e azul-petróleo. Preserve os contornos e a leitura em tamanho pequeno.
 As fontes editáveis são SVGs ou vetores nos próprios componentes.
 
-- `branding/quill.svg` e `controls/`: cursor, quatro estados de botão, bordas e ornamentos.
+- `controls/button.svg` desenha a moldura. A máscara `enamel.svg` recebe a
+  cor de cada estado por CSS. Em `card.svg` ficam os cantos; os filetes
+  retos são desenhados em CSS para preservar a espessura em cada largura.
+  Evite filtros sobre o cartão inteiro e ampliação das miniaturas por `transform`.
 - `classes/` e `prestige/`: `ClassCrest` sobrepõe símbolo, moldura e seleção
   no mesmo `viewBox` de 400 × 400. Reutilize as camadas na landing page, na
   criação de personagem, na ficha e no jogo. Siga as referências de Solmar:

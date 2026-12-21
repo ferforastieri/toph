@@ -38,9 +38,9 @@ export default async function SkillsPage({ params }: Props) {
         <div className="mx-auto grid w-[min(1220px,100%)] grid-cols-4 gap-4 max-[1000px]:grid-cols-2 max-[560px]:grid-cols-1">
           {gameClassIds.map(classId => (
             <Link className="toph-glass-card group flex min-h-[360px] flex-col p-6 text-center" href={classHref(classes(`slugs.${classId}`))} key={classId}>
-              <PrestigeBadge classId={classId} className="mx-auto size-36 transition-transform duration-500 group-hover:scale-105" level={30} selected />
+              <PrestigeBadge classId={classId} className="mx-auto w-full max-w-44" level={30} selected />
               <h2 className="mt-3 font-toph text-3xl text-[#f4efdc]">{classes(`items.${classId}.name`)}</h2>
-              <p className="mt-2 text-xs uppercase tracking-[.14em] text-[#d6bd78]">{classes(`items.${classId}.role`)}</p>
+              <p className="mt-2 text-xs uppercase tracking-[.14em] text-jade-light">{classes(`items.${classId}.role`)}</p>
               <dl className="mt-5 grid gap-2 border-t border-[#a58a52]/45 pt-4 text-left text-sm">
                 <div><dt className="text-[#91d8ad]">{classes("range")}</dt><dd className="text-[#d4dfd7]">{classes(`items.${classId}.range`)}</dd></div>
                 <div><dt className="text-[#91d8ad]">{classes("rhythm")}</dt><dd className="text-[#d4dfd7]">{classes(`items.${classId}.rhythm`)}</dd></div>

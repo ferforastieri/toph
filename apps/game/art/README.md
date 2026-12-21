@@ -10,12 +10,15 @@ As imagens de estudo em `inspiration/` não fazem parte do pacote.
 
 ## Marca, ficha e HUD de jogo
 
-[Portal](review/portal.jpg) · [Portal a 375 px](review/portal-celular.jpg) ·
-[Classes e níveis](review/classes.jpg) · [Criação](review/criacao.jpg) ·
-[Seleção](review/conta.jpg) · [Conta a 320 px](review/conta-celular.jpg) ·
+[Portal](review/portal.png) · [Portal a 375 px](review/portal-celular.png) ·
+[Classes e níveis](review/classes.png) · [Cards](review/cards.png) ·
+[Entrar](review/entrar.png) · [Criação](review/criacao.png) ·
+[Seleção](review/conta.png) · [Conta a 320 px](review/conta-celular.png) ·
 [Ficha](review/ficha.png) · [Jogo conectado](review/navegador.jpg) ·
 [Jogo com toque no Chromium](review/jogo-celular.png).
-As capturas da conta e do jogo usam personagens do servidor local de testes.
+As capturas do portal são PNGs em densidade 2×; a conta usa dados simulados.
+As capturas da sessão de jogo e da ficha foram feitas no servidor local de
+testes antes da revisão dos símbolos no portal.
 
 O medalhão de classe, o nível, as barras recortadas e as ações de mapa,
 controles e saída são vetores editáveis em `PlayerHud.tsx` e `FieldTools.tsx`,

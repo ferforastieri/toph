@@ -55,10 +55,7 @@
       <stop offset="100%" stop-color="#061d2a"/>
     </linearGradient>
   </defs>
-  <path d="M22 24H618V416H22Z" fill="url(#night)" stroke="#03191e" stroke-width="9" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
-  <path d="M22 24H618V416H22Z" fill="url(#night)" stroke="url(#rim)" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
-  <path d="M31 33H609V407H31Z" fill="none" stroke="url(#rim)" stroke-width="3" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
-  <path d="M42 44H598V396H42Z" fill="none" stroke="#56b199" stroke-width="1.6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  <!-- Rails and enamel are painted in CSS; these four corners stay square. -->
   <path d="M9 12Q46 33 150 22Q28 26 24 151Q31 56 9 12Z" fill="url(#leaf)" stroke="#03191e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
   <path d="M9 12Q46 33 150 22Q28 26 24 151Q31 56 9 12Z" fill="url(#leaf)" stroke="url(#rim)" stroke-width="3" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
   <path d="M17 20Q45 47 120 27Q43 45 27 119Q37 47 17 20Z" fill="url(#sea)" stroke="#03191e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>

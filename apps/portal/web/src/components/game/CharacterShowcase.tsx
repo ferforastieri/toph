@@ -71,14 +71,14 @@ export function CharacterShowcase() {
           <span className="character-showcase__glow absolute size-[72%] rounded-full" aria-hidden="true" />
           <span className="character-showcase__ring absolute size-[76%] rotate-45 border border-[#d9c478]/55" aria-hidden="true" />
           <span className="character-showcase__ring character-showcase__ring--reverse absolute size-[90%] rounded-full border border-[#8bcba7]/35" aria-hidden="true" />
-          <PrestigeBadge key={classId} classId={classId} className="character-showcase__crest relative z-10 w-[min(530px,88vw)]" level={level} selected priority />
+          <PrestigeBadge key={classId} classId={classId} className="character-showcase__crest relative z-10 w-full max-w-[530px]" level={level} selected priority />
         </div>
       </div>
 
       <div className="mx-auto mt-10 flex w-full max-w-5xl flex-nowrap items-start justify-start gap-2 overflow-x-auto px-2 pb-5 lg:justify-center" role="group" aria-label={t("chooseAria")}>
         {gameClassIds.map((item, index) => (
           <button
-            className={`relative grid w-[84px] shrink-0 place-items-center gap-1 transition-[transform,filter] duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f0d68a] sm:w-[104px] ${item === classId ? "scale-110 drop-shadow-[0_0_18px_rgba(222,194,109,.7)]" : "opacity-70 grayscale-[.2] hover:scale-105 hover:opacity-100 hover:grayscale-0"}`}
+            className="toph-choice grid w-[88px] shrink-0 place-items-center gap-1 py-2 focus-visible:outline-offset-[-3px] sm:w-[108px]"
             type="button"
             key={item}
             aria-label={t("showEvolution", { name: t(`items.${item}.name`) })}
@@ -87,8 +87,7 @@ export function CharacterShowcase() {
             onClick={() => selectClass(index)}
           >
             <ClassCrest className="size-[76px] sm:size-[92px]" classId={item} tier="gold" selected={item === classId} />
-            <span className={`font-toph text-[.58rem] uppercase tracking-[.05em] transition-colors sm:text-[.64rem] ${item === classId ? "text-[#fff0b7]" : "text-[#d5dfd7]"}`}>{t(`items.${item}.name`)}</span>
-            <span className={`h-px bg-[#f0d171] shadow-[0_0_8px_#d7ad43] transition-[width,opacity] ${item === classId ? "w-10 opacity-100" : "w-0 opacity-0"}`} aria-hidden="true" />
+            <span className="text-xs font-semibold uppercase tracking-[.04em]">{t(`items.${item}.name`)}</span>
           </button>
         ))}
       </div>

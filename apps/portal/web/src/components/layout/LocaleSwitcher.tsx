@@ -4,7 +4,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Link, usePathname } from "@/i18n/navigation";
 import { localeDetails, routing, type Locale } from "@/i18n/routing";
-import { cn } from "@/lib/cn";
 import { gameClassIds, type GameClassId } from "@/components/game/model";
 
 function Pennant({ locale }: { locale: Locale }) {
@@ -53,7 +52,8 @@ export function LocaleSwitcher({ mobile = false }: { mobile?: boolean }) {
         {routing.locales.map(item => {
           return (
             <Link
-              className="toph-button grid min-h-12 place-items-center px-3 font-toph text-[.68rem] font-semibold uppercase text-[#e8eadc] [text-shadow:0_2px_2px_#041b16] hover:text-white focus-visible:text-white"
+              className="toph-choice toph-nav-item grid min-h-12 place-items-center px-2"
+              aria-current={locale === item ? "page" : undefined}
               href={hrefFor(item) as never}
               locale={item}
               key={item}
@@ -72,9 +72,9 @@ export function LocaleSwitcher({ mobile = false }: { mobile?: boolean }) {
   }
 
   return (
-    <div className="toph-nav-dropdown relative z-50 w-[180px]" aria-label={t("label")}>
+    <div className="toph-nav-dropdown relative z-50 w-[120px]" aria-label={t("label")}>
       <button
-        className="toph-button grid min-h-10 w-full place-items-center px-8 font-toph text-[.6rem] font-semibold uppercase tracking-[.035em] text-[#e8eadc] [text-shadow:0_2px_2px_#041b16] hover:text-white focus-visible:text-white"
+        className="toph-choice toph-nav-item grid min-h-11 w-full place-items-center px-4"
         type="button"
         aria-haspopup="menu"
         title={t(locale)}
@@ -82,18 +82,15 @@ export function LocaleSwitcher({ mobile = false }: { mobile?: boolean }) {
         <span className="relative flex w-full min-w-0 items-center justify-center leading-none">
           <span className="absolute left-0"><Pennant locale={locale} /></span>
           <span className="min-w-0 truncate text-center">{localeDetails[locale].countryCode}</span>
-          <span className="absolute right-0 text-[.52rem] text-[#cdb573]" aria-hidden="true">◆</span>
+          <span className="absolute right-0 h-[14px] w-5 bg-[url('/media/controls/chevron.svg')]" aria-hidden="true" />
         </span>
       </button>
 
-      <div className="toph-nav-menu absolute left-1/2 top-[38px] z-50 w-[230px] justify-items-center pt-5" role="menu">
+      <div className="toph-nav-menu absolute left-1/2 top-full z-50 w-[230px] justify-items-center pt-5" role="menu">
         {routing.locales.map(item => {
           return (
             <Link
-              className={cn(
-                "toph-button flex min-h-[48px] w-[220px] items-center justify-center gap-3 px-8 text-center font-toph text-[.57rem] font-semibold uppercase tracking-[.035em] text-[#e8eadc] [text-shadow:0_2px_2px_#041b16] hover:text-white focus-visible:text-white",
-                locale === item && "text-white",
-              )}
+              className="toph-choice toph-nav-item flex min-h-12 w-[220px] items-center justify-center gap-3 px-4"
               href={hrefFor(item) as never}
               locale={item}
               key={item}

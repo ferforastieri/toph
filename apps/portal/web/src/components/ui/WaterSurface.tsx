@@ -161,7 +161,11 @@ export function WaterSurface({ className, overlay = false, fixed = false }: { cl
       gl.vertexAttribPointer(location, 2, gl.FLOAT, false, 0, 0);
     };
     const uniform = (program: WebGLProgram, name: string) => gl.getUniformLocation(program, name);
-    const resize = () => { const ratio = Math.min(devicePixelRatio, 1.5); element.width = Math.round(innerWidth * ratio); element.height = Math.round(innerHeight * ratio); };
+    const resize = () => {
+      const ratio = Math.min(devicePixelRatio, 1.5);
+      element.width = Math.round(element.clientWidth * ratio);
+      element.height = Math.round(element.clientHeight * ratio);
+    };
     resize();
 
     let source = 0;
@@ -170,10 +174,14 @@ export function WaterSurface({ className, overlay = false, fixed = false }: { cl
     let pendingDrop: { x: number; y: number; strength: number } | null = null;
     let previousPoint: { x: number; y: number; time: number } | null = null;
     const pointerMove = (event: PointerEvent) => {
+      const bounds = element.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width;
+      const y = (bounds.bottom - event.clientY) / bounds.height;
+      if (x < 0 || x > 1 || y < 0 || y > 1) return;
       const now = performance.now();
       const elapsed = Math.max(8, now - (previousPoint?.time ?? now - 16));
       const distance = previousPoint ? Math.hypot(event.clientX - previousPoint.x, event.clientY - previousPoint.y) : 0;
-      pendingDrop = { x: event.clientX / innerWidth, y: 1 - event.clientY / innerHeight, strength: Math.min(.24, .07 + distance / elapsed * .018) };
+      pendingDrop = { x, y, strength: Math.min(.24, .07 + distance / elapsed * .018) };
       previousPoint = { x: event.clientX, y: event.clientY, time: now };
     };
     const pointerLeave = () => { previousPoint = null; pendingDrop = null; };
