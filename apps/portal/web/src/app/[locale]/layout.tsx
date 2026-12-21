@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
 
 export const viewport: Viewport = {
   colorScheme: "dark",
-  themeColor: "#101417",
+  themeColor: "#041d19",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -65,7 +65,8 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   return (
     <html lang={localeDetails[locale].htmlLang} data-scroll-behavior="smooth">
       <head>
-        <link rel="preload" href="/media/controls/button-default.svg" as="image" />
+        <link rel="preload" href="/media/controls/button.svg" as="image" />
+        <link rel="preload" href="/media/controls/enamel.svg" as="image" />
       </head>
       <body suppressHydrationWarning>
         <NextIntlClientProvider messages={messages}>

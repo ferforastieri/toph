@@ -10,10 +10,7 @@ import { routes } from "@/i18n/routing";
 export function FloatingNavigation() {
   const path = usePathname();
   if (path === routes.client || path === routes.play) return null;
-  const position = path === routes.login || path === routes.register
-    ? "absolute right-5 top-5"
-    : "fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))]";
-  return <div className={`${position} z-[60] hidden max-[900px]:block`}><MobileNavigation /></div>;
+  return <div className="absolute right-5 top-[max(1rem,env(safe-area-inset-top))] z-[60] hidden max-[900px]:block"><MobileNavigation /></div>;
 }
 
 export function MobileNavigation({ inAccount = false }: { inAccount?: boolean }) {
@@ -33,6 +30,7 @@ export function MobileNavigation({ inAccount = false }: { inAccount?: boolean })
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const dragStartYRef = useRef(0);
   const dragStartedAtRef = useRef(0);
   const dragOffsetRef = useRef(0);
@@ -47,6 +45,7 @@ export function MobileNavigation({ inAccount = false }: { inAccount?: boolean })
     if (!isOpen) return;
 
     const previousOverflow = document.body.style.overflow;
+    const trigger = triggerRef.current;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setIsOpen(false);
     };
@@ -58,6 +57,7 @@ export function MobileNavigation({ inAccount = false }: { inAccount?: boolean })
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", closeOnEscape);
+      trigger?.focus({ preventScroll: true });
     };
   }, [isOpen]);
 
@@ -111,6 +111,7 @@ export function MobileNavigation({ inAccount = false }: { inAccount?: boolean })
   return (
     <div className={inAccount ? "relative z-[60] hidden max-[941px]:flex" : undefined}>
       <button
+        ref={triggerRef}
         className={`toph-mobile-nav__trigger pointer-events-auto${inAccount ? " toph-mobile-nav__trigger--inline" : ""}`}
         type="button"
         aria-label={t("open")}
@@ -151,13 +152,13 @@ export function MobileNavigation({ inAccount = false }: { inAccount?: boolean })
                 <p className="text-[.56rem] uppercase tracking-[.2em] text-[#88d2a8]">{t("chooseDestination")}</p>
                 <h2 className="mt-1 font-toph text-xl text-[#f4edd6]" id="mobile-navigation-title">{t("navigation")}</h2>
               </div>
-              <button ref={closeButtonRef} className="toph-button toph-mobile-sheet__close" type="button" onClick={close}>{t("closeButton")}</button>
+              <button ref={closeButtonRef} className="toph-choice toph-nav-item toph-mobile-sheet__close" type="button" onClick={close}>{t("closeButton")}</button>
             </div>
 
             <nav className="min-h-0 overflow-y-auto px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]" aria-label={t("mobileAria")}>
               <div className="grid grid-cols-2 gap-1">
                 {navigationItems.map((item, index) => (
-                  <Link className={`toph-button toph-mobile-sheet__link ${index === 0 ? "col-span-2 w-[min(260px,100%)] justify-self-center" : ""}`} href={item.href} key={item.label} onClick={close}>
+                  <Link className={`toph-choice toph-nav-item toph-mobile-sheet__link ${index === 0 ? "col-span-2" : ""}`} href={item.href} key={item.label} onClick={close}>
                     {item.label}
                   </Link>
                 ))}

@@ -1,6 +1,7 @@
 "use client";
 
-import { ClassCrest } from "./ClassCrest";
+import Image from "next/image";
+import { Range } from "@/components/ui/Range";
 import { LevelNumber } from "./LevelNumber";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -22,6 +23,7 @@ export function PrestigeEvolution() {
   const prestigeSteps = [{ id: "beginning", level: 0 }, ...prestigeTiers];
 
   useEffect(() => {
+    if (!playing) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reducedMotion.matches) {
       const reducedTimer = window.setTimeout(() => {
@@ -30,8 +32,6 @@ export function PrestigeEvolution() {
       }, 0);
       return () => window.clearTimeout(reducedTimer);
     }
-    if (!playing) return;
-
     let timer: number | undefined;
     const start = () => {
       timer = window.setInterval(() => {
@@ -60,19 +60,18 @@ export function PrestigeEvolution() {
   return (
     <div className="mx-auto mt-0 w-[min(1240px,100%)]" data-testid="prestige-evolution">
       <div className="border-b border-[#d4b867] bg-transparent px-[clamp(1rem,2.4vw,2.5rem)] pb-9 pt-2 text-[#f7f4e8] [text-shadow:0_2px_4px_#010e0c,0_0_10px_#021713]">
-        <div className="grid grid-cols-8 gap-2 max-[1050px]:grid-cols-4 max-[520px]:grid-cols-2" role="group" aria-label={classesT("chooseAria")}>
+        <div className="grid grid-cols-8 gap-2 max-[1050px]:grid-cols-4 max-[520px]:gap-1" role="group" aria-label={classesT("chooseAria")}>
           {gameClassIds.map(gameClassId => (
             <button
-              className={`relative grid min-h-[138px] cursor-pointer place-items-center border-y px-2 py-2 text-center drop-shadow-[0_3px_5px_rgba(1,16,13,.8)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f0d68a] ${classId === gameClassId ? "border-[#f2d477] bg-[#123a38]/80" : "border-[#d9c37e]/35 bg-[#06151b]/55 hover:bg-[#102c30]/80"}`}
+              className="toph-choice grid place-items-center pb-3 text-center"
               key={gameClassId}
               type="button"
               aria-pressed={classId === gameClassId}
               aria-label={classesT("showEvolution", { name: className(gameClassId) })}
               onClick={() => setClassId(gameClassId)}
             >
-              <ClassCrest className="size-[94px] drop-shadow-[0_2px_5px_#031713]" classId={gameClassId} tier="gold" selected={classId === gameClassId} />
-              <span className="font-toph text-[.78rem] font-semibold uppercase tracking-[.06em] text-[#fff0b7]">{className(gameClassId)}</span>
-              {classId === gameClassId && <span className="absolute inset-x-3 bottom-0 h-px bg-[#f0d171] shadow-[0_0_7px_#d7ad43]" />}
+              <Image className="w-full max-w-28" src={`/media/classes/${gameClassId}.svg`} alt="" width={400} height={400} />
+              <span className="text-sm font-semibold uppercase tracking-[.055em] max-[600px]:text-[clamp(.68rem,3.1vw,.84rem)] max-[600px]:normal-case max-[600px]:tracking-normal">{className(gameClassId)}</span>
             </button>
           ))}
         </div>
@@ -95,14 +94,14 @@ export function PrestigeEvolution() {
           <div className="mt-5 max-[900px]:text-center">
             <LevelNumber className="flex h-[clamp(3rem,6vw,5rem)] drop-shadow-md max-[900px]:justify-center" value={level} />
           </div>
-          <p className="mt-6 text-xs uppercase tracking-[.18em]" style={{ color: tier.color }}>{prestigeT(`tiers.${tier.id}.stage`)}</p>
+          <p className="mt-6 text-xs uppercase tracking-[.18em] text-jade-light">{prestigeT(`tiers.${tier.id}.stage`)}</p>
           <h4 className="mt-1 text-[clamp(2rem,3.5vw,3.5rem)] leading-none text-[#f4efdc]">{tierName(tier.id)}</h4>
           <p className="mt-4 max-w-[460px] text-sm font-medium leading-6 text-[#f0f3ea] max-[900px]:mx-auto">{prestigeT(`tiers.${tier.id}.description`)}</p>
           <p className="mt-5 text-sm text-[#d7e5dc]">{nextTier ? classesT("nextCrest", { name: tierName(nextTier.id), level: nextTier.level }) : classesT("finalCrest")}</p>
           <div className="mt-6 flex flex-wrap items-center gap-3 max-[720px]:justify-center max-[520px]:flex-col">
             <label className="grid min-w-[240px] gap-2 text-[.65rem] font-semibold uppercase tracking-[.12em] text-[#edf3eb] max-[520px]:w-full">
               {classesT("chooseLevel")}
-              <input className="accent-[#78b79a]" type="range" min="0" max={MAX_CHARACTER_LEVEL} value={level} onChange={event => { setPlaying(false); setLevel(Number(event.target.value)); }} />
+              <Range value={level} max={MAX_CHARACTER_LEVEL} onChange={value => { setPlaying(false); setLevel(value); }} />
             </label>
           </div>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
+import { Range } from "@/components/ui/Range";
 import { useTranslations } from "next-intl";
 import { PrestigeBadge } from "@/components/game/PrestigeBadge";
 import { LevelNumber } from "./LevelNumber";
@@ -12,28 +13,27 @@ export function ClassCrestEvolution({ classId }: Props) {
   const classesT = useTranslations("Classes");
   const prestigeT = useTranslations("Prestige");
   const [level, setLevel] = useState(0);
-  const levelRef = useRef(0);
+  const [playing, setPlaying] = useState(true);
   const tier = prestigeTierForLevel(level);
   const nextTier = prestigeTiers.find(item => item.level > level);
 
   useEffect(() => {
+    if (!playing) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const frame = requestAnimationFrame(() => setLevel(80));
       return () => cancelAnimationFrame(frame);
     }
 
     const timer = window.setInterval(() => {
-      levelRef.current = levelRef.current >= MAX_CHARACTER_LEVEL ? 0 : levelRef.current + 1;
-      setLevel(levelRef.current);
+      setLevel(current => current >= MAX_CHARACTER_LEVEL ? 0 : current + 1);
     }, 125);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [playing]);
 
   const chooseLevel = (value: number) => {
-    levelRef.current = value;
+    setPlaying(false);
     setLevel(value);
   };
-  const meterStyle = { width: `${level / MAX_CHARACTER_LEVEL * 100}%` } as CSSProperties;
 
   return (
     <div className="mx-auto mt-10 grid w-[min(1060px,100%)] grid-cols-[minmax(320px,.9fr)_minmax(320px,1.1fr)] items-center gap-10 text-left max-[780px]:grid-cols-1 max-[780px]:text-center">
@@ -41,14 +41,14 @@ export function ClassCrestEvolution({ classId }: Props) {
         <span className="character-showcase__glow absolute size-[72%] rounded-full" aria-hidden="true" />
         <span className="character-showcase__ring absolute size-[72%] rotate-45 border border-[#d9c478]/55" aria-hidden="true" />
         <span className="character-showcase__ring character-showcase__ring--reverse absolute size-[88%] rounded-full border border-[#8bcba7]/35" aria-hidden="true" />
-        <div className="prestige-ritual__reveal relative z-10 grid w-[min(460px,86vw)] place-items-center" key={tier.id}>
+        <div className="prestige-ritual__reveal relative z-10 grid w-full max-w-[460px] place-items-center" key={tier.id}>
           <span className="prestige-ritual__beam absolute inset-y-[8%] left-1/2 w-[18%] -translate-x-1/2" aria-hidden="true" />
           <PrestigeBadge classId={classId} className="w-full drop-shadow-[0_24px_28px_rgba(1,13,11,.65)]" level={level} selected interpolate={false} />
         </div>
       </div>
 
       <div className="max-[780px]:mx-auto max-[780px]:max-w-xl">
-        <p className="text-xs uppercase tracking-[.18em]" style={{ color: tier.color }}>{prestigeT(`tiers.${tier.id}.stage`)}</p>
+        <p className="text-xs uppercase tracking-[.18em] text-jade-light">{prestigeT(`tiers.${tier.id}.stage`)}</p>
         <div className="mt-2 flex items-end gap-5 max-[780px]:justify-center">
           <LevelNumber className="block h-[clamp(3rem,6vw,5rem)] drop-shadow-md" value={level} />
           <div className="pb-1">
@@ -61,20 +61,9 @@ export function ClassCrestEvolution({ classId }: Props) {
 
         <label className="mt-8 grid gap-3 text-[.65rem] uppercase tracking-[.15em] text-[#edf3eb]">
           {classesT("chooseLevel")}
-          <input
-            className="w-full accent-[#78b79a]"
-            type="range"
-            min="0"
-            max={MAX_CHARACTER_LEVEL}
-            value={level}
-            aria-label={classesT("chooseLevel")}
-            onChange={event => chooseLevel(Number(event.target.value))}
-          />
+          <Range value={level} max={MAX_CHARACTER_LEVEL} onChange={chooseLevel} />
         </label>
-        <div className="mt-3 h-1 overflow-hidden bg-[#071c18] ring-1 ring-[#a58a52]/60" aria-hidden="true">
-          <span className="block h-full bg-[linear-gradient(90deg,#b77a43,#d9bc65_32%,#5ec48a_72%,#d9dfd3)] shadow-[0_0_10px_rgba(102,218,148,.75)] transition-[width] duration-300" style={meterStyle} />
-        </div>
-        <div className="mt-3 flex justify-between text-[.62rem] text-[#aacab7]" aria-hidden="true"><span>0</span><span>{MAX_CHARACTER_LEVEL}</span></div>
+        <div className="flex justify-between text-sm text-jade-light" aria-hidden="true"><span>0</span><span>{MAX_CHARACTER_LEVEL}</span></div>
       </div>
     </div>
   );

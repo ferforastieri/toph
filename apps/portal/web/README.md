@@ -87,6 +87,10 @@ uv run --with playwright python tests/registration.py
 O teste simula o widget e a API. Confere a troca de abas, expiração, erros
 de carregamento e renovação após recusa sem criar contas.
 
+Para testar os símbolos e os controles de nível, reino, classe e gênero por
+teclado, com dados simulados, rode `uv run --with playwright python tests/controls.py`.
+Os dois testes aceitam `--port` e `--chromium`.
+
 ## Rotas do produto
 
 - `/{locale}`: landing page (`pt`, `en` ou `es`);
@@ -117,8 +121,8 @@ Revise os arquivos gerados antes de commitar.
 
 ## Acesso ao jogo
 
-Após o cadastro, a conta abre a [criação de personagem](../../game/art/review/criacao.jpg).
-Quem já tem personagens pode [escolher um deles e o reino](../../game/art/review/conta.jpg)
+Após o cadastro, a conta abre a [criação de personagem](../../game/art/review/criacao.png).
+Quem já tem personagens pode [escolher um deles e o reino](../../game/art/review/conta.png)
 para jogar no [cliente 3D Godot 4](../../game/README.md) pelo navegador.
 A rota de download atual consulta releases Windows. Só ofereça botões
 para jogar, instalar pela Steam ou abrir lojas móveis quando os destinos

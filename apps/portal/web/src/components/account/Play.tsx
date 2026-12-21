@@ -24,7 +24,7 @@ export function Play({ character }: { character: string }) {
       <input type="hidden" name="character" value={character} />
       <label className={styles.field}>
         {t("server")}
-        <select name="server" required>
+        <select className="toph-field" name="server" required>
           {available.map(s => <option value={s.id} key={s.id}>{s.name} · {s.region}</option>)}
         </select>
       </label>

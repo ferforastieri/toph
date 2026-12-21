@@ -58,27 +58,27 @@ export default async function ClassPage({ params }: Props) {
       <section className="toph-page-hero px-6 pb-12 pt-52 max-[700px]:px-4 max-[700px]:pt-28">
         <WaterBackdrop />
         <SiteHeader />
-        <div className="mx-auto grid w-[min(1180px,100%)] grid-cols-[.9fr_1.1fr] items-center gap-12 max-[850px]:grid-cols-1 max-[850px]:text-center">
+        <div className="mx-auto grid w-[min(1180px,100%)] grid-cols-2 items-center gap-12 max-[850px]:grid-cols-1 max-[850px]:text-center">
           <div>
             <p className="font-toph text-xs uppercase tracking-[.22em] text-[#8ee5b0]">{t("path")} · {field(gameClass.id, "role")}</p>
             <h1 className="toph-page-heading my-5">{field(gameClass.id, "name")}</h1>
             <p className="font-toph text-[clamp(1.3rem,2.5vw,2rem)] text-[#d6bc7d]">{field(gameClass.id, "epithet")}</p>
             <p className="mt-7 max-w-xl text-lg leading-8 text-[#d7e3d8] max-[850px]:mx-auto">{field(gameClass.id, "summary")}</p>
-            <div className="mt-9 flex gap-3 max-[850px]:justify-center max-[520px]:flex-col">
+            <div className="mt-9 flex flex-wrap gap-3 max-[850px]:justify-center max-[520px]:flex-col">
               <Link className={buttonStyles("primary", true)} href={routes.register}>{t("choose")}</Link>
               <Link className={buttonStyles("ghost", true)} href={routes.classes}>{t("viewAll")}</Link>
             </div>
           </div>
           <div className="relative grid min-h-[400px] place-items-center max-[700px]:min-h-[320px]">
             <div className="absolute size-[72%] rotate-45 border border-[#a9dcb9]/20 bg-[#0c4b3c]/16 shadow-[0_0_65px_rgba(40,185,111,.18)]" aria-hidden="true" />
-            <PrestigeBadge classId={gameClass.id} className="relative w-[min(540px,88vw)] drop-shadow-[0_30px_35px_rgba(1,13,11,.75)]" level={110} selected priority />
+            <PrestigeBadge classId={gameClass.id} className="relative w-full max-w-[540px]" level={110} selected priority />
           </div>
         </div>
       </section>
 
       <main>
         <section className="toph-dark-section toph-scene-classes px-6 py-20 max-[700px]:px-4 max-[700px]:py-14">
-          <div className="mx-auto grid w-[min(1100px,100%)] grid-cols-[.9fr_1.1fr] gap-20 max-[850px]:grid-cols-1 max-[850px]:gap-12">
+          <div className="mx-auto grid w-[min(1100px,100%)] grid-cols-[.9fr_1.1fr] gap-16 max-[1000px]:grid-cols-1 max-[1000px]:gap-12">
             <div>
               <p className="font-toph text-xs uppercase tracking-[.2em] text-[#92dfaf]">{t("identity")}</p>
               <h2 className="mt-5 font-toph text-[clamp(3rem,5vw,5.2rem)] leading-[.86]">{t("following")}</h2>
@@ -86,7 +86,7 @@ export default async function ClassPage({ params }: Props) {
             </div>
             <dl className="toph-glass-card grid grid-cols-2 max-[520px]:grid-cols-1">
               {[[t("role"), field(gameClass.id, "role")], [t("range"), field(gameClass.id, "range")], [t("rhythm"), field(gameClass.id, "rhythm")], [t("specialty"), field(gameClass.id, "specialty")]].map(([term, value]) => (
-                <div className="border-b border-r border-[#b9aa7d] px-7 py-8 last:border-b-0" key={term}>
+                <div className="border-b border-r border-jade/35 px-4 py-8 last:border-b-0" key={term}>
                   <dt className="text-[.65rem] uppercase tracking-[.18em] text-[#d6bd78]">{term}</dt>
                   <dd className="mt-2 font-toph text-2xl">{value}</dd>
                 </div>

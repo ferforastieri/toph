@@ -13,6 +13,7 @@ import { ClassCrest } from "@/components/game/ClassCrest";
 import { gameClassIds, prestigeTierForLevel, type GameClassId } from "@/components/game/model";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { Play } from "./Play";
 import styles from "./account.module.css";
 
@@ -107,7 +108,7 @@ export function CharacterPanel() {
               <legend>{classes("chooseAria")}</legend>
               <div className={styles.classes}>
                 {gameClassIds.map(id => (
-                  <label key={id}>
+                  <label className="toph-choice" key={id}>
                     <input className="sr-only" type="radio" name="archetype" value={id}
                       checked={id === archetype} onChange={() => setArchetype(id)} />
                     <Image src={`/media/classes/${id}.svg`} alt="" width={400} height={400} unoptimized />
@@ -118,13 +119,13 @@ export function CharacterPanel() {
             </fieldset>
             <div className={styles.fields}>
               <label className={styles.field}>{t("name")}
-                <input name="name" minLength={3} maxLength={24} pattern="[A-Za-zÀ-ÿ0-9]+" autoComplete="off" required />
+                <Input name="name" minLength={3} maxLength={24} pattern="[A-Za-zÀ-ÿ0-9]+" autoComplete="off" required />
               </label>
               <fieldset>
                 <legend>{t("gender")}</legend>
                 <div className={styles.gender}>
                   {["male", "female"].map(value => (
-                    <label key={value}>
+                    <label className="toph-choice" key={value}>
                       <input className="sr-only" type="radio" name="gender" value={value} defaultChecked={value === "male"} />
                       {t(value)}
                     </label>
@@ -139,7 +140,7 @@ export function CharacterPanel() {
           <>
             <div className={styles.roster} role="group" aria-label={play("character")}>
               {values.map(hero => (
-                <button key={hero.id} type="button" aria-pressed={active.id === hero.id}
+                <button key={hero.id} className="toph-choice" type="button" aria-pressed={active.id === hero.id}
                   disabled={remove.isPending || restore.isPending} onClick={() => select(hero.id)}>
                   <ClassCrest className="size-16" tier={prestigeTierForLevel(hero.level).id} classId={hero.archetype} />
                   <span><strong>{hero.name}</strong>{className(hero.archetype)}</span>
@@ -156,7 +157,7 @@ export function CharacterPanel() {
               <details key={active.id} className={styles.danger}>
                 <summary>{t("scheduleDeletion")}</summary>
                 <form onSubmit={event => schedule(event, active)}>
-                  <label className={styles.field}>{t("confirmName", { name: active.name })}<input name="confirmation" required /></label>
+                  <label className={styles.field}>{t("confirmName", { name: active.name })}<Input name="confirmation" required /></label>
                   <Button type="submit" variant="danger" disabled={remove.isPending}>{t("deleteInSevenDays")}</Button>
                 </form>
               </details>

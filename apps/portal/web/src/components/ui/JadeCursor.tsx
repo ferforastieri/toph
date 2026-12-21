@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 
 const interactiveSelector =
-  "a, button:not(:disabled), label, select, summary, [role='button']:not([aria-disabled='true'])";
-const textSelector = "input, textarea, [contenteditable='true']";
+  "a, button:not(:disabled), label, input[type='range'], summary, [role='button']:not([aria-disabled='true'])";
+const nativeSelector = "input:not([type='range']), select, textarea, [contenteditable='true']";
 
 export function JadeCursor() {
   const cursorRef = useRef<HTMLSpanElement>(null);
@@ -17,12 +17,12 @@ export function JadeCursor() {
 
     const moveCursor = (event: PointerEvent) => {
       const target = event.target instanceof Element ? event.target : null;
-      const overText = Boolean(target?.closest(textSelector));
-      const interactive = !overText && Boolean(target?.closest(interactiveSelector));
+      const native = Boolean(target?.closest(nativeSelector));
+      const interactive = !native && Boolean(target?.closest(interactiveSelector));
 
       cursor.style.setProperty("--cursor-x", `${event.clientX}px`);
       cursor.style.setProperty("--cursor-y", `${event.clientY}px`);
-      cursor.dataset.visible = overText ? "false" : "true";
+      cursor.dataset.visible = native ? "false" : "true";
       cursor.dataset.interactive = interactive ? "true" : "false";
     };
 
