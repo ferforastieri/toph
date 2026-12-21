@@ -189,7 +189,7 @@
       "session_expired": "Tu sesión terminó. Inicia sesión de nuevo.",
       "turnstile_required": "Completa la verificación de seguridad.",
       "turnstile_invalid": "La verificación de seguridad ha caducado. Inténtalo de nuevo.",
-      "turnstile_failed": "La verificación de seguridad ha caducado. Inténtalo de nuevo.",
+      "turnstile_failed": "No pudimos validar el intento anterior. Espera a que termine la nueva verificación y vuelve a enviar el formulario.",
       "rate_limited": "Demasiados intentos. Espera un momento antes de volver a intentarlo.",
       "fallback": "No se pudo completar la acción."
     }
@@ -387,6 +387,12 @@
     "reconstruction": "Una reconstrucción independiente en curso"
   },
   "Turnstile": {
+    "loading": "Cargando la verificación de seguridad…",
+    "unavailable": "No se pudo cargar la verificación. Comprueba tu conexión y que el navegador permita challenges.cloudflare.com.",
+    "failed": "La verificación de seguridad falló. Vuelve a intentarlo o usa una ventana privada.",
+    "expired": "Se agotó el tiempo de verificación. Completa una nueva verificación.",
+    "retry": "Repetir verificación",
+    "reload": "Recargar página",
     "aria": "Verificación de seguridad",
     "notConfigured": "La verificación de seguridad no está configurada.",
     "development": "Verificación de desarrollo activa"
