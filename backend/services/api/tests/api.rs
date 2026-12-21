@@ -311,6 +311,110 @@ async fn character_rules_and_game_ticket_flow() {
 }
 
 #[tokio::test]
+async fn news_requires_admin_and_follows_the_publication_lifecycle() {
+    let (app, state) = setup().await;
+    let (id, token) = register_and_login(&app, "Editor").await;
+    let admin = Some(token.as_str());
+    let feed = "/v1/news?locale=pt";
+    let path = "/v1/admin/news";
+    let mut article = json!({"locale":"pt", "title":"  Aviso  ", "category":"Portal", "scene":"solmar", "body":"Olá!"});
+    assert_eq!(
+        request(&app, "GET", feed, None, None).await.1,
+        json!({"items":[],"hasMore":false})
+    );
+    for method in ["POST", "PUT", "DELETE"] {
+        let uri = if method == "POST" {
+            path
+        } else {
+            "/v1/admin/news/abc"
+        };
+        assert_eq!(
+            request(&app, method, uri, None, Some(article.clone()))
+                .await
+                .0,
+            StatusCode::UNAUTHORIZED
+        );
+        assert_eq!(
+            request(&app, method, uri, admin, Some(article.clone()))
+                .await
+                .0,
+            StatusCode::FORBIDDEN
+        );
+    }
+    state
+        .store
+        .set_account_role(id, AccountRole::Administrator)
+        .await
+        .unwrap();
+    for (key, value) in [
+        ("locale", "fr"),
+        ("title", " "),
+        ("scene", "../other"),
+        ("body", &"a".repeat(4001)),
+    ] {
+        let mut invalid = article.clone();
+        invalid[key] = json!(value);
+        assert_eq!(
+            request(&app, "POST", path, admin, Some(invalid)).await.0,
+            StatusCode::BAD_REQUEST
+        );
+    }
+    let (status, first) = request(&app, "POST", path, admin, Some(article.clone())).await;
+    assert_eq!(status, StatusCode::CREATED, "{first}");
+    assert_eq!(first["title"], "Aviso");
+    let item = format!("{path}/{}", first["id"].as_str().unwrap());
+    article["title"] = json!("Correção");
+    assert_eq!(
+        request(&app, "PUT", &item, admin, Some(article.clone()))
+            .await
+            .0,
+        StatusCode::NO_CONTENT
+    );
+    let updated = request(&app, "GET", feed, None, None).await.1;
+    assert_eq!(updated["items"][0]["title"], "Correção");
+    assert_eq!(updated["items"][0]["publishedAt"], first["publishedAt"]);
+    assert_eq!(
+        request(&app, "GET", "/v1/news?locale=es", None, None)
+            .await
+            .1["items"],
+        json!([])
+    );
+    for index in 1..=3 {
+        article["title"] = json!(format!("N{index}"));
+        assert_eq!(
+            request(&app, "POST", path, admin, Some(article.clone()))
+                .await
+                .0,
+            StatusCode::CREATED
+        );
+    }
+    let latest = request(&app, "GET", feed, None, None).await.1;
+    assert_eq!(latest["hasMore"], true);
+    assert_eq!(latest["items"][0]["title"], "N3");
+    let older = "/v1/news?locale=pt&page=2";
+    assert_eq!(request(&app, "GET", older, None, None).await.1, updated);
+    assert_eq!(
+        request(&app, "DELETE", &item, admin, None).await.0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        request(&app, "DELETE", &item, admin, None).await.0,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        request(&app, "GET", older, None, None).await.1["items"],
+        json!([])
+    );
+    let log = state.store.list_audit(20).await.unwrap();
+    assert_eq!(log.len(), 6);
+    for action in ["news.publish", "news.edit", "news.remove"] {
+        assert!(log.iter().any(|e| e.action == action
+            && e.target == first["id"]
+            && e.administrator_account_id == id));
+    }
+}
+
+#[tokio::test]
 async fn admin_moderation_maintenance_and_ai_memory() {
     let (app, state) = setup().await;
     let (admin_id, admin_access) = register_and_login(&app, "Admin").await;

@@ -77,13 +77,15 @@ backend/
 ## Persistência (SurrealDB)
 
 Tabelas principais: `accounts`, `sessions`, `characters`, `ticket_use`,
-`server_state`, `world_snapshot`, `character_position`, `ai_memory` e `audit`.
+`server_state`, `world_snapshot`, `character_position`, `ai_memory`, `news` e `audit`.
 IDs de negócio são campos explícitos para evitar acoplamento à sintaxe de
 record ID do SurrealDB.
 
 - Produção: `ws://127.0.0.1:8000` no CT, banco `toph`, namespace `toph`
   (`surrealkv`).
 - Testes: `kv-mem` em memória.
+- `news` guarda notícias do portal por idioma. Cada publicação, edição ou
+  exclusão e o respectivo evento de auditoria usam a mesma transação.
 - A `ai_memory` guarda `entity_id`, `content`, `importance`, `tags` e
   `created_at`; os administradores criam e listam memórias por
   `/v1/admin/ai-memories`, e o mesmo repositório atende futuros NPCs.

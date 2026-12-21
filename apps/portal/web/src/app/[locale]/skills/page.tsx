@@ -2,9 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { PrestigeBadge } from "@/components/game/PrestigeBadge";
 import { classHref, gameClassIds } from "@/components/game/model";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
-import { WaterBackdrop } from "@/components/ui/WaterBackdrop";
+import { PortalPage, PortalIntro } from "@/components/layout/PortalPage";
 import { pageMetadata } from "@/lib/seo";
 import type { Locale } from "@/i18n/routing";
 
@@ -23,34 +21,22 @@ export default async function SkillsPage({ params }: Props) {
   const navigation = await getTranslations({ locale, namespace: "Navigation" });
 
   return (
-    <div className="toph-page">
-      <section className="toph-page-hero px-6 pb-12 pt-52 text-center max-[700px]:px-4 max-[700px]:pt-28">
-        <WaterBackdrop imagePosition="bg-center max-[700px]:bg-[60%_center]" />
-        <SiteHeader />
-        <div className="w-[min(820px,100%)]">
-          <p className="font-toph text-xs uppercase tracking-[.24em] text-[#a9e9c4]">{navigation("skills")}</p>
-          <h1 className="toph-page-heading mt-4">{metadata("skillsPageTitle")}</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-[#d6e1d9]">{metadata("skillsPageDescription")}</p>
-        </div>
-      </section>
-
-      <main className="toph-dark-section toph-scene-classes px-6 py-20 max-[700px]:px-4 max-[700px]:py-14">
-        <div className="mx-auto grid w-[min(1220px,100%)] grid-cols-4 gap-4 max-[1000px]:grid-cols-2 max-[560px]:grid-cols-1">
-          {gameClassIds.map(classId => (
-            <Link className="toph-glass-card group flex min-h-[360px] flex-col p-6 text-center" href={classHref(classes(`slugs.${classId}`))} key={classId}>
-              <PrestigeBadge classId={classId} className="mx-auto w-full max-w-44" level={30} selected />
-              <h2 className="mt-3 font-toph text-3xl text-[#f4efdc]">{classes(`items.${classId}.name`)}</h2>
-              <p className="mt-2 text-xs uppercase tracking-[.14em] text-jade-light">{classes(`items.${classId}.role`)}</p>
-              <dl className="mt-5 grid gap-2 border-t border-[#a58a52]/45 pt-4 text-left text-sm">
-                <div><dt className="text-[#91d8ad]">{classes("range")}</dt><dd className="text-[#d4dfd7]">{classes(`items.${classId}.range`)}</dd></div>
-                <div><dt className="text-[#91d8ad]">{classes("rhythm")}</dt><dd className="text-[#d4dfd7]">{classes(`items.${classId}.rhythm`)}</dd></div>
-                <div><dt className="text-[#91d8ad]">{classes("specialty")}</dt><dd className="text-[#d4dfd7]">{classes(`items.${classId}.specialty`)}</dd></div>
-              </dl>
-            </Link>
-          ))}
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
+    <PortalPage scene="aurora">
+      <PortalIntro kicker={navigation("skills")} title={metadata("skillsPageTitle")} description={metadata("skillsPageDescription")} />
+      <div className="mx-auto grid w-[min(1220px,100%)] grid-cols-4 gap-6 max-[1100px]:grid-cols-2 max-[560px]:grid-cols-1">
+        {gameClassIds.map(classId => (
+          <Link className="toph-glass-card group flex flex-col p-3 text-center" href={classHref(classes(`slugs.${classId}`))} key={classId}>
+            <PrestigeBadge classId={classId} className="mx-auto w-full max-w-44" level={30} selected />
+            <h2 className="mt-3 font-display text-[clamp(1.2rem,1.7vw,1.65rem)] font-semibold text-[#f4efdc]">{classes(`items.${classId}.name`)}</h2>
+            <p className="mt-2 text-xs uppercase tracking-[.14em] text-jade-light">{classes(`items.${classId}.role`)}</p>
+            <dl className="mt-5 grid gap-2 border-t border-[#a58a52]/45 pt-4 text-left text-lg">
+              <div><dt className="text-sm uppercase tracking-wider text-jade-light">{classes("range")}</dt><dd className="text-[#d4dfd7]">{classes(`items.${classId}.range`)}</dd></div>
+              <div><dt className="text-sm uppercase tracking-wider text-jade-light">{classes("rhythm")}</dt><dd className="text-[#d4dfd7]">{classes(`items.${classId}.rhythm`)}</dd></div>
+              <div><dt className="text-sm uppercase tracking-wider text-jade-light">{classes("specialty")}</dt><dd className="text-[#d4dfd7]">{classes(`items.${classId}.specialty`)}</dd></div>
+            </dl>
+          </Link>
+        ))}
+      </div>
+    </PortalPage>
   );
 }

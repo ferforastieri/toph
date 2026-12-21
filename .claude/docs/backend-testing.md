@@ -28,13 +28,11 @@ cargo test -p toph-download
 | `toph-protocol` | contratos JSON em `camelCase` e mensagens WebSocket |
 | `toph-security` | Argon2, tokens opacos, JWT HS256, tickets, rate limit |
 | `toph-releases` | leitura de canal e tokens de download |
-| `toph-persistence` | schema e repositórios no SurrealDB em memória |
+| `toph-persistence` | schema e repositórios no SurrealDB em memória, reversão da publicação se a auditoria falhar |
 | `toph-simulation` | componentes, tick e visibilidade com Rayon |
-| `toph-api` (`tests/api.rs`) | fluxo HTTP completo: cadastro, login/refresh, personagens, exclusão/restauração, servidores, tickets, releases, admin, manutenção, auditoria, memória da IA |
+| `toph-api` (`tests/api.rs`) | fluxo HTTP completo: cadastro, login/refresh, personagens, exclusão/restauração, servidores, tickets, releases, admin, manutenção, auditoria, memória da IA, autorização, paginação e edição de notícias por idioma |
 | `toph-game` (`tests/websocket.rs`) | autenticação por ticket, entrada no mundo, `move`, snapshots e persistência de posição |
 | `toph-download` | canal, launcher, autenticação, `Range`, `HEAD`, rejeição de travessia e métodos inválidos |
-
-Total atual: **32 testes**.
 
 ## Regras
 

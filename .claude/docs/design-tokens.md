@@ -31,7 +31,8 @@ cores próprias dos materiais de prestígio, da vida, da mana e dos alertas.
 | Classe | Papel |
 |---|---|
 | `toph-page` | contêiner de página com fundo do portal |
-| `toph-page-hero` | herói com imagem de fundo e sobreposição |
+| `portal-content`, `portal-intro` | conteúdo e abertura das páginas internas (`PortalPage`, `PortalIntro`) |
+| `portal-footer` | marca entre filetes dourados, navegação e acesso sobre o cenário da página |
 | `toph-dark-section` | seção escura com textura e gradiente |
 | `toph-glass-card` | cartão de vidro escuro com borda dourada |
 | `toph-button` | ação primária, secundária, discreta ou destrutiva |
@@ -73,6 +74,8 @@ As fontes editáveis são SVGs ou vetores nos próprios componentes.
 - `hud/`: `CharacterHud` na conta; na sessão Web, `PlayerHud` e `FieldTools`
   usam desenho próprio. Bússola e mapas ficam em `apps/game/client/atlas/`.
 - `landing/`: fundos exclusivamente de capturas do jogo no Godot, sem HUD.
+  A página define a cena com `data-scene`; o rodapé deixa a imagem aparecer
+  através de um degradê para contraste. As capas de notícias usam as mesmas vistas.
   Atualize-os a partir das cenas 3D com [estas câmeras](../../apps/game/art/portal.gd).
   Preserve enquadramento, profundidade e identidade de cada região.
 - `npm run assets:export` deriva os PNGs de compatibilidade do monograma

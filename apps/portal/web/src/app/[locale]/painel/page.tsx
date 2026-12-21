@@ -12,7 +12,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Kicker } from "@/components/ui/Kicker";
-import { WaterBackdrop } from "@/components/ui/WaterBackdrop";
+import { NewsEditor } from "@/components/news/NewsEditor";
 import { routes } from "@/i18n/routing";
 import { gameClassIds } from "@/components/game/model";
 
@@ -44,17 +44,16 @@ export default function AdministrationPage() {
   const stat = "jade-card flex min-h-[132px] flex-col justify-between";
   const compactButton = "!min-h-12 !min-w-[140px] !px-7";
   return (
-    <div className="toph-page relative isolate">
-      <WaterBackdrop fixed subtle />
+    <div className="toph-page admin-page" data-scene="serena">
       <SiteHeader />
-      <main className="mx-auto w-[min(1240px,calc(100%-40px))] pb-16 pt-40 max-[700px]:pt-28 max-[560px]:w-[calc(100%-18px)]">
-        <header className="jade-card grid grid-cols-[1fr_auto] items-end gap-8 max-[760px]:grid-cols-1">
+      <main className="mx-auto w-[min(1240px,calc(100%-32px))] pb-16 pt-44 max-[900px]:pt-24">
+        <header className="grid justify-items-center gap-3 text-center">
           <div>
             <Kicker>{t("kicker")}</Kicker>
             <h1 className="toph-page-heading mb-4">{t("title")}</h1>
             <p className="max-w-2xl text-mist">{t("description")}</p>
           </div>
-          <span className="text-right text-xs uppercase tracking-[.14em] text-ancient-gold max-[760px]:text-left">
+          <span className="text-sm tracking-[.08em] text-ancient-gold wrap-anywhere">
             {account.data.userName}<small className="mt-1 block text-mist">#{account.data.accountId}</small>
           </span>
         </header>
@@ -68,6 +67,7 @@ export default function AdministrationPage() {
           <article className={stat}><span className="text-xs uppercase tracking-[.12em] text-ancient-gold">{t("release")}</span><strong className="text-2xl font-normal">{overview.data?.release?.version.slice(0, 8) ?? t("noRelease")}</strong></article>
         </section>
 
+        <NewsEditor />
         <div className="grid grid-cols-[minmax(0,1.55fr)_minmax(320px,.75fr)] items-start gap-4 max-[980px]:grid-cols-1">
           <section className="jade-card" aria-labelledby="accounts-title">
             <div className="mb-6 flex items-end justify-between gap-5 max-[640px]:flex-col max-[640px]:items-stretch">
@@ -87,7 +87,7 @@ export default function AdministrationPage() {
                 ))}</tbody>
               </table>
             </div>
-            <div className="mt-5 flex items-center justify-between gap-3"><Button className={compactButton} disabled={page <= 1} onClick={() => setPage(value => value - 1)}>{t("previous")}</Button><span className="text-sm text-mist">{t("page", { page })}</span><Button className={compactButton} disabled={!accounts.data || page * accounts.data.pageSize >= accounts.data.total} onClick={() => setPage(value => value + 1)}>{t("next")}</Button></div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><Button className={compactButton} disabled={page <= 1} onClick={() => setPage(value => value - 1)}>{t("previous")}</Button><span className="text-sm text-mist">{t("page", { page })}</span><Button className={compactButton} disabled={!accounts.data || page * accounts.data.pageSize >= accounts.data.total} onClick={() => setPage(value => value + 1)}>{t("next")}</Button></div>
           </section>
 
           <aside className="grid gap-4">

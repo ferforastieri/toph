@@ -2,6 +2,7 @@ pub mod auth;
 pub mod config;
 pub mod error;
 pub mod mapping;
+mod news;
 pub mod routes;
 pub mod state;
 
@@ -35,6 +36,9 @@ pub fn build_app(state: AppState) -> Router {
             post(routes::restore_character),
         )
         .route("/v1/game-servers", get(routes::list_game_servers))
+        .route("/v1/news", get(news::list))
+        .route("/v1/admin/news", post(news::publish))
+        .route("/v1/admin/news/{id}", put(news::edit).delete(news::remove))
         .route("/v1/game-tickets", post(routes::create_game_ticket))
         .route(
             "/v1/client-releases/windows/latest",

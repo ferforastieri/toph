@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import { PortalPage, PortalIntro } from "@/components/layout/PortalPage";
 import { buttonStyles } from "@/components/ui/Button";
-import { WaterBackdrop } from "@/components/ui/WaterBackdrop";
 import { pageMetadata } from "@/lib/seo";
 import { routes } from "@/i18n/routing";
 import type { Locale } from "@/i18n/routing";
@@ -21,39 +19,26 @@ export default async function CommunityPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: "Community" });
   const futureRooms = [[t("guidesTitle"), t("guidesDescription")], [t("clansTitle"), t("clansDescription")], [t("developmentTitle"), t("developmentDescription")]];
   return (
-    <div className="toph-page">
-      <section className="toph-page-hero px-6 pb-12 pt-52 text-center max-[700px]:px-4 max-[700px]:pt-28">
-        <WaterBackdrop imagePosition="bg-center max-[700px]:bg-[61%_center]" />
-        <SiteHeader />
-        <div className="w-[min(920px,100%)]">
-          <p className="font-toph text-xs uppercase tracking-[.25em] text-[#b5e8c8]">{t("kicker")}</p>
-          <h1 className="toph-page-heading mt-5">{t("title")}</h1>
-          <p className="mx-auto mt-8 max-w-3xl text-[clamp(1rem,1.6vw,1.22rem)] leading-8 text-[#e2ebe2]">{t("description")}</p>
-          <div className="mx-auto mt-10 grid w-full max-w-[620px] grid-cols-2 gap-3 max-[700px]:grid-cols-1">
-            <Link className={`${buttonStyles("primary", true)} w-full !min-w-0`} href={routes.register}>{t("createAccount")}</Link>
-            <Link className={`${buttonStyles("ghost", true)} w-full !min-w-0`} href={routes.home}>{t("backHome")}</Link>
-          </div>
+    <PortalPage scene="serena">
+      <PortalIntro kicker={t("kicker")} title={t("title")} description={t("description")}>
+        <div className="portal-actions">
+          <Link className={buttonStyles("primary", true)} href={routes.register}>{t("createAccount")}</Link>
+          <Link className={buttonStyles("secondary", true)} href={routes.home}>{t("backHome")}</Link>
         </div>
+      </PortalIntro>
+      <section className="text-center">
+        <p className="portal-kicker">{t("doorsKicker")}</p>
+        <h2 className="portal-heading mt-3">{t("doorsTitle")}</h2>
+        <div className="portal-cards">
+          {futureRooms.map(([title, description]) => (
+            <article className="toph-glass-card" key={title}>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
+        <p className="mx-auto mt-9 max-w-2xl text-balance text-lg">{t("notice")}</p>
       </section>
-
-      <main className="toph-dark-section toph-scene-classes px-6 py-20 max-[700px]:px-4 max-[700px]:py-14">
-        <section className="mx-auto w-[min(1120px,100%)]">
-          <header className="mx-auto max-w-3xl text-center">
-            <p className="font-toph text-xs uppercase tracking-[.22em] text-[#92dfaf]">{t("doorsKicker")}</p>
-            <h2 className="mt-4 font-toph text-[clamp(2.7rem,5vw,5rem)] leading-[.88]">{t("doorsTitle")}</h2>
-          </header>
-          <div className="mt-10 grid grid-cols-3 items-stretch gap-4 max-[760px]:grid-cols-1">
-            {futureRooms.map(([title, description]) => (
-              <article className="toph-glass-card min-h-64 p-8 max-[760px]:min-h-0" key={title}>
-                <h3 className="font-toph text-4xl">{title}</h3>
-                <p className="mt-6 leading-7 text-[#bccdc2]">{description}</p>
-              </article>
-            ))}
-          </div>
-          <p className="mx-auto mt-12 max-w-2xl text-center leading-7 text-[#aacab7]">{t("notice")}</p>
-        </section>
-      </main>
-      <SiteFooter />
-    </div>
+    </PortalPage>
   );
 }

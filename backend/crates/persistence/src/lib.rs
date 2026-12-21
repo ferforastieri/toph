@@ -3,7 +3,7 @@ pub mod store;
 
 pub use models::{
     AccountRecord, AiMemoryRecord, AuditRecord, CharacterCreateOutcome, CharacterIdRow,
-    CharacterPositionRecord, CharacterRecord, MaintenanceRecord, SessionRecord,
+    CharacterPositionRecord, CharacterRecord, MaintenanceRecord, NewsRecord, SessionRecord,
     WorldSnapshotRecord,
 };
 pub use store::{Store, StoreError, SurrealConfig};
@@ -213,6 +213,32 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!((position.x, position.y), (3.0, 4.0));
+    }
+
+    #[tokio::test]
+    async fn failed_audit_rolls_back_publication() {
+        let store = store().await;
+        let audit = AuditRecord {
+            audit_id: 10,
+            administrator_account_id: 1,
+            action: "news.publish".into(),
+            target: "test".into(),
+            details: String::new(),
+            created_at: "2026-12-21T00:00:00Z".into(),
+        };
+        store.append_audit(&audit).await.unwrap();
+        let article = NewsRecord {
+            news_id: "test".into(),
+            title: "Título".into(),
+            category: "Aviso".into(),
+            published_at: audit.created_at.clone(),
+            scene: "solmar".into(),
+            body: "Texto".into(),
+            locale: "pt".into(),
+        };
+        // The duplicate audit ID makes the second write fail.
+        assert!(store.publish_news(article, audit).await.is_err());
+        assert!(store.list_news("pt".into(), 0, 3).await.unwrap().is_empty());
     }
 
     #[tokio::test]
