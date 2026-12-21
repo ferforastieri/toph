@@ -4,6 +4,7 @@ import argparse
 import json
 import secrets
 import string
+from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
@@ -27,16 +28,47 @@ def exercise(context, screenshot):
     page.fill("[name=password]", password)
     page.click("form button[type=submit]")
     page.wait_for_url("**/pt/conta")
+    page.set_viewport_size({"width": 320, "height": 680})
     page.fill("[name=name]", name)
-    page.locator("[name=archetype][value=archer]").evaluate("el => el.click()")
+    assert page.locator("[name=archetype]").count() == 8
+    page.locator("label:has([name=archetype][value=archer])").click()
+    page.locator("#personagens article [data-crest=archer]").wait_for()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.locator("header .toph-mobile-nav__trigger").is_visible()
     page.click("#personagens button[type=submit]")
     hero = page.locator("[name=character]").input_value()
+    page.get_by_role("button", name="Novo viajante").click()
+    other = name + "b"
+    page.fill("[name=name]", other)
+    page.click("#personagens button[type=submit]")
+    page.locator(f'.character-hud h3:text-is("{other}")').wait_for()
+    assert page.locator("[name=character]").input_value() != hero
+    page.locator("summary:has-text('Agendar exclusão')").click()
+    page.fill("[name=confirmation]", other)
+    page.locator("form:has([name=confirmation]) button").click()
+    restore = page.get_by_role("button", name="Cancelar exclusão")
+    restore.wait_for()
+    assert page.locator("[name=character]").count() == 0
+    restore.click()
+    page.locator("[name=character]").wait_for(state="attached")
+    page.locator(f'button[aria-pressed]:has(strong:text-is("{name}"))').click()
+    assert page.locator("[name=character]").input_value() == hero
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.set_viewport_size({"width": 1280, "height": 800})
 
     def check_hud(in_game=False):
         panel = page.locator("[data-player-hud]" if in_game else ".character-hud")
         panel.wait_for()
         assert panel.locator("h3").text_content() == name
-        assert panel.locator("img").first.get_attribute("src").endswith("/bronze/archer.png")
+        level = panel.locator('span[aria-label="Nível 1"]' if in_game else ".prestige-badge__level")
+        assert level.text_content() == "1" and level.locator("svg path").count() == 1
+        crest = panel.locator('[data-crest="archer"][data-order="bronze"]')
+        assert crest.evaluate("""async node => {
+            const images = Array.from(node.querySelectorAll("img"));
+            await Promise.all(images.map(image => image.decode()));
+            return ["prestige/bronze", "classes/archer"].every(layer =>
+                images.some(image => image.getAttribute("src") === `/media/${layer}.svg`));
+        }""")
         if in_game:
             assert panel.get_attribute("data-level") == "1"
             assert page.locator("main .jade-card, main .toph-button, main .character-hud").count() == 0
@@ -45,6 +77,10 @@ def exercise(context, screenshot):
         assert panel.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
 
     check_hud()
+    if screenshot:
+        page.mouse.move(1, 799)
+        page.screenshot(path=Path(screenshot).with_suffix(".conta.jpg"), full_page=True)
+        page.locator(".character-hud").screenshot(path=Path(screenshot).with_suffix(".ficha.png"))
 
     def position(frame):
         return next((p["y"] for p in json.loads(frame).get("players", [])
@@ -77,6 +113,8 @@ def exercise(context, screenshot):
         page.screenshot(path=screenshot)
     page.keyboard.press("m")
     page.locator("[data-player-hud]").wait_for(state="hidden")
+    if screenshot:
+        page.screenshot(path=Path(screenshot).with_suffix(".mapa.jpg"))
     page.keyboard.press("Escape")
     check_hud(in_game=True)
     world_map = page.get_by_role("button", name="Mapa do mundo")
@@ -117,11 +155,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=3000)
     parser.add_argument("--chromium")
+    parser.add_argument("--system-gl", action="store_true", help="Run Chromium with the system OpenGL driver and a display")
     parser.add_argument("--screenshot")
     args = parser.parse_args()
     with sync_playwright() as play:
-        browser = play.chromium.launch(executable_path=args.chromium,
-                                       args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        driver = (["--use-angle=gl", "--ignore-gpu-blocklist"] if args.system_gl else
+                  ["--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader"])
+        browser = play.chromium.launch(executable_path=args.chromium, headless=not args.system_gl,
+                                       args=[*driver, "--disable-gpu-compositing"])
         ctx = browser.new_context(base_url=f"http://localhost:{args.port}",
                                   viewport={"width": 1280, "height": 800}, locale="pt-BR")
         exercise(ctx, args.screenshot)

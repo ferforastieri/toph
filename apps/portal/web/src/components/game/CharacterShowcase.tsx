@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { ClassCrest } from "./ClassCrest";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -86,13 +86,7 @@ export function CharacterShowcase() {
             title={t(`items.${item}.name`)}
             onClick={() => selectClass(index)}
           >
-            <Image
-              className="size-[76px] object-contain sm:size-[92px]"
-              src={`/media/game-ui/classes/gold/${item}${item === classId ? "-selected" : ""}.png`}
-              alt=""
-              width={112}
-              height={112}
-            />
+            <ClassCrest className="size-[76px] sm:size-[92px]" classId={item} tier="gold" selected={item === classId} />
             <span className={`font-toph text-[.58rem] uppercase tracking-[.05em] transition-colors sm:text-[.64rem] ${item === classId ? "text-[#fff0b7]" : "text-[#d5dfd7]"}`}>{t(`items.${item}.name`)}</span>
             <span className={`h-px bg-[#f0d171] shadow-[0_0_8px_#d7ad43] transition-[width,opacity] ${item === classId ? "w-10 opacity-100" : "w-0 opacity-0"}`} aria-hidden="true" />
           </button>

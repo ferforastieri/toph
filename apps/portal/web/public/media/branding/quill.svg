@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <linearGradient id="leaf" x2=".14" y2="1">
+      <stop offset="0%" stop-color="#fffcd9"/>
+      <stop offset="13%" stop-color="#ffedbd"/>
+      <stop offset="36%" stop-color="#edbb6d"/>
+      <stop offset="51%" stop-color="#ffe8a0"/>
+      <stop offset="53%" stop-color="#ebbf70"/>
+      <stop offset="74%" stop-color="#c18a40"/>
+      <stop offset="95%" stop-color="#ffe6a3"/>
+      <stop offset="100%" stop-color="#fff8c6"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".38" y2="1">
+      <stop offset="0%" stop-color="#fffdd6"/>
+      <stop offset="18%" stop-color="#ffdf80"/>
+      <stop offset="30%" stop-color="#a86b36"/>
+      <stop offset="51%" stop-color="#fff3a1"/>
+      <stop offset="57%" stop-color="#d4904d"/>
+      <stop offset="73%" stop-color="#925423"/>
+      <stop offset="97%" stop-color="#ffeeb3"/>
+      <stop offset="100%" stop-color="#ed9e47"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".22" y2="1">
+      <stop offset="0%" stop-color="#9ef5d3"/>
+      <stop offset="20%" stop-color="#26d3ad"/>
+      <stop offset="45%" stop-color="#02877c"/>
+      <stop offset="69%" stop-color="#00454e"/>
+      <stop offset="96%" stop-color="#042936"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(1 1) scale(.36)">
+    <path d="M3 3L87 40L61 49L84 84L72 91L47 57L34 83Z" fill="url(#leaf)" stroke="#03191e" stroke-width="6" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M3 3L87 40L61 49L84 84L72 91L47 57L34 83Z" fill="url(#leaf)" stroke="url(#rim)" stroke-width="3" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M10 10L66 41L45 44L34 65Z" fill="url(#sea)" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+    <path d="M3 3L45 44L34 65Z" fill="#8dfaf5" stroke="none" stroke-width="1" opacity="1" fill-rule="evenodd" stroke-linejoin="round"/>
+  </g>
+</svg>

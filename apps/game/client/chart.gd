@@ -28,10 +28,7 @@ func _label(point: Vector2, text: String, color := EDGE, font_size := 15) -> voi
 
 func _arrow(pt: Vector2) -> void:
 	draw_set_transform(pt,-yaw)
-	var arrow := PackedVector2Array([Vector2(0,-11),Vector2(7,7),Vector2(0,4),Vector2(-7,7)])
-	draw_colored_polygon(arrow,JADE)
-	arrow.append(arrow[0])
-	draw_polyline(arrow,DEEP,2,true)
+	draw_texture_rect(preload("res://atlas/needle.svg"),Rect2(-12,-14,24,27),false)
 	draw_set_transform(Vector2.ZERO)
 
 func _draw() -> void:
@@ -44,7 +41,7 @@ func _draw() -> void:
 	else:
 		var center := Vector2(size.x-111,120)
 		draw_circle(center,93,DEEP)
-		draw_texture_rect(preload("res://atlas/compass.png"),Rect2(center-Vector2.ONE*108,Vector2.ONE*216),false)
+		draw_texture_rect(preload("res://atlas/compass.svg"),Rect2(center-Vector2.ONE*108,Vector2.ONE*216),false)
 		_label(center+Vector2(0,-69),"N")
 		if not atlas.current.is_empty():
 			_town(center,atlas.current)
@@ -52,7 +49,7 @@ func _draw() -> void:
 			_route(center,player,atlas.trail)
 	if touch:
 		draw_circle(stick,82,Color(0,.1,.12,.4))
-		draw_arc(stick,82,0,TAU,60,EDGE,3,true)
+		draw_texture_rect(preload("res://atlas/compass.svg"),Rect2(stick-Vector2.ONE*90,Vector2.ONE*180),false,Color(1,1,1,.66))
 		draw_circle(stick+thumb*59,29,Color(.5,1,.86,.76))
 
 func _world(player: Vector2) -> void:
@@ -62,18 +59,25 @@ func _world(player: Vector2) -> void:
 	draw_rect(box,DEEP)
 	draw_rect(box,EDGE,false,2)
 	draw_rect(box.grow(-6),Color("846941"),false,1)
+	for i in 4:
+		draw_set_transform(box.get_support(Vector2.ONE.rotated(i*PI/2+PI)),i*PI/2)
+		draw_texture_rect(preload("res://atlas/corner.svg"),Rect2(-11,-11,78,78),false)
+	draw_set_transform(Vector2.ZERO)
+	draw_texture_rect(preload("res://atlas/rose.svg"),Rect2(center-Vector2.ONE*245,Vector2.ONE*490),false,Color(1,1,1,.14))
 	for route in atlas.roads:
 		var points := PackedVector2Array()
 		for p in route.points:
 			points.append(center+p*unit)
-		draw_polyline(points,EDGE,3,true)
+		draw_polyline(points,Color("83502b"),5,true)
+		draw_polyline(points,Color("ffdf97"),2,true)
 		var mid: Vector2 = points[points.size()>>1]
 		draw_rect(Rect2(mid-Vector2(32,12),Vector2(64,24)),DEEP)
 		_label(mid+Vector2(0,5),"%.1f km" % (route.length/1000),EDGE,14)
 	for town in atlas.towns.values():
 		var mark: Vector2 = center+town.center*unit
-		draw_circle(mark,12,EDGE)
-		draw_circle(mark,9,Color(town.palette[1]))
+		if town == atlas.current:
+			draw_circle(mark,20,JADE,false,2,true)
+		draw_texture_rect(preload("res://atlas/marker.svg"),Rect2(mark-Vector2.ONE*17,Vector2.ONE*34),false)
 		draw_rect(Rect2(mark+Vector2(-56,15),Vector2(112,24)),DEEP)
 		_label(mark+Vector2(0,33),town.title,JADE if town == atlas.current else Color.WHITE,17)
 	_arrow(center+player*unit)
@@ -83,14 +87,8 @@ func _town(center: Vector2, town: Dictionary) -> void:
 	var bounds: Rect2 = town.bounds
 	var ratio := 158.0/bounds.size.length()
 	var quay := Rect2(center-bounds.size*ratio*.5,bounds.size*ratio)
-	draw_rect(quay,Color("ad9a76"))
-	if town.has("chart"):
-		draw_texture_rect(town.chart,quay.grow(-1),false)
-	else:
-		draw_rect(quay.grow(-2),Color("dcc69c"))
-	var plaza: Vector2 = atlas.solmar.fountain if town.id == "solmar" else town.center
-	if town.id == "solmar":
-		draw_circle(center+(plaza-bounds.get_center())*ratio,9*ratio,Color("be9b68"),false,1.2,true)
+	draw_texture_rect(town.chart,quay,false)
+	draw_rect(quay,EDGE,false,1.5)
 	for entry in town.lots:
 		var p: Vector2 = quay.position+(entry.point-bounds.position)*ratio
 		var extent: Vector2 = entry.size*ratio

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="bronze" x1="0" x2=".68" y2=".7">
+      <stop stop-color="#775735"/><stop offset=".14" stop-color="#ffeab1"/>
+      <stop offset=".27" stop-color="#92612c"/><stop offset=".42" stop-color="#f4ca85"/>
+      <stop offset=".58" stop-color="#69411d"/><stop offset=".75" stop-color="#e8bd86"/>
+      <stop offset="1" stop-color="#462615"/>
+    </linearGradient>
+    <radialGradient id="cabochon" cx=".33" cy=".25" r=".76">
+      <stop stop-color="#c7f5d9"/><stop offset=".22" stop-color="#4ba594"/>
+      <stop offset=".77" stop-color="#052f33"/><stop offset="1" stop-color="#117e73"/>
+    </radialGradient>
+  </defs>
+  <path d="M10 10Q43 22 167 19Q71 23 47 46Q22 73 19 167Q22 44 10 10Z" fill="#06141b" stroke="url(#bronze)" stroke-width="4"/>
+  <path d="M16 16Q39 28 103 24Q26 34 24 103Q27 40 16 16ZM38 55Q51 30 91 33Q51 38 38 55ZM55 38Q30 51 33 91Q38 51 55 38Z" fill="url(#bronze)"/>
+  <path d="M16 16Q27 54 69 37Q41 42 16 16ZM16 16Q54 27 37 69Q42 41 16 16Z" fill="url(#bronze)"/>
+  <circle cx="33" cy="33" r="11" fill="url(#cabochon)" stroke="url(#bronze)" stroke-width="3"/>
+</svg>

@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="brass" x2=".19" y2="1">
+      <stop offset="0%" stop-color="#633a21"/>
+      <stop offset="10%" stop-color="#c49a5e"/>
+      <stop offset="20%" stop-color="#fff0c5"/>
+      <stop offset="30%" stop-color="#ddb47a"/>
+      <stop offset="40%" stop-color="#986338"/>
+      <stop offset="50%" stop-color="#64452b"/>
+      <stop offset="60%" stop-color="#432915"/>
+      <stop offset="70%" stop-color="#a16a33"/>
+      <stop offset="80%" stop-color="#efc782"/>
+      <stop offset="90%" stop-color="#947044"/>
+      <stop offset="100%" stop-color="#371e14"/>
+    </linearGradient>
+    <linearGradient id="lip" x2=".73" y2="1">
+      <stop offset="0%" stop-color="#fff4cc"/>
+      <stop offset="14%" stop-color="#e3bb7c"/>
+      <stop offset="29%" stop-color="#976f44"/>
+      <stop offset="43%" stop-color="#5e3f2b"/>
+      <stop offset="57%" stop-color="#362918"/>
+      <stop offset="71%" stop-color="#bb864a"/>
+      <stop offset="86%" stop-color="#eed69b"/>
+      <stop offset="100%" stop-color="#9d693c"/>
+    </linearGradient>
+    <linearGradient id="bone" x2=".19" y2="1">
+      <stop offset="0%" stop-color="#f4e4b9"/>
+      <stop offset="25%" stop-color="#fff8d9"/>
+      <stop offset="50%" stop-color="#d3b789"/>
+      <stop offset="75%" stop-color="#967451"/>
+      <stop offset="100%" stop-color="#412d26"/>
+    </linearGradient>
+    <linearGradient id="hide" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1a1010"/>
+      <stop offset="25%" stop-color="#8c422d"/>
+      <stop offset="50%" stop-color="#53271e"/>
+      <stop offset="75%" stop-color="#321a17"/>
+      <stop offset="100%" stop-color="#180f13"/>
+    </linearGradient>
+    <radialGradient id="jade" cx=".36" cy=".15" r=".94">
+      <stop offset="0%" stop-color="#ddfff3"/>
+      <stop offset="17%" stop-color="#5caf9c"/>
+      <stop offset="33%" stop-color="#137a71"/>
+      <stop offset="50%" stop-color="#0b4c48"/>
+      <stop offset="67%" stop-color="#052928"/>
+      <stop offset="83%" stop-color="#073230"/>
+      <stop offset="100%" stop-color="#27cda7"/>
+    </radialGradient>
+    <radialGradient id="ruby" cx=".32" cy=".19" r=".83">
+      <stop offset="0%" stop-color="#ffd5ac"/>
+      <stop offset="20%" stop-color="#d95334"/>
+      <stop offset="40%" stop-color="#7c3023"/>
+      <stop offset="60%" stop-color="#520c0a"/>
+      <stop offset="80%" stop-color="#290f0e"/>
+      <stop offset="100%" stop-color="#a52a14"/>
+    </radialGradient>
+    <filter id="hammered" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".53" numOctaves="3" seed="21" result="grain"/>
+      <feColorMatrix in="grain" type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope=".45"/>
+      </feComponentTransfer>
+      <feComposite operator="in" in2="SourceGraphic"/>
+      <feBlend in2="SourceGraphic" mode="soft-light"/>
+    </filter>
+  </defs>
+  <g filter="url(#hammered)">
+    <circle cx="200" cy="128" r="83" stroke="url(#lip)" stroke-width="2" fill="none"/>
+    <circle cx="200" cy="128" r="76" stroke="url(#brass)" stroke-width="5" fill="none" stroke-dasharray="2 9"/>
+    <g transform="translate(1 3)">
+      <path d="M198 204Q169 172 81 184L96 272Q158 263 200 291Z" fill="#130e0b" stroke="#110e0b" stroke-width="6" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M198 204Q169 172 81 184L96 272Q158 263 200 291Z" fill="url(#hide)" stroke="url(#brass)" stroke-width="4" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(1 3)">
+      <path d="M199 205Q170 174 93 177L106 259Q165 253 200 279Z" fill="#130e0b" stroke="#110e0b" stroke-width="3.6" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M199 205Q170 174 93 177L106 259Q165 253 200 279Z" fill="url(#bone)" stroke="url(#lip)" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <path d="M199 205Q167 165 107 165L116 243Q161 243 200 273Z" fill="url(#bone)" stroke="none" stroke-width="1" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <path d="M104 185L113 249Q167 247 196 272M98 186L107 253Q167 251 197 276" fill="none" stroke="#715239" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(400,0) scale(-1,1)">
+      <g transform="translate(1 3)">
+        <path d="M198 204Q169 172 81 184L96 272Q158 263 200 291Z" fill="#130e0b" stroke="#110e0b" stroke-width="6" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+      </g>
+      <path d="M198 204Q169 172 81 184L96 272Q158 263 200 291Z" fill="url(#hide)" stroke="url(#brass)" stroke-width="4" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+      <g transform="translate(1 3)">
+        <path d="M199 205Q170 174 93 177L106 259Q165 253 200 279Z" fill="#130e0b" stroke="#110e0b" stroke-width="3.6" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+      </g>
+      <path d="M199 205Q170 174 93 177L106 259Q165 253 200 279Z" fill="url(#bone)" stroke="url(#lip)" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+      <path d="M199 205Q167 165 107 165L116 243Q161 243 200 273Z" fill="url(#bone)" stroke="none" stroke-width="1" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+      <path d="M104 185L113 249Q167 247 196 272M98 186L107 253Q167 251 197 276" fill="none" stroke="#715239" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M122 184q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(400,0) scale(-1,1)">
+      <path d="M122 184q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M123 191q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(400,0) scale(-1,1)">
+      <path d="M123 191q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M124 198q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(400,0) scale(-1,1)">
+      <path d="M124 198q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M125 205q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(400,0) scale(-1,1)">
+      <path d="M125 205q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M126 212q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(400,0) scale(-1,1)">
+      <path d="M126 212q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M127 219q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(400,0) scale(-1,1)">
+      <path d="M127 219q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M128 226q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(400,0) scale(-1,1)">
+      <path d="M128 226q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M129 233q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(400,0) scale(-1,1)">
+      <path d="M129 233q32 2 60 17" fill="none" stroke="#684021" stroke-width="2" opacity="0.85" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <g transform="translate(1 3)">
+      <path d="M185 260L200 271L215 260L211 298L200 289L189 298Z" fill="#130e0b" stroke="#110e0b" stroke-width="3.6" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M185 260L200 271L215 260L211 298L200 289L189 298Z" fill="url(#hide)" stroke="url(#lip)" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <g transform="translate(1 3)">
+      <path d="M201 211C155 207 116 171 151 109Q150 137 169 144C157 95 216 90 187 41C245 66 217 118 238 130Q252 116 247 93C289 159 241 197 201 211Z" fill="#130e0b" stroke="#110e0b" stroke-width="3.6" opacity="0.82" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    </g>
+    <path d="M201 211C155 207 116 171 151 109Q150 137 169 144C157 95 216 90 187 41C245 66 217 118 238 130Q252 116 247 93C289 159 241 197 201 211Z" fill="url(#brass)" stroke="url(#lip)" stroke-width="1.6" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <path d="M201 207Q143 184 156 148Q169 163 185 156C163 119 222 96 203 67Q227 104 204 140C254 132 258 161 201 207Z" fill="url(#jade)" stroke="none" stroke-width="1" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <path d="M196 196Q169 177 204 121Q194 163 226 148Q236 178 196 196Z" fill="url(#bone)" stroke="none" stroke-width="1" opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+    <circle cx="200" cy="277" r="9" fill="#130f0d"/>
+    <circle cx="200" cy="277" r="8" stroke="url(#lip)" stroke-width="2.7" fill="none"/>
+    <circle cx="200" cy="277" r="7" fill="url(#ruby)"/>
+    <circle cx="197.83" cy="273.78" r="0.9520000000000001" fill="#fff9e4"/>
+  </g>
+</svg>

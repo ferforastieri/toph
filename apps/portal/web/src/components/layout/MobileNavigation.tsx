@@ -3,11 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
 import { routes } from "@/i18n/routing";
 
-export function MobileNavigation() {
+export function FloatingNavigation() {
+  const path = usePathname();
+  if (path === routes.client || path === routes.play) return null;
+  const position = path === routes.login || path === routes.register
+    ? "absolute right-5 top-5"
+    : "fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))]";
+  return <div className={`${position} z-[60] hidden max-[900px]:block`}><MobileNavigation /></div>;
+}
+
+export function MobileNavigation({ inAccount = false }: { inAccount?: boolean }) {
   const t = useTranslations("Navigation");
   const navigationItems = [
     { href: routes.home, label: t("home") },
@@ -100,9 +109,9 @@ export function MobileNavigation() {
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-[60] hidden justify-end px-5 max-[900px]:flex">
+    <div className={inAccount ? "relative z-[60] hidden max-[941px]:flex" : undefined}>
       <button
-        className="toph-mobile-nav__trigger pointer-events-auto"
+        className={`toph-mobile-nav__trigger pointer-events-auto${inAccount ? " toph-mobile-nav__trigger--inline" : ""}`}
         type="button"
         aria-label={t("open")}
         aria-controls="mobile-navigation-sheet"
@@ -158,12 +167,10 @@ export function MobileNavigation() {
 
               <LocaleSwitcher mobile />
 
-              <div className="my-3 h-px bg-[linear-gradient(90deg,transparent,#c9b271,transparent)]" aria-hidden="true" />
-
-              <div className="grid grid-cols-2 gap-1">
+              {!inAccount && <div className="mt-3 grid grid-cols-2 gap-1">
                 <Link className="toph-button toph-mobile-sheet__account" href={routes.login} onClick={close}>{t("login")}</Link>
                 <Link className="toph-button toph-mobile-sheet__account toph-mobile-sheet__account--primary" href={routes.register} onClick={close}>{t("register")}</Link>
-              </div>
+              </div>}
             </nav>
           </section>
         </div>

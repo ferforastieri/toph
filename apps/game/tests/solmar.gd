@@ -60,8 +60,10 @@ func _atlas(scene: Node3D) -> bool:
 		scene._process(.0)
 		if atlas.current.get("id") != town.id or town.exits.is_empty():
 			return false
+		if not town.chart is Texture2D or town.chart.get_size() != town.bounds.size*2:
+			return false
 		if town.id != "solmar":
-			if not atlas.active.has(town.id) or not town.has("chart"):
+			if not atlas.active.has(town.id):
 				return false
 			var district = atlas.active[town.id]
 			if district.field.get_size() != Vector2i(town.bounds.size*2):

@@ -9,24 +9,38 @@ import { useCharacters, type Character } from "@/app/api/_react-query/characters
 import { useRestoreCharacter } from "@/app/api/_react-query/characters/restore-character";
 import { ApiError } from "@/app/api/_react-query/http";
 import { CharacterHud } from "@/components/game/CharacterHud";
+import { ClassCrest } from "@/components/game/ClassCrest";
+import { gameClassIds, prestigeTierForLevel, type GameClassId } from "@/components/game/model";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Kicker } from "@/components/ui/Kicker";
-import { gameClassIds } from "@/components/game/model";
+import { Play } from "./Play";
+import styles from "./account.module.css";
 
-export function CharacterPanel({ enabled }: { enabled: boolean }) {
+export function CharacterPanel() {
   const t = useTranslations("Characters");
-  const classesT = useTranslations("Classes");
+  const classes = useTranslations("Classes");
+  const play = useTranslations("Play");
   const format = useFormatter();
-  const classes = Object.fromEntries(gameClassIds.map(classId => [classId, classesT(`items.${classId}.name`)]));
-  const formatDate = (value: string) => format.dateTime(new Date(value), { dateStyle: "medium" });
-  const characters = useCharacters(enabled);
+  const characters = useCharacters();
   const create = useCreateCharacter();
   const remove = useDeleteCharacter();
   const restore = useRestoreCharacter();
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string }>();
+  const [choice, setChoice] = useState<string>();
+  const [archetype, setArchetype] = useState<GameClassId>("warrior");
+  const [adding, setAdding] = useState(false);
   const values = characters.data ?? [];
+  const active = values.find(c => c.id === choice) ?? values.find(c => !c.deletionScheduledAt) ?? values[0];
+  const creating = !active || (adding && values.length < 4);
+  const current = creating ? archetype : active.archetype;
+  const className = (id: string) => classes(`items.${id}.name`);
+  const date = (value: string) => format.dateTime(new Date(value), { dateStyle: "medium" });
+
+  function select(id?: string) {
+    setChoice(id);
+    setAdding(false);
+    setMessage(undefined);
+  }
 
   function failure(reason: unknown) {
     const code = reason instanceof ApiError ? reason.code : "service_unavailable";
@@ -35,11 +49,11 @@ export function CharacterPanel({ enabled }: { enabled: boolean }) {
 
   async function createCharacter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const target = event.currentTarget;
-    const data = new FormData(target);
+    const data = new FormData(event.currentTarget);
     try {
-      await create.mutateAsync({ name: String(data.get("name") ?? "").trim(), archetype: String(data.get("archetype")), gender: String(data.get("gender")) });
-      target.reset();
+      const hero = await create.mutateAsync({ name: String(data.get("name") ?? "").trim(), archetype, gender: String(data.get("gender")) });
+      select(hero.id);
+      setArchetype("warrior");
       setMessage({ kind: "success", text: t("created") });
     } catch (reason) { failure(reason); }
   }
@@ -50,6 +64,7 @@ export function CharacterPanel({ enabled }: { enabled: boolean }) {
     if (confirmation !== character.name) return failure(new ApiError("character_confirmation_invalid", 400));
     try {
       await remove.mutateAsync(character.id);
+      setChoice(character.id);
       setMessage({ kind: "success", text: t("deletionScheduled") });
     } catch (reason) { failure(reason); }
   }
@@ -61,67 +76,92 @@ export function CharacterPanel({ enabled }: { enabled: boolean }) {
     } catch (reason) { failure(reason); }
   }
 
-  const labelClass = "grid gap-2 text-xs uppercase tracking-[.1em] text-mist";
+  if (characters.isLoading) return <p role="status">{play("loading")}</p>;
+  if (characters.isError) return <Button onClick={() => void characters.refetch()}>{play("retry")}</Button>;
+
   return (
-    <section className="mb-28" id="personagens" aria-labelledby="characters-title">
-      <div className="mb-11 flex items-end justify-between gap-8 max-[620px]:flex-col max-[620px]:items-start">
-        <div><Kicker>{t("upToFour")}</Kicker><h2 id="characters-title" className="font-display text-[clamp(2.65rem,5vw,5rem)] font-medium leading-[.95] tracking-[-.025em]">{t("title")}</h2></div>
-        <span className="grid min-h-[54px] min-w-[180px] place-items-center bg-[url('/media/game-ui/jade/button-default.png')] bg-[length:100%_100%] bg-center bg-no-repeat px-5 font-toph text-xs font-semibold uppercase tracking-[.06em] text-[#e4ecdf] [text-shadow:0_2px_2px_#041b16]">{t("slots", { count: values.length })}</span>
-      </div>
-      {message && <Alert className="mb-5" kind={message.kind} role="status">{message.text}</Alert>}
-      <div className="grid grid-cols-2 gap-4 max-[900px]:grid-cols-1">
-        {values.map(character => (
-          <article className={`jade-card hud-frame relative grid min-w-0 grid-cols-1 content-start gap-3 self-start px-3 py-3 max-[620px]:px-0 ${character.deletionScheduledAt ? "opacity-75" : ""}`} key={character.id}>
-            <CharacterHud hero={character} />
-            <p className="text-center text-sm text-mist">{t("createdAt", { date: formatDate(character.createdAt) })}</p>
-            {character.deletionScheduledAt ? (
-              <div className="col-span-full mt-4 flex items-center justify-between gap-5 border-t border-moonsteel/20 pt-4 max-[620px]:flex-col max-[620px]:items-start">
-                <p className="text-sm text-[#d49ba0]">{t("blocked", { date: formatDate(character.deletionScheduledAt) })}</p>
-                <button className="cursor-pointer border-0 bg-transparent text-xs uppercase tracking-[.08em] text-jade" type="button" onClick={() => restoreCharacter(character.id)} disabled={restore.isPending}>{t("cancelDeletion")}</button>
+    <section id="personagens" aria-labelledby="characters-title" className={styles.stage}>
+      <article className={styles.preview} aria-live="polite">
+        {creating ? <>
+          <ClassCrest classId={current} tier="bronze" className={styles.emblem} priority />
+          <div>
+            <p className={styles.kicker}>{classes(`items.${current}.role`)}</p>
+            <h2>{className(current)}</h2>
+            <p className={styles.epithet}>{classes(`items.${current}.epithet`)}</p>
+          </div>
+          <p className={styles.description}>{classes(`items.${current}.summary`)}</p>
+        </> : <>
+          <CharacterHud hero={active} />
+          <small>{t("createdAt", { date: date(active.createdAt) })}</small>
+        </>}
+      </article>
+      <div className={styles.panel}>
+        <header className={styles.heading}>
+          <h1 id="characters-title">{creating ? t("create") : t("title")}</h1>
+          <span>{t("slots", { count: values.length })}</span>
+        </header>
+        {message && <Alert kind={message.kind} role="status">{message.text}</Alert>}
+        {creating ? (
+          <form className={styles.creator} onSubmit={createCharacter}>
+            <fieldset>
+              <legend>{classes("chooseAria")}</legend>
+              <div className={styles.classes}>
+                {gameClassIds.map(id => (
+                  <label key={id}>
+                    <input className="sr-only" type="radio" name="archetype" value={id}
+                      checked={id === archetype} onChange={() => setArchetype(id)} />
+                    <Image src={`/media/classes/${id}.svg`} alt="" width={400} height={400} unoptimized />
+                    <span>{className(id)}</span>
+                  </label>
+                ))}
               </div>
-            ) : (
-              <details className="col-span-full mt-4 border-t border-moonsteel/20 pt-4">
-                <summary className="cursor-pointer text-xs uppercase tracking-[.08em] text-[#c28a8f]">{t("scheduleDeletion")}</summary>
-                <form className="mt-4 grid grid-cols-[1fr_auto] items-end gap-3 max-[620px]:grid-cols-1" onSubmit={event => schedule(event, character)}>
-                  <label className="grid gap-2 text-xs text-mist">{t("confirmName", { name: character.name })}<Input name="confirmation" autoComplete="off" required /></label>
-                  <Button variant="danger" type="submit" disabled={remove.isPending}>{t("deleteInSevenDays")}</Button>
+            </fieldset>
+            <div className={styles.fields}>
+              <label className={styles.field}>{t("name")}
+                <input name="name" minLength={3} maxLength={24} pattern="[A-Za-zÀ-ÿ0-9]+" autoComplete="off" required />
+              </label>
+              <fieldset>
+                <legend>{t("gender")}</legend>
+                <div className={styles.gender}>
+                  {["male", "female"].map(value => (
+                    <label key={value}>
+                      <input className="sr-only" type="radio" name="gender" value={value} defaultChecked={value === "male"} />
+                      {t(value)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+            <Button type="submit" variant="primary" disabled={create.isPending}>{t(create.isPending ? "creating" : "create")}</Button>
+            {active && <button type="button" className={styles.link} disabled={create.isPending} onClick={() => select(active.id)}>← {t("title")}</button>}
+          </form>
+        ) : (
+          <>
+            <div className={styles.roster} role="group" aria-label={play("character")}>
+              {values.map(hero => (
+                <button key={hero.id} type="button" aria-pressed={active.id === hero.id}
+                  disabled={remove.isPending || restore.isPending} onClick={() => select(hero.id)}>
+                  <ClassCrest className="size-16" tier={prestigeTierForLevel(hero.level).id} classId={hero.archetype} />
+                  <span><strong>{hero.name}</strong>{className(hero.archetype)}</span>
+                  <span>{hero.deletionScheduledAt ? t("blocked", { date: date(hero.deletionScheduledAt) }) : t("level", { level: hero.level })}</span>
+                </button>
+              ))}
+              {values.length < 4 && <button type="button" className={styles.link} disabled={remove.isPending || restore.isPending}
+                onClick={() => { setAdding(true); setMessage(undefined); }}><span aria-hidden="true">+ </span>{t("newTraveler")}</button>}
+            </div>
+            {active.deletionScheduledAt ? (
+              <Button type="button" onClick={() => restoreCharacter(active.id)} disabled={restore.isPending}>{t("cancelDeletion")}</Button>
+            ) : <>
+              <Play character={active.id} />
+              <details key={active.id} className={styles.danger}>
+                <summary>{t("scheduleDeletion")}</summary>
+                <form onSubmit={event => schedule(event, active)}>
+                  <label className={styles.field}>{t("confirmName", { name: active.name })}<input name="confirmation" required /></label>
+                  <Button type="submit" variant="danger" disabled={remove.isPending}>{t("deleteInSevenDays")}</Button>
                 </form>
               </details>
-            )}
-          </article>
-        ))}
-        {values.length < 4 && (
-          <article className="jade-card hud-frame relative min-h-[280px] px-3 py-3 max-[620px]:px-0 max-[620px]:py-2">
-            <p className="mb-1 text-xs uppercase tracking-[.14em] text-ancient-gold">{t("newTraveler")}</p><h3 className="font-display text-3xl font-medium">{t("prepareStory")}</h3>
-            <form className="mt-5 grid gap-3.5" onSubmit={createCharacter}>
-              <label className={labelClass}>{t("name")}<Input name="name" minLength={3} maxLength={24} pattern="[A-Za-zÀ-ÿ0-9]+" required /></label>
-              <fieldset className="border-0 p-0">
-                <legend className="mb-3 text-xs uppercase tracking-[.1em] text-mist">{t("class")}</legend>
-                <div className="grid grid-cols-4 items-start gap-1 max-[620px]:grid-cols-2">
-                  {Object.entries(classes).map(([value, label], index) => (
-                    <label className="group grid min-h-[136px] cursor-pointer grid-rows-[113px_auto] justify-items-center text-center" key={value}>
-                      <input className="peer sr-only" type="radio" name="archetype" value={value} defaultChecked={index === 0} />
-                      <Image className="mt-3 size-[71px] object-contain peer-checked:hidden" src={`/media/game-ui/classes/bronze/${value}.png`} alt="" width={256} height={256} />
-                      <Image className="hidden h-auto w-[89px] object-contain peer-checked:block" src={`/media/game-ui/classes/bronze/${value}-selected.png`} alt="" width={256} height={256} />
-                      <span className="font-toph text-[.68rem] font-semibold uppercase tracking-[.03em] text-mist peer-checked:text-jade peer-checked:[text-shadow:0_0_7px_rgba(40,185,111,.75)]">{label}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset className="border-0 p-0">
-                <legend className="mb-2 text-xs uppercase tracking-[.1em] text-mist">{t("gender")}</legend>
-                <div className="grid grid-cols-2 gap-2">
-                  {[["male", t("male"), "♂"], ["female", t("female"), "♀"]].map(([value, label, symbol], index) => (
-                    <label className="cursor-pointer" key={value}>
-                      <input className="peer sr-only" type="radio" name="gender" value={value} defaultChecked={index === 0} />
-                      <span className="flex min-h-[54px] items-center justify-center gap-2 bg-[url('/media/game-ui/jade/button-default.png')] bg-[length:100%_100%] bg-center bg-no-repeat font-toph text-xs font-semibold uppercase tracking-[.04em] text-mist [text-shadow:0_2px_2px_#041b16] peer-checked:bg-[url('/media/game-ui/jade/button-focused.png')] peer-checked:text-white peer-checked:drop-shadow-[0_0_7px_rgba(40,185,111,.55)]"><b className="text-lg font-normal">{symbol}</b>{label}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <Button className="justify-self-start" type="submit" disabled={create.isPending}>{t(create.isPending ? "creating" : "create")}</Button>
-            </form>
-          </article>
+            </>}
+          </>
         )}
       </div>
     </section>

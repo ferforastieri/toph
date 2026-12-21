@@ -41,20 +41,29 @@ Também aparecem nos componentes os tons de apoio `#101417` (fundo base),
 
 ## Assets de marca
 
-- `public/media/branding/toph.png` — wordmark "TOPH";
-- `public/media/branding/seal.png` — monograma "T";
-- `public/media/branding/quill.png` — cursor;
-- `public/media/social/solmar.jpg` — imagem Open Graph 1200×630.
-- `public/media/landing/` — vistas do cliente 3D sem a interface.
-- `public/media/hud/` — joias, preenchimentos e ornamento de título.
+Toda arte de interface do portal e do jogo segue as fontes vetoriais
+aprovadas em `public/media/branding/`: `toph.svg` (nome) e `seal.svg`
+(monograma). Use curvas de ondas e asas, ouro com chanfro e reflexos, jade
+facetado e azul-petróleo. Preserve os contornos e a leitura em tamanho pequeno.
+As fontes editáveis são SVGs ou vetores nos próprios componentes.
 
-`CharacterHud` compõe a ficha da conta. Na sessão Web, `PlayerHud` e
-`FieldTools` têm ilustrações vetoriais próprias. Godot desenha a bússola.
-A [fonte da arte](../../apps/game/art/identity.py) deriva a marca do botão
-jade; [instruções](../../apps/game/art/README.md).
-
-Assets de classes e prestígio ficam em `public/media/game-ui/` e são gerados
-por `scripts/build-prestige-assets.mjs` quando as fontes mudam.
+- `branding/quill.svg` e `controls/`: cursor, quatro estados de botão, bordas e ornamentos.
+- `classes/` e `prestige/`: `ClassCrest` sobrepõe símbolo, moldura e seleção
+  no mesmo `viewBox` de 400 × 400. Reutilize as camadas na landing page, na
+  criação de personagem, na ficha e no jogo. Siga as referências de Solmar:
+  luz lateral, relevos de bronze, aço polido, madeira e couro. Preserve a
+  silhueta de cada peça mesmo nas miniaturas.
+- `LevelNumber` desenha os dez algarismos do nível na página de classes, na
+  ficha e na HUD. Em `PrestigeBadge`, `prestige/plaque.svg` fica sobre o
+  brasão e sob o número. O texto numérico continua disponível ao leitor de tela.
+- `hud/`: `CharacterHud` na conta; na sessão Web, `PlayerHud` e `FieldTools`
+  usam desenho próprio. Bússola e mapas ficam em `apps/game/client/atlas/`.
+- `landing/`: fundos exclusivamente de capturas do jogo no Godot, sem HUD.
+  Atualize-os a partir das cenas 3D com [estas câmeras](../../apps/game/art/portal.gd).
+  Preserve enquadramento, profundidade e identidade de cada região.
+- `npm run assets:export` deriva os PNGs de compatibilidade do monograma
+  e `social/solmar.jpg` da captura de Solmar e do logotipo. Veja o
+  [fluxo de arte](../../apps/game/art/README.md).
 
 ## Regras
 

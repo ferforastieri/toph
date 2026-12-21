@@ -16,6 +16,7 @@ src/
 │   │   └── _react-query/ cliente HTTP, hooks TanStack Query e QueryProvider
 │   └── manifest.ts · robots.ts · sitemap.ts
 ├── components/
+│   ├── account/         criação, seleção, restauração e entrada no reino
 │   ├── game/            brasões, prestígio e showcase das classes
 │   ├── layout/          cabeçalho, rodapé, seletor de locale e navegação mobile
 │   ├── auth/            tela de autenticação e Turnstile
@@ -56,6 +57,17 @@ src/
 | `/jogar` | cliente Godot Web de Solmar; `/en/play` e `/es/jugar` |
 | `/administracao` (`/painel`) | painel admin |
 | `/loja` · `/trocas` | destinos em preparação |
+
+## Seleção de personagem
+
+Após cadastro ou login, a conta sem personagens abre o formulário de criação.
+`CharacterPanel` mantém a seleção e passa o ID ativo a `Play`. A ficha e a
+entrada no reino usam o mesmo personagem. Para um personagem com exclusão
+agendada, a conta oferece restauração e oculta a entrada no reino.
+
+No celular, o menu da conta fica no cabeçalho. A sessão Web usa os controles
+de `FieldTools` e o medalhão de `PlayerHud`. `ClassCrest` e `LevelNumber`
+compartilham a arte do portal com a ficha e o jogo.
 
 ## BFF
 

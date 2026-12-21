@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+import { ClassCrest } from "./ClassCrest";
+import { LevelNumber } from "./LevelNumber";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
@@ -62,15 +63,15 @@ export function PrestigeEvolution() {
         <div className="grid grid-cols-8 gap-2 max-[1050px]:grid-cols-4 max-[520px]:grid-cols-2" role="group" aria-label={classesT("chooseAria")}>
           {gameClassIds.map(gameClassId => (
             <button
-              className={`relative grid min-h-[138px] cursor-pointer place-items-center border bg-transparent px-2 py-2 text-center drop-shadow-[0_3px_5px_rgba(1,16,13,.8)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f0d68a] ${classId === gameClassId ? "border-[#f2d477] shadow-[0_0_16px_rgba(205,167,70,.6)]" : "border-[#d9c37e]/85"}`}
+              className={`relative grid min-h-[138px] cursor-pointer place-items-center border-y px-2 py-2 text-center drop-shadow-[0_3px_5px_rgba(1,16,13,.8)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f0d68a] ${classId === gameClassId ? "border-[#f2d477] bg-[#123a38]/80" : "border-[#d9c37e]/35 bg-[#06151b]/55 hover:bg-[#102c30]/80"}`}
               key={gameClassId}
               type="button"
               aria-pressed={classId === gameClassId}
               aria-label={classesT("showEvolution", { name: className(gameClassId) })}
               onClick={() => setClassId(gameClassId)}
             >
-              <Image className="size-[94px] object-contain drop-shadow-[0_2px_5px_#031713]" src={`/media/game-ui/classes/gold/${gameClassId}.png`} alt="" width={112} height={112} />
-              <span className="font-toph text-[.62rem] font-semibold uppercase tracking-[.07em] text-[#fff0b7]">{className(gameClassId)}</span>
+              <ClassCrest className="size-[94px] drop-shadow-[0_2px_5px_#031713]" classId={gameClassId} tier="gold" selected={classId === gameClassId} />
+              <span className="font-toph text-[.78rem] font-semibold uppercase tracking-[.06em] text-[#fff0b7]">{className(gameClassId)}</span>
               {classId === gameClassId && <span className="absolute inset-x-3 bottom-0 h-px bg-[#f0d171] shadow-[0_0_7px_#d7ad43]" />}
             </button>
           ))}
@@ -79,10 +80,7 @@ export function PrestigeEvolution() {
         <div className="mt-10 grid grid-cols-[minmax(0,460px)_minmax(0,460px)] items-center justify-center gap-12 max-[900px]:grid-cols-1 max-[900px]:gap-7">
           <div className="grid justify-items-center">
             <div className="prestige-ritual relative mx-auto grid w-[min(460px,88vw)] place-items-center" data-tier={tier.id}>
-              <div className="prestige-ritual__gate absolute size-[76%] rotate-45 border border-[#ceb975]/55 bg-transparent" style={{ boxShadow: `0 0 55px color-mix(in srgb, ${tier.color}, transparent 62%)` }} aria-hidden="true" />
-              <div className="prestige-ritual__orbit absolute size-[86%] rounded-full border border-[#cfb765]/35" aria-hidden="true">
-                <i /><i /><i /><i />
-              </div>
+              <div className="prestige-ritual__gate absolute size-[76%] rounded-full" style={{ boxShadow: `0 0 65px color-mix(in srgb, ${tier.color}, transparent 55%)` }} aria-hidden="true" />
               <div className="prestige-ritual__reveal relative z-10 grid w-full place-items-center" key={`${classId}-${tier.id}`}>
                 <span className="prestige-ritual__beam absolute inset-y-[8%] left-1/2 w-[18%] -translate-x-1/2" aria-hidden="true" />
                 <PrestigeBadge classId={classId} className="w-full drop-shadow-[0_24px_28px_rgba(1,13,11,.65)]" level={level} selected interpolate={false} priority />
@@ -95,7 +93,7 @@ export function PrestigeEvolution() {
           <h3 className="mt-2 font-toph text-[clamp(2.5rem,4.5vw,4.5rem)] leading-[.9] text-[#f4efdc]">{className(classId)}</h3>
           <p className="mt-3 text-sm font-medium leading-6 text-[#eef2e9]">{classesT(`items.${classId}.epithet`)}</p>
           <div className="mt-5 max-[900px]:text-center">
-            <strong className="text-[clamp(4.5rem,10vw,8rem)] font-normal leading-none text-white">{level}</strong>
+            <LevelNumber className="flex h-[clamp(3rem,6vw,5rem)] drop-shadow-md max-[900px]:justify-center" value={level} />
           </div>
           <p className="mt-6 text-xs uppercase tracking-[.18em]" style={{ color: tier.color }}>{prestigeT(`tiers.${tier.id}.stage`)}</p>
           <h4 className="mt-1 text-[clamp(2rem,3.5vw,3.5rem)] leading-none text-[#f4efdc]">{tierName(tier.id)}</h4>

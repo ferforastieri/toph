@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="320" viewBox="0 0 288 320">
+  <defs>
+    <radialGradient id="stone">
+      <stop stop-color="#fff1c2"/>
+      <stop offset="1" stop-color="#9ca57b"/>
+    </radialGradient>
+  </defs>
+  <rect width="288" height="320" fill="url(#stone)"/>
+  <path d="M0 160H288M144 0V320" stroke="#fff2c2" stroke-width="17"/>
+  <circle cx="144" cy="142" r="40" fill="#fff2c2" stroke="#be9158" stroke-width="3"/>
+  <path d="M144 96L151 133L189 142L151 150L144 188L137 150L99 142L137 133Z" fill="#bc8646"/>
+  <circle cx="144" cy="142" r="16" fill="#167681" stroke="#fff2c2" stroke-width="4"/>
+  <path d="M0 7H130M158 7H288M7 0V145M281 0V145M7 175V320M281 175V320M0 313H130M158 313H288" stroke="#b9864a" stroke-width="4"/>
+</svg>

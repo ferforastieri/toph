@@ -40,7 +40,6 @@ func build(town: Dictionary) -> void:
 		"valdoria","sapientia","ignis","feralia","corsaria","marea","palmara","kharun"].find(town.id))
 	var floor_node := surface(floor_mesh,Vector3.ZERO,mat)
 	floor_node.extra_cull_margin = 34
-	town.chart = _miniature(town)
 	var body := StaticBody3D.new()
 	add_child(body)
 	for entry in town.lots:
@@ -130,21 +129,6 @@ func _gardens(town: Dictionary) -> void:
 		display.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		display.visibility_range_end = 180.
 		add_child(display)
-
-func _miniature(town: Dictionary) -> Texture2D:
-	var image := field.duplicate() as Image
-	image.resize(128,128,Image.INTERPOLATE_BILINEAR)
-	var land := Color(town.palette[1]).lerp(Color("bba47c"),.58)
-	for i in 128:
-		for j in 128:
-			var pixel := image.get_pixel(i,j)
-			var color := land.darkened(.25).lerp(land,pixel.g)
-			if pixel.b > .8:
-				color = Color("397c93") if town.id != "ignis" else Color("cd552f")
-			elif pixel.r > .38:
-				color = Color("f4dfb3")
-			image.set_pixel(i,j,color)
-	return ImageTexture.create_from_image(image)
 
 func _features(town: Dictionary) -> void:
 	if town.id == "serena":

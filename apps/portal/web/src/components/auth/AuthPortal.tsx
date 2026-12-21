@@ -65,11 +65,11 @@ export function AuthPortal({ registering, initialError }: { registering: boolean
   return (
     <main className="relative grid min-h-screen place-items-center px-6 pb-20 pt-52 max-[700px]:pt-32 max-[620px]:px-3 max-[620px]:pb-12">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(255,232,157,.12),transparent_35%)]" aria-hidden="true" />
-      <section className="auth-panel relative w-[min(620px,100%)] px-[clamp(34px,8vw,74px)] pb-[clamp(48px,8vw,78px)] pt-[clamp(62px,10vw,94px)] drop-shadow-[0_30px_60px_rgba(3,27,22,.48)]" aria-labelledby="auth-title">
+      <section className="auth-panel relative w-[min(620px,100%)] px-[clamp(34px,8vw,74px)] pb-[clamp(48px,8vw,78px)] pt-[clamp(62px,10vw,94px)] drop-shadow-[0_30px_60px_rgba(3,27,22,.48)] max-[620px]:px-2 max-[620px]:py-4" aria-labelledby="auth-title">
         <Kicker>{t("playerPortal")}</Kicker>
         <h1 id="auth-title" className="mb-3 font-display text-[clamp(2.8rem,6vw,4.3rem)] font-medium leading-[.9]">{t(registering ? "registerTitle" : "loginTitle")}</h1>
         <p className="leading-relaxed text-mist">{t(registering ? "registerDescription" : "loginDescription")}</p>
-        <div className="my-6 grid grid-cols-2 gap-2" role="tablist" aria-label={t("accessAria")}>
+        <div className="my-6 grid grid-cols-2 gap-2 max-[416px]:grid-cols-1" role="tablist" aria-label={t("accessAria")}>
           <Link className={`${tabClass} ${!registering ? "text-ancient-gold" : ""}`} role="tab" aria-selected={!registering} href={routes.login}>{t("login")}</Link>
           <Link className={`${tabClass} ${registering ? "text-ancient-gold" : ""}`} role="tab" aria-selected={registering} href={routes.register}>{t("register")}</Link>
         </div>

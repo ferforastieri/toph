@@ -40,6 +40,13 @@ nem toda ferramenta lê o `CLAUDE.md` nem resolve os `@imports` dele.
 | git e deploy | `.claude/docs/git-conventions.md` · `.claude/docs/deploy.md` |
 | segurança | `.claude/docs/security.md` |
 
+## Direção de arte
+
+Os fundos do portal vêm de capturas do
+próprio jogo no Godot. Para toda arte de interface do portal e do jogo, siga
+os SVGs aprovados `toph.svg` e `seal.svg`. Reutilize os mesmos símbolos de
+classe e prestígio nas duas interfaces. Veja `.claude/docs/design-tokens.md`.
+
 ## Cinco coisas que mais quebram
 
 1. **Trocar o nome do jogo por engano.** O produto se chama **Toph** em todo

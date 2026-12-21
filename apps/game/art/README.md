@@ -1,4 +1,4 @@
-# Arte do Toph · 20/12/2026
+# Arte do Toph · 21/12/2026
 
 [Praça](review/praca.jpg) · [Panorama](review/panorama.jpg) · [Feira](review/feira.jpg) · [Orla](review/orla.jpg) · [Arcadas](review/casas.jpg).
 Capturas da cena no Godot 4.5.1, renderizador Compatibility, modo local de revisão.
@@ -11,33 +11,38 @@ As imagens de estudo em `inspiration/` não fazem parte do pacote.
 ## Marca, ficha e HUD de jogo
 
 [Portal](review/portal.jpg) · [Portal a 375 px](review/portal-celular.jpg) ·
-[Ficha a 320 px](review/ficha.png) · [Jogo conectado](review/navegador.jpg) ·
+[Classes e níveis](review/classes.jpg) · [Criação](review/criacao.jpg) ·
+[Seleção](review/conta.jpg) · [Conta a 320 px](review/conta-celular.jpg) ·
+[Ficha](review/ficha.png) · [Jogo conectado](review/navegador.jpg) ·
 [Jogo com toque no Chromium](review/jogo-celular.png).
-A ficha usa dados de teste (63% de vida e 29% de mana) para conferir
-preenchimentos parciais; a sessão de jogo usa os dados do servidor local.
+As capturas da conta e do jogo usam personagens do servidor local de testes.
 
 O medalhão de classe, o nível, as barras recortadas e as ações de mapa,
 controles e saída são vetores editáveis em `PlayerHud.tsx` e `FieldTools.tsx`,
-na rota `jogar`. A ficha da conta usa a moldura do portal. Para os dois
-destinos, a classe e o prestígio determinam o brasão.
+na rota `jogar`. A ficha da conta mostra o brasão ampliado e as barras de
+vida e mana. Os dez algarismos desenhados em [LevelNumber](../../portal/web/src/components/game/LevelNumber.tsx)
+identificam o nível nas duas interfaces e na evolução de prestígio.
 
-O [gerador](identity.py) desenha as letras, as barras da conta, os ícones de
-vida e mana, o cursor, a moldura do minimapa e os ícones da aplicação. Reaproveita
-a joia e as folhas de `button-default.png` do Toph. A moldura compacta da
-ficha usa `panel-card.png` com as margens transparentes aparadas. Os fundos e a arte de
-compartilhamento usam [câmeras no jogo](portal.gd) sem personagens nem HUD.
+O [logotipo e o monograma](../../portal/web/public/media/branding/) são as
+referências vetoriais para toda a interface. O [mesmo componente](../../portal/web/src/components/game/ClassCrest.tsx)
+combina oito símbolos com onze molduras e seleção, no jogo e no portal.
+Os fundos e a arte de compartilhamento usam [câmeras no jogo](portal.gd)
+sem personagens nem HUD. A edição dos SVGs da interface é independente
+das capturas e dos modelos 3D.
 Autoria: projeto Toph, com programação assistida por IA, dezembro de 2026.
 Tipografia local [Alegreya](https://github.com/google/fonts/tree/main/ofl/alegreya)
 dos autores do projeto Alegreya, sem alterações, sob
 [SIL OFL 1.1](../../portal/web/public/fonts/OFL-Alegreya.txt).
 
-Para regenerar a partir da raiz, com Godot 4.5.1, Python, Pillow, NumPy e SciPy,
-use uma pasta temporária existente como destino das capturas:
+Para atualizar as vistas após mudanças nas cenas 3D, a partir da raiz,
+com Godot 4.5.1, Python e Pillow:
 
 ```bash
 capturas=$(mktemp -d)
 godot --path apps/game/client --resolution 1920x1080 --script ../art/portal.gd -- "$capturas"
-python apps/game/art/identity.py "$capturas"
+python apps/game/art/portal.py "$capturas"
+npm --prefix apps/portal/web run assets:export
+npm --prefix apps/portal/web run assets:check
 ```
 
 ## Atlas regional
@@ -81,12 +86,16 @@ Edite as ruas e construções principais em [districts.py](districts.py).
 [world.py](world.py) calcula lotes secundários, canais, curvas, pontes,
 colisões e mapas RGB de meio metro por pixel: vermelho para a trilha,
 verde para a altura em passos de 12,5 cm e azul para a margem, a travessia
-e o vazio. Importe os mapas sem perdas. O minimapa usa esses mesmos dados.
+e o vazio. Importe os mapas sem perdas. [charts.py](charts.py) traça os
+contornos vetoriais desses dados para o minimapa. A carta da praça de Solmar
+é editada diretamente em `client/atlas/charts/solmar.svg`. O Godot sobrepõe
+lotes, saídas e personagens nas coordenadas do jogo.
 
 Na raiz, com Python 3.11, NumPy 1.26.4, Pillow 13 e Godot 4.5.1:
 
 ```sh
 python apps/game/art/world.py
+uv run --with opencv-python-headless python apps/game/art/charts.py
 godot --headless --path apps/game/client --import
 godot --path apps/game/client --resolution 1152x720 --script ../art/atlas.gd
 godot --path apps/game/client --resolution 960x600 --script ../art/atlas.gd -- aereo

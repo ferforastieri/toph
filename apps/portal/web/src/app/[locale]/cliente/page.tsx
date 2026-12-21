@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -8,13 +9,10 @@ import { useLogout } from "@/app/api/_react-query/authentication/logout";
 import { useGameServers } from "@/app/api/_react-query/game-servers/get-game-servers";
 import { useLatestRelease } from "@/app/api/_react-query/releases/get-latest-release";
 import { CharacterPanel } from "@/components/account/CharacterPanel";
-import { Play } from "@/components/account/Play";
-import { SiteHeader } from "@/components/layout/SiteHeader";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { Button } from "@/components/ui/Button";
-import { Kicker } from "@/components/ui/Kicker";
-import { WaterBackdrop } from "@/components/ui/WaterBackdrop";
+import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
+import { MobileNavigation } from "@/components/layout/MobileNavigation";
 import { routes } from "@/i18n/routing";
+import styles from "@/components/account/account.module.css";
 
 function formatBytes(bytes: number) {
   if (bytes < 1024 ** 2) return `${Math.ceil(bytes / 1024)} KB`;
@@ -24,6 +22,7 @@ function formatBytes(bytes: number) {
 
 export default function ClientPage() {
   const t = useTranslations("Client");
+  const nav = useTranslations("Navigation");
   const router = useRouter();
   const account = useAccount();
   const servers = useGameServers();
@@ -32,34 +31,47 @@ export default function ClientPage() {
   useEffect(() => {
     if (!account.isLoading && !account.data) router.replace({ pathname: routes.login, query: { retorno: routes.client } });
   }, [account.data, account.isLoading, router]);
-  if (account.isLoading || !account.data) return <div className="toph-page"><SiteHeader /><main className="grid min-h-screen place-items-center pt-32 text-sm uppercase tracking-[.16em] text-mist">{t("loading")}</main><SiteFooter /></div>;
+  const user = account.data;
+  if (!user) return <main className={styles.page}><p className="m-auto" role="status">{t("loading")}</p></main>;
 
-  const availableServers = (servers.data ?? []).filter(server => server.available).length;
-  const card = "jade-card flex min-h-[180px] flex-col justify-between drop-shadow-[0_14px_20px_rgba(3,27,22,.28)]";
   return (
-    <div className="toph-page relative isolate">
-      <WaterBackdrop fixed subtle />
-      <SiteHeader />
-      <main className="mx-auto w-[min(1180px,calc(100%-48px))] pb-20 pt-40 max-[700px]:pt-28 max-[620px]:w-[calc(100%-20px)]">
-        <header className="jade-card flex min-h-[230px] items-center justify-between gap-8 max-[700px]:flex-col max-[700px]:items-start">
-          <div>
-            <Kicker>{t("kicker")}</Kicker>
-            <h1 className="toph-page-heading mb-3">{t("welcome", { name: account.data.userName })}</h1>
-            <p className="text-mist">{t("description")}</p>
-            <Play />
+    <div className={styles.page}>
+      <header className={styles.bar}>
+        <div>
+          <Link href={routes.home} aria-label={nav("homeAria")}>
+            <Image src="/media/branding/toph.svg" width={1200} height={480} className="h-auto w-[clamp(96px,13vw,159px)]" alt="Toph" preload />
+          </Link>
+          <nav className={styles.links} aria-label={nav("mainAria")}>
+            <Link href={routes.game}>{nav("game")}</Link>
+            <Link href={routes.classes}>{nav("characters")}</Link>
+            <Link href={routes.realms}>{nav("realms")}</Link>
+          </nav>
+          <div className={styles.user}>
+            <span title={user.userName}>{user.userName}</span>
+            <button disabled={logout.isPending} onClick={() => logout.mutate(undefined, { onSuccess: () => router.push(routes.login) })}>
+              {t("logout")}
+            </button>
           </div>
-          <Button type="button" disabled={logout.isPending} onClick={() => logout.mutate(undefined, { onSuccess: () => router.push(routes.login) })}>{t("logout")}</Button>
-        </header>
-        <section className="my-10 grid grid-cols-4 gap-2 max-[920px]:grid-cols-2 max-[560px]:grid-cols-1" aria-label={t("overviewAria")}>
-          <article className={card}><span className="text-xs uppercase tracking-[.16em] text-ancient-gold">{t("account")}</span><strong className="text-2xl">{account.data.userName}</strong><small className="text-mist">ID #{account.data.accountId}</small></article>
-          <article className={card}><span className="text-xs uppercase tracking-[.16em] text-ancient-gold">{t("realms")}</span><strong className="text-2xl">{t("online", { count: availableServers })}</strong><small className="text-mist">{t("configured", { count: servers.data?.length || 0 })}</small></article>
-          <article className={card}><span className="text-xs uppercase tracking-[.16em] text-ancient-gold">{t("alphaRelease")}</span><strong className="text-2xl">{release.data ? release.data.version.slice(0, 8) : t("preparing")}</strong><small className="text-mist">{release.data ? formatBytes(release.data.totalSize) : t("noRelease")}</small></article>
-          <article className={card}><span className="text-xs uppercase tracking-[.16em] text-ancient-gold">{t("launcher")}</span>{release.data ? <a className="text-2xl text-jade focus-visible:text-white" href={release.data.launcherUrl}>{t("downloadWindows")} ↓</a> : <strong className="text-2xl">{t("unavailable")}</strong>}<small className="text-mist">{t("clientAfterLogin")}</small></article>
-        </section>
-        <CharacterPanel enabled />
-        {account.data.role === "Administrator" && <Link className="mb-8 inline-block text-jade" href={routes.panel}>{t("openAdmin")} →</Link>}
-        <section className="jade-card mb-20 flex items-center justify-between gap-8 max-[620px]:flex-col max-[620px]:items-start"><div><Kicker>{t("security")}</Kicker><h2 className="text-4xl">{t("session")}</h2><p className="max-w-[580px] text-mist">{t("sessionDescription")}</p></div><Button onClick={() => logout.mutate(undefined, { onSuccess: () => router.push(routes.login) })}>{t("endSession")}</Button></section>
-      </main><SiteFooter />
+          <MobileNavigation inAccount />
+        </div>
+      </header>
+      <main className={styles.content}>
+        <CharacterPanel />
+      </main>
+      <footer className={styles.footer}>
+        <details>
+          <summary>{t("overviewAria")}</summary>
+          <dl>
+            <div><dt>{t("account")}</dt><dd>{user.userName} · ID {user.accountId}</dd></div>
+            <div><dt>{t("realms")}</dt><dd>{servers.data ? `${t("online", { count: servers.data.filter(s => s.available).length })} · ${t("configured", { count: servers.data.length })}` : "—"}</dd></div>
+            <div><dt>{t("alphaRelease")}</dt><dd>{release.data ? `${release.data.version.slice(0, 8)} · ${formatBytes(release.data.totalSize)}` : t("preparing")}</dd></div>
+            <div><dt>{t("launcher")}</dt><dd>{release.data ? <a href={release.data.launcherUrl}>{t("downloadWindows")} ↓</a> : t("unavailable")}</dd></div>
+            <div><dt>{t("session")}</dt><dd>{t("sessionDescription")}</dd></div>
+          </dl>
+        </details>
+        {user.role === "Administrator" && <Link href={routes.panel}>{t("openAdmin")} →</Link>}
+        <div className={styles.languages}><LocaleSwitcher mobile /></div>
+      </footer>
     </div>
   );
 }
