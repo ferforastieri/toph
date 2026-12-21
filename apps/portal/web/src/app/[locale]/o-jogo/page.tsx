@@ -58,11 +58,11 @@ export default async function GamePage({ params }: Props) {
         </section>
 
         <section className="toph-dark-section relative isolate overflow-hidden px-6 py-20 text-[#edf1e7] max-[700px]:px-4 max-[700px]:py-14">
-          <div className="absolute inset-0 -z-20 bg-[url('/media/portal-hero-v3.png')] bg-cover bg-center opacity-[.12]" aria-hidden="true" />
+          <div className="absolute inset-0 -z-20 bg-[url('/media/landing/solmar.webp')] bg-cover bg-center opacity-[.12]" aria-hidden="true" />
           <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_28%_45%,rgba(39,145,92,.22),rgba(3,27,23,.96)_58%)]" aria-hidden="true" />
           <div className="mx-auto grid w-[min(1180px,100%)] grid-cols-[.92fr_1.08fr] items-center gap-12 max-[900px]:grid-cols-1 max-[900px]:gap-10">
             <div className="relative">
-              <Image className="h-auto w-full border-y border-[#a48a51] object-cover shadow-[0_28px_65px_rgba(1,15,12,.45)]" src="/media/portal-hero-v3.png" alt={t("imageAlt")} width={1536} height={1024} />
+              <Image className="h-auto w-full border-y border-[#a48a51] object-cover shadow-[0_28px_65px_rgba(1,15,12,.45)]" src="/media/landing/solmar.webp" alt={t("imageAlt")} width={1920} height={1080} />
               <span className="absolute inset-5 border border-[#e9d9a0]/35" aria-hidden="true" />
             </div>
             <div>

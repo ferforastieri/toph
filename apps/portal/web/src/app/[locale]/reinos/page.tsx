@@ -52,7 +52,7 @@ export default function RealmsPage() {
         </section>
 
         <section className="toph-dark-section relative isolate overflow-hidden px-6 py-20 text-[#eef1e7] max-[700px]:px-4 max-[700px]:py-14">
-          <div className="absolute inset-0 -z-20 bg-[url('/media/portal-hero-v3.png')] bg-cover bg-center opacity-[.1]" aria-hidden="true" />
+          <div className="absolute inset-0 -z-20 bg-[url('/media/landing/solmar.webp')] bg-cover bg-center opacity-[.1]" aria-hidden="true" />
           <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(3,29,24,.96),rgba(7,52,43,.9),rgba(3,29,24,.96))]" aria-hidden="true" />
           <div className="mx-auto w-[min(1180px,100%)]">
             <header className="mx-auto max-w-4xl text-center">

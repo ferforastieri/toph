@@ -34,7 +34,7 @@ export function SiteFooter() {
 
       <div className="mx-auto flex w-[min(1220px,100%)] items-center justify-between gap-7 max-[900px]:flex-wrap max-[700px]:flex-col max-[700px]:text-center">
         <Link className="flex h-16 w-[220px] shrink-0 items-center max-[700px]:justify-center" href={routes.home} aria-label={nav("homeAria")}>
-          <Image className="h-full w-full object-contain object-left max-[700px]:object-center" src="/media/branding/toph-wordmark-jade.png" alt="Toph" width={1413} height={673} />
+          <Image className="h-full w-full object-contain object-left max-[700px]:object-center" src="/media/branding/toph.png" alt="Toph" width={1200} height={430} />
         </Link>
 
         <nav className="flex flex-1 flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[.72rem] uppercase tracking-[.08em]" aria-label={t("navigationAria")}>

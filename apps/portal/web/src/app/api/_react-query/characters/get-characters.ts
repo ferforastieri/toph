@@ -7,6 +7,8 @@ export type Character = {
   archetype: string;
   gender: string;
   level: number;
+  hpPercent: number;
+  manaPercent: number;
   createdAt: string;
   deletionScheduledAt: string | null;
 };

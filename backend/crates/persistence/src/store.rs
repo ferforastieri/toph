@@ -14,7 +14,9 @@ use crate::models::{
 };
 
 const ACCOUNT_COLUMNS: &str = "account_id, user_name, normalized_user_name, password_hash, role, status, suspension_reason, suspended_at, created_at";
-const CHARACTER_COLUMNS: &str = "character_id, account_id, name, normalized_name, archetype, gender, level, created_at, deletion_scheduled_at";
+// Characters created before the HUD have no gauges. Preserve explicit zeroes.
+const CHARACTER_COLUMNS: &str = "character_id, account_id, name, normalized_name, archetype, gender, level, \
+    hp_percent ?? 100 AS hp_percent, mana_percent ?? 100 AS mana_percent, created_at, deletion_scheduled_at";
 const SESSION_COLUMNS: &str = "token_hash, account_id, kind, expires_at, created_at";
 const MEMORY_COLUMNS: &str = "memory_id, entity_id, content, importance, tags, created_at";
 const AUDIT_COLUMNS: &str =
@@ -288,6 +290,7 @@ impl Store {
                 "CREATE character SET character_id = $character_id, account_id = $account_id, \
                  name = $name, normalized_name = $normalized_name, archetype = $archetype, \
                  gender = $gender, level = $level, created_at = $created_at, \
+                 hp_percent = $hp_percent, mana_percent = $mana_percent, \
                  deletion_scheduled_at = $deletion_scheduled_at",
             )
             .bind(("character_id", character.character_id.clone()))
@@ -297,6 +300,8 @@ impl Store {
             .bind(("archetype", character.archetype.clone()))
             .bind(("gender", character.gender.clone()))
             .bind(("level", character.level))
+            .bind(("hp_percent", character.hp_percent))
+            .bind(("mana_percent", character.mana_percent))
             .bind(("created_at", character.created_at.clone()))
             .bind((
                 "deletion_scheduled_at",
@@ -857,5 +862,29 @@ impl Store {
         rows.sort_by(|left, right| right.created_at.cmp(&left.created_at));
         rows.truncate(take.clamp(1, 200) as usize);
         Ok(rows)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn existing_characters_without_gauges_still_load() {
+        let store = Store::connect(&SurrealConfig::memory()).await.unwrap();
+        store
+            .db
+            .query(
+                "CREATE character SET character_id = 'old', account_id = 2, name = 'Lua', \
+                 normalized_name = 'lua', archetype = 'priest', gender = 'female', \
+                 level = 31, created_at = '2026-01-01T00:00:00Z'",
+            )
+            .await
+            .unwrap()
+            .check()
+            .unwrap();
+        let rows = store.list_characters_by_account(2).await.unwrap();
+        assert_eq!(rows[0].level, 31);
+        assert_eq!((rows[0].hp_percent, rows[0].mana_percent), (100, 100));
     }
 }

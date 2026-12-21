@@ -70,6 +70,8 @@ pub struct CharacterResponse {
     pub archetype: String,
     pub gender: String,
     pub level: i64,
+    pub hp_percent: i64,
+    pub mana_percent: i64,
     pub created_at: String,
     pub deletion_scheduled_at: Option<String>,
 }

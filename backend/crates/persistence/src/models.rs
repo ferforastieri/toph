@@ -57,6 +57,8 @@ pub struct CharacterRecord {
     pub archetype: String,
     pub gender: String,
     pub level: i64,
+    pub hp_percent: i64,
+    pub mana_percent: i64,
     pub created_at: String,
     pub deletion_scheduled_at: Option<String>,
 }
@@ -71,6 +73,8 @@ impl CharacterRecord {
             archetype: self.archetype,
             gender: self.gender,
             level: self.level,
+            hp_percent: self.hp_percent,
+            mana_percent: self.mana_percent,
             created_at: self.created_at,
             deletion_scheduled_at: self.deletion_scheduled_at,
         }

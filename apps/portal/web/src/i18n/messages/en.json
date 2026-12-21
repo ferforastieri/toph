@@ -1,7 +1,7 @@
 {
   "Metadata": {
     "siteDescription": "The official Toph portal, a fantasy MMORPG. Explore classes and realms, create your account, and follow development.",
-    "socialAlt": "Toph: a winged adventurer looks over the citadel of the realms",
+    "socialAlt": "Toph · Solmar square",
     "homeTitle": "Toph - The sky is not the limit",
     "gameTitle": "About the game",
     "gameDescription": "Discover the world, classes, and reconstruction of Toph, a fantasy MMORPG built for shared journeys.",
@@ -73,7 +73,6 @@
     "newsTitle": "News",
     "followCommunity": "Follow the community",
     "discover": "Discover",
-    "newsImageAlt": "Adventurers gathered before the portal of a Toph citadel",
     "news1Category": "Reconstruction journal",
     "news1Title": "The Hall of Eight gains complete progression through level 110.",
     "news1Description": "Classes, levels, and prestige materials now tell one visual story, from Bronze to Miriamite.",
@@ -98,7 +97,7 @@
     "pillar2Text": "Each class offers its own combat pace, group role, and visual identity, recorded in a crest that evolves with the character.",
     "pillar3Title": "Journeys through the skies",
     "pillar3Text": "Mounts, fellows, and suspended regions remain part of the preserved identity while the client and servers are rebuilt with original technology.",
-    "imageAlt": "The Toph citadel above the clouds",
+    "imageAlt": "Solmar square with its fountain and aqueduct",
     "reconstructionKicker": "A playable reconstruction",
     "reconstructionTitle": "Every system returns as part of a complete journey.",
     "accessTitle": "Access",
@@ -202,15 +201,18 @@
     "level": "Level {level}",
     "create": "Create a character to play",
     "maintenance": "All realms are under maintenance.",
-    "loading": "Loading Solmar…",
+    "health": "Health",
+    "map": "World map",
+    "mana": "Mana",
+    "loading": "Loading Toph…",
     "joining": "Entering the realm…",
     "error": "Could not stay connected to the game. Try again or return to your account to choose another character.",
     "unsupported": "To explore Solmar, open the game in a browser with WebGL 2 and hardware acceleration.",
     "retry": "Try again",
     "exit": "Back to account",
-    "canvas": "Toph · Solmar in 3D",
+    "canvas": "Toph · 3D world",
     "controls": "Controls",
-    "instructions": "Move with WASD or the arrow keys. Drag to turn the camera or press Q and E. Scroll to zoom. On touchscreens, drag on the left to move and on the right to look around."
+    "instructions": "Move with WASD or the arrow keys. Drag to turn the camera or press Q and E. Scroll to zoom. On touchscreens, drag on the left to move and on the right to look around. Press M or tap the minimap to open the world map."
   },
   "Client": {
     "loading": "Opening the player area...",

@@ -16,14 +16,14 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "pt-BR",
     categories: ["games", "entertainment"],
     icons: [
-      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icons/app-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/app-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/safe-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Minha conta", short_name: "Conta", url: "/cliente", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Reinos", short_name: "Reinos", url: "/reinos", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Administração", short_name: "Admin", url: "/painel", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Minha conta", short_name: "Conta", url: "/cliente", icons: [{ src: "/icons/app-192.png", sizes: "192x192" }] },
+      { name: "Reinos", short_name: "Reinos", url: "/reinos", icons: [{ src: "/icons/app-192.png", sizes: "192x192" }] },
+      { name: "Administração", short_name: "Admin", url: "/painel", icons: [{ src: "/icons/app-192.png", sizes: "192x192" }] },
     ],
   };
 }

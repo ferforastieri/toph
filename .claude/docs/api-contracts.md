@@ -41,6 +41,11 @@ Conta: `userName` com 3 a 32 letras/números; senha com 10 a 200 caracteres.
 `priest`, `wizard`, `archer`, `idoll`, `magician`; `gender` `male`/`female`.
 Até 4 personagens por conta.
 
+`CharacterResponse` inclui `hpPercent` e `manaPercent` (inteiros de 0 a 100)
+na API e na lista `characters` de `authenticated`. Os registros antigos sem
+esses campos retornam 100; zero é válido. Só o servidor fornece os valores.
+Os snapshots públicos continuam sem os indicadores privados.
+
 ### Servidores e tickets de jogo
 
 | Método | Rota | Observação |

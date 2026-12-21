@@ -12,13 +12,10 @@ var fountain: Vector2
 var boats: Array[Node3D] = []
 var elapsed := 0.0
 var reduced_motion := false
+var env := Environment.new()
 
 func _ready() -> void:
 	var sky := Sky.new()
-	var panorama := PanoramaSkyMaterial.new()
-	panorama.panorama = preload("res://solmar/sky.jpg")
-	sky.sky_material = panorama
-	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -91,6 +88,8 @@ func _horizon() -> void:
 	for i in 14:
 		var a := TAU * i / 14
 		var radial := Vector3(sin(a),0,cos(a))
+		if radial.z >= 0 and absf(radial.x) < .35 or absf(radial.z) < .35:
+			continue
 		var ridge := _place("serra", radial * (305 + i%3*32),rad_to_deg(a))
 		ridge.scale = Vector3(1.25,.75 + .16 * (i%4),1.4)
 		if radial.z > -.55:
@@ -98,6 +97,8 @@ func _horizon() -> void:
 			isle.scale = Vector3(3.1 + i%3*.55, .84 + .45 * (i % 4), 2.75)
 	for i in 15:
 		var a := TAU * i / 15 + .22
+		if absf(cos(a)) < .12 or (cos(a) > 0 and absf(sin(a)) < .12):
+			continue
 		var ship := _place("barco", Vector3(sin(a), -1, cos(a)) * (114 + i%2*6), i * 57)
 		boats.append(ship)
 
@@ -173,9 +174,6 @@ func _water(scale_factor: float) -> ShaderMaterial:
 	return mat
 
 func _quay(at: Vector3, size: Vector2) -> void:
-	var ocean := PlaneMesh.new()
-	ocean.size = Vector2(1300,1300)
-	_surface(ocean, Vector3.DOWN * 1.2, _water(52))
 	var floor_mesh := PlaneMesh.new()
 	floor_mesh.size = size
 	var paving := ShaderMaterial.new()
@@ -195,11 +193,20 @@ func _quay(at: Vector3, size: Vector2) -> void:
 			var axis_x := axis == 0
 			var width := size.x if axis_x else size.y
 			var center: Vector3 = at + (Vector3.BACK * size.y if axis_x else Vector3.RIGHT * size.x) * side / 2
-			var edge := BoxMesh.new()
-			edge.size = Vector3(width, 2.6, .38) if axis_x else Vector3(.38, 2.6, width)
-			_surface(edge, center + Vector3.DOWN * .76, wall)
+			var along := Vector3.RIGHT if axis_x else Vector3.BACK
+			var opening := 0.0 if axis_x else -at.z
+			var spans := [Vector2(-width/2,opening-6),Vector2(opening+6,width/2)]
+			if axis_x and side == -1:
+				spans = [Vector2(-width/2,width/2)]
+			for span in spans:
+				var edge := BoxMesh.new()
+				var length: float = span.y-span.x
+				edge.size = Vector3(length,2.6,.38) if axis_x else Vector3(.38,2.6,length)
+				_surface(edge, center + along*(span.x+span.y)/2 + Vector3.DOWN*.76, wall)
 			for j in 8:
 				var point := center + (Vector3.RIGHT if axis_x else Vector3.BACK) * width * (j / 8.0 - .5)
+				if axis_x and side == 1 and j == 4:
+					continue
 				_place("lampiao", point, 0 if axis_x else 90).scale = Vector3.ONE * .78
 
 func _fountain(at: Vector3) -> void:

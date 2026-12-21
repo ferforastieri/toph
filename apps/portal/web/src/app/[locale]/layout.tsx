@@ -37,9 +37,9 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
     formatDetection: { telephone: false, email: false, address: false },
     icons: {
       icon: [
-        { url: "/icons/favicon-transparent-48.png", type: "image/png", sizes: "48x48" },
+        { url: "/icons/tab-48.png", type: "image/png", sizes: "48x48" },
       ],
-      apple: [{ url: "/icons/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
+      apple: [{ url: "/icons/touch-180.png", type: "image/png", sizes: "180x180" }],
     },
     appleWebApp: { capable: true, title: siteConfig.name, statusBarStyle: "black-translucent" },
     verification: { google: process.env.GOOGLE_SITE_VERIFICATION },

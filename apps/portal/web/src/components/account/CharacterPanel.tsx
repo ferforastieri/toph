@@ -8,7 +8,7 @@ import { useDeleteCharacter } from "@/app/api/_react-query/characters/delete-cha
 import { useCharacters, type Character } from "@/app/api/_react-query/characters/get-characters";
 import { useRestoreCharacter } from "@/app/api/_react-query/characters/restore-character";
 import { ApiError } from "@/app/api/_react-query/http";
-import { PrestigeBadge } from "@/components/game/PrestigeBadge";
+import { CharacterHud } from "@/components/game/CharacterHud";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -71,9 +71,9 @@ export function CharacterPanel({ enabled }: { enabled: boolean }) {
       {message && <Alert className="mb-5" kind={message.kind} role="status">{message.text}</Alert>}
       <div className="grid grid-cols-2 gap-4 max-[900px]:grid-cols-1">
         {values.map(character => (
-          <article className={`jade-card relative grid min-h-[280px] grid-cols-[76px_1fr] content-start gap-5 px-3 py-3 drop-shadow-[0_18px_28px_rgba(3,27,22,.3)] max-[620px]:grid-cols-[62px_1fr] max-[620px]:px-0 max-[620px]:py-2 ${character.deletionScheduledAt ? "opacity-75" : ""}`} key={character.id}>
-            <PrestigeBadge classId={character.archetype} className="size-[76px] max-[620px]:size-[64px]" level={character.level} />
-            <div><p className="mb-1 text-xs uppercase tracking-[.14em] text-ancient-gold">{classes[character.archetype] ?? character.archetype} · {t("level", { level: character.level })}</p><h3 className="mb-1 font-display text-3xl font-medium">{character.name}</h3><p className="text-xs text-mist">{t("createdAt", { date: formatDate(character.createdAt) })}</p></div>
+          <article className={`jade-card hud-frame relative grid min-w-0 grid-cols-1 content-start gap-3 self-start px-3 py-3 max-[620px]:px-0 ${character.deletionScheduledAt ? "opacity-75" : ""}`} key={character.id}>
+            <CharacterHud hero={character} />
+            <p className="text-center text-sm text-mist">{t("createdAt", { date: formatDate(character.createdAt) })}</p>
             {character.deletionScheduledAt ? (
               <div className="col-span-full mt-4 flex items-center justify-between gap-5 border-t border-moonsteel/20 pt-4 max-[620px]:flex-col max-[620px]:items-start">
                 <p className="text-sm text-[#d49ba0]">{t("blocked", { date: formatDate(character.deletionScheduledAt) })}</p>
@@ -91,7 +91,7 @@ export function CharacterPanel({ enabled }: { enabled: boolean }) {
           </article>
         ))}
         {values.length < 4 && (
-          <article className="jade-card relative min-h-[280px] px-3 py-3 drop-shadow-[0_18px_28px_rgba(3,27,22,.3)] max-[620px]:px-0 max-[620px]:py-2">
+          <article className="jade-card hud-frame relative min-h-[280px] px-3 py-3 max-[620px]:px-0 max-[620px]:py-2">
             <p className="mb-1 text-xs uppercase tracking-[.14em] text-ancient-gold">{t("newTraveler")}</p><h3 className="font-display text-3xl font-medium">{t("prepareStory")}</h3>
             <form className="mt-5 grid gap-3.5" onSubmit={createCharacter}>
               <label className={labelClass}>{t("name")}<Input name="name" minLength={3} maxLength={24} pattern="[A-Za-zÀ-ÿ0-9]+" required /></label>

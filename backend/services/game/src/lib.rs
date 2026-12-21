@@ -189,6 +189,8 @@ async fn handle_socket(mut socket: WebSocket, state: GameState) {
                                 archetype: character.archetype.clone(),
                                 gender: character.gender.clone(),
                                 level: character.level,
+                                hp_percent: character.hp_percent,
+                                mana_percent: character.mana_percent,
                                 created_at: character.created_at.clone(),
                                 deletion_scheduled_at: character.deletion_scheduled_at.clone(),
                             })

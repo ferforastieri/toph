@@ -48,7 +48,7 @@ async fn setup() -> (GameConfig, Store, u16, String, String) {
         created_at.clone(),
     );
     assert!(store.create_account(&account).await.unwrap());
-    let character = Character::new(
+    let mut character = Character::new(
         "char-1".into(),
         777,
         "Asta",
@@ -56,6 +56,8 @@ async fn setup() -> (GameConfig, Store, u16, String, String) {
         "female",
         created_at,
     );
+    character.hp_percent = 63;
+    character.mana_percent = 0;
     store.create_character(&character).await.unwrap();
     let config = GameConfig::test(surreal);
     let (persistence_tx, persistence_rx) = tokio::sync::mpsc::unbounded_channel();
@@ -95,6 +97,8 @@ async fn websocket_authenticates_enters_move_and_persists() {
             assert_eq!(account_id, 777);
             assert_eq!(user_name, "Toph");
             assert_eq!(characters.len(), 1);
+            assert_eq!(characters[0].hp_percent, 63);
+            assert_eq!(characters[0].mana_percent, 0);
         }
         other => panic!("expected Authenticated, got {other:?}"),
     }

@@ -1,7 +1,7 @@
 {
   "Metadata": {
     "siteDescription": "Portal oficial de Toph, un MMORPG de fantasía. Conoce las clases y los reinos, crea tu cuenta y sigue el desarrollo.",
-    "socialAlt": "Toph: un aventurero alado contempla la ciudadela de los reinos",
+    "socialAlt": "Toph · Plaza de Solmar",
     "homeTitle": "Toph - El cielo no es el límite",
     "gameTitle": "Sobre el juego",
     "gameDescription": "Conoce el mundo, las clases y la reconstrucción de Toph, un MMORPG de fantasía creado para aventuras compartidas.",
@@ -73,7 +73,6 @@
     "newsTitle": "Noticias",
     "followCommunity": "Seguir a la comunidad",
     "discover": "Descubrir",
-    "newsImageAlt": "Aventureros reunidos ante el portal de una ciudadela de Toph",
     "news1Category": "Diario de reconstrucción",
     "news1Title": "El Salón de los Ocho recibe una progresión completa hasta el nivel 110.",
     "news1Description": "Clases, niveles y materiales de prestigio ahora cuentan una sola historia visual, del Bronce a la Miriamita.",
@@ -98,7 +97,7 @@
     "pillar2Text": "Cada clase propone su propio ritmo de combate, función de grupo e identidad visual, registrada en un blasón que evoluciona con el personaje.",
     "pillar3Title": "Aventuras por los cielos",
     "pillar3Text": "Monturas, fellows y regiones suspendidas forman parte de la identidad preservada mientras cliente y servidores se reconstruyen con tecnología propia.",
-    "imageAlt": "La ciudadela de Toph sobre las nubes",
+    "imageAlt": "La plaza de Solmar con la fuente y el acueducto",
     "reconstructionKicker": "Una reconstrucción jugable",
     "reconstructionTitle": "Cada sistema vuelve como parte de una aventura completa.",
     "accessTitle": "Acceso",
@@ -202,15 +201,18 @@
     "level": "Nivel {level}",
     "create": "Crear personaje para jugar",
     "maintenance": "Todos los reinos están en mantenimiento.",
-    "loading": "Cargando Solmar…",
+    "health": "Vida",
+    "map": "Mapa del mundo",
+    "mana": "Maná",
+    "loading": "Cargando Toph…",
     "joining": "Entrando al reino…",
     "error": "No se pudo mantener la conexión con el juego. Inténtalo de nuevo o vuelve a tu cuenta para elegir otro personaje.",
     "unsupported": "Para explorar Solmar, abre el juego en un navegador con WebGL 2 y aceleración gráfica.",
     "retry": "Reintentar",
     "exit": "Volver a la cuenta",
-    "canvas": "Toph · Solmar en 3D",
+    "canvas": "Toph · Mundo en 3D",
     "controls": "Controles",
-    "instructions": "Usa WASD o las flechas para caminar. Arrastra para girar la cámara o pulsa Q y E. La rueda del ratón ajusta la distancia. En pantallas táctiles, desliza a la izquierda para moverte y a la derecha para mirar."
+    "instructions": "Usa WASD o las flechas para caminar. Arrastra para girar la cámara o pulsa Q y E. La rueda del ratón ajusta la distancia. En pantallas táctiles, desliza a la izquierda para moverte y a la derecha para mirar. Pulsa M o toca el minimapa para abrir el mapa del mundo."
   },
   "Client": {
     "loading": "Abriendo el área del jugador...",

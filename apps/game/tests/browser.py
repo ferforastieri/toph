@@ -32,6 +32,20 @@ def exercise(context, screenshot):
     page.click("#personagens button[type=submit]")
     hero = page.locator("[name=character]").input_value()
 
+    def check_hud(in_game=False):
+        panel = page.locator("[data-player-hud]" if in_game else ".character-hud")
+        panel.wait_for()
+        assert panel.locator("h3").text_content() == name
+        assert panel.locator("img").first.get_attribute("src").endswith("/bronze/archer.png")
+        if in_game:
+            assert panel.get_attribute("data-level") == "1"
+            assert page.locator("main .jade-card, main .toph-button, main .character-hud").count() == 0
+        for label in ("Vida", "Mana"):
+            assert panel.get_by_role("meter", name=label).get_attribute("aria-valuenow") == "100"
+        assert panel.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
+
+    check_hud()
+
     def position(frame):
         return next((p["y"] for p in json.loads(frame).get("players", [])
                      if p["characterId"] == hero), None)
@@ -51,6 +65,7 @@ def exercise(context, screenshot):
         socket = connection.value
         page.wait_for_selector("#toph-game")
         page.wait_for_selector("main:has(canvas) section", state="hidden")
+        check_hud(in_game=True)
         assert len(entries) == 1
         return socket, entries[0]
 
@@ -60,6 +75,16 @@ def exercise(context, screenshot):
     if screenshot:
         page.mouse.move(1, 799)
         page.screenshot(path=screenshot)
+    page.keyboard.press("m")
+    page.locator("[data-player-hud]").wait_for(state="hidden")
+    page.keyboard.press("Escape")
+    check_hud(in_game=True)
+    world_map = page.get_by_role("button", name="Mapa do mundo")
+    world_map.click()
+    page.locator("[data-player-hud]").wait_for(state="hidden")
+    world_map.click()
+    check_hud(in_game=True)
+    print("Account and in-game gauges, class crest and world map verified")
     # Wait on the authoritative position, even on a slow software renderer.
     with socket.expect_event("framereceived", lambda frame: (position(frame) or 0) < -17.6):
         page.keyboard.down("w")
@@ -73,9 +98,15 @@ def exercise(context, screenshot):
     page.reload()
     page.wait_for_selector("main:has(canvas) [role=alert]")
     canvas = page.locator("#toph-game").element_handle()
-    _, restored = join(lambda: page.click("main:has(canvas) section button"))
+    socket, restored = join(lambda: page.click("main:has(canvas) section button"))
     assert canvas.evaluate("node => node === document.querySelector('#toph-game')")
     assert restored == position(stopped)
+    # Cross the southern bridge past the former world boundary.
+    with socket.expect_event("framereceived", lambda frame: (position(frame) or 0) > 135):
+        page.keyboard.down("s")
+    with socket.expect_event("framesent", lambda frame: json.loads(frame).get("dy") == 0):
+        page.keyboard.up("s")
+    print("Crossed the bridge towards Maréa")
     page.click("main:has(canvas) a")
     page.wait_for_url("**/pt/conta")
     assert not errors, f"Client errors: {errors[:5]}"

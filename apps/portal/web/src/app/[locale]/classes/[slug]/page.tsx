@@ -101,7 +101,7 @@ export default async function ClassPage({ params }: Props) {
           <ClassCrestEvolution classId={gameClass.id} />
         </section>
 
-        <nav className="grid grid-cols-2 border-y border-[#9c8755] bg-[linear-gradient(rgba(9,13,15,.72),rgba(9,13,15,.82)),url('/media/portal-hero-v3.png')] bg-cover bg-center text-[#edf1e7]" aria-label={t("otherAria")}>
+        <nav className="grid grid-cols-2 border-y border-[#9c8755] bg-[linear-gradient(rgba(9,13,15,.72),rgba(9,13,15,.82)),url('/media/landing/solmar.webp')] bg-cover bg-center text-[#edf1e7]" aria-label={t("otherAria")}>
           <Link className="border-r border-[#9c8755] px-8 py-12 text-left focus-visible:bg-black/20 max-[600px]:px-4" href={classHref(previous.slug)}><span className="text-xs uppercase tracking-[.16em] text-[#d6bd78]">← {t("previous")}</span><strong className="mt-2 block font-toph text-[clamp(1.8rem,4vw,3.5rem)]">{field(previous.id, "name")}</strong></Link>
           <Link className="px-8 py-12 text-right focus-visible:bg-black/20 max-[600px]:px-4" href={classHref(next.slug)}><span className="text-xs uppercase tracking-[.16em] text-[#d6bd78]">{t("next")} →</span><strong className="mt-2 block font-toph text-[clamp(1.8rem,4vw,3.5rem)]">{field(next.id, "name")}</strong></Link>
         </nav>

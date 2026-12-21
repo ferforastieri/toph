@@ -148,7 +148,7 @@ export function WaterSurface({ className, overlay = false, fixed = false }: { cl
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([4,29,25,255]));
     let imageAspect = 1.5;
     const image = new Image();
-    image.src = "/media/portal-hero-v3.png";
+    image.src = "/media/landing/solmar.webp";
     image.onload = () => { imageAspect = image.naturalWidth / image.naturalHeight; gl.bindTexture(gl.TEXTURE_2D, imageTexture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); };
 
     const positionLocation = new Map<WebGLProgram, number>();
