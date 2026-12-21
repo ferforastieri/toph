@@ -21,10 +21,10 @@ cores próprias dos materiais de prestígio, da vida, da mana e dos alertas.
 
 ## Tipografia
 
-- Família única: **Alegreya** (`public/fonts/alegreya.ttf`), via
-  `--font-display` e `--font-toph`.
-- Títulos grandes do jogo usam `font-toph` com `clamp()` e `line-height`
-  apertado; textos corridos usam a mesma família em corpo legível.
+- **Cinzel** (`--font-display`) nos títulos principais, nas placas e na
+  navegação. Use `text-wrap: balance` para títulos com mais de uma linha.
+- **Crimson Pro** (`--font-toph`) nos textos corridos, formulários e fichas.
+  As duas famílias são fontes variáveis locais em `public/fonts/` (WOFF2).
 
 ## Classes de componente
 
@@ -39,6 +39,7 @@ cores próprias dos materiais de prestígio, da vida, da mana e dos alertas.
 | `toph-choice` | seleção de classe, gênero, personagem, idioma ou aba |
 | `toph-range` | controle `Range`, com indicador de jade e valor preenchido |
 | `toph-nav-menu`, `toph-nav-dropdown` | navegação principal |
+| `toph-account-links` | país e acesso à conta sob as ações da página inicial e no rodapé |
 | `toph-mobile-nav`, `toph-mobile-sheet` | navegação mobile |
 | `toph-scene-classes`, `toph-scene-citadel` | cenas de fundo temáticas |
 | `jade-cursor` | cursor jade customizado em telas com hover |
@@ -66,7 +67,9 @@ As fontes editáveis são SVGs ou vetores nos próprios componentes.
   silhueta de cada peça mesmo nas miniaturas.
 - `LevelNumber` desenha os dez algarismos do nível na página de classes, na
   ficha e na HUD. Em `PrestigeBadge`, `prestige/plaque.svg` fica sobre o
-  brasão e sob o número. O texto numérico continua disponível ao leitor de tela.
+  brasão e sob o número. Centralize pela largura dos algarismos e pelo eixo
+  da placa (82% da altura; 86,9% nas miniaturas com a placa ampliada).
+  O texto numérico continua disponível ao leitor de tela.
 - `hud/`: `CharacterHud` na conta; na sessão Web, `PlayerHud` e `FieldTools`
   usam desenho próprio. Bússola e mapas ficam em `apps/game/client/atlas/`.
 - `landing/`: fundos exclusivamente de capturas do jogo no Godot, sem HUD.

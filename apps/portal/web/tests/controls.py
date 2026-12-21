@@ -17,8 +17,37 @@ def check_width(page):
             }"""), element.inner_text()
 
 
+def check_level_positions(page):
+    # Measure the painted paths; the SVG viewport can be centred while the number isn't.
+    assert page.locator(".prestige-badge").evaluate_all("""badges => badges.every(badge => {
+        const plate = badge.getBoundingClientRect();
+        const paths = [...badge.querySelectorAll('.level-number g > path:first-child')];
+        const bounds = paths.map(path => path.getBoundingClientRect());
+        const left = Math.min(...bounds.map(b => b.left));
+        const right = Math.max(...bounds.map(b => b.right));
+        const top = Math.min(...bounds.map(b => b.top));
+        const bottom = Math.max(...bounds.map(b => b.bottom));
+        const centreY = plate.width < 125 ? .869 : .82;
+        return paths.length === badge.dataset.level.length &&
+               Math.abs((left + right) / 2 - plate.left - plate.width / 2) < 1 &&
+               Math.abs((top + bottom) / 2 - plate.top - plate.height * centreY) < 1;
+    })""")
+
+
 def exercise(page):
     page.goto("/pt", wait_until="networkidle")
+    account = page.locator("#inicio .toph-account-links")
+    assert account.evaluate("el => el.getBoundingClientRect().top >= document.querySelector('#inicio .toph-button').getBoundingClientRect().bottom")
+    expect(account.locator(':scope > a[href="/pt/entrar"]')).to_be_visible()
+    expect(account.locator(':scope > a[href="/pt/criar-conta"]')).to_be_visible()
+    picker = account.get_by_role("button")
+    picker.press("Enter")
+    expect(picker).to_have_attribute("aria-expanded", "true")
+    picker.press("Tab")
+    expect(account.locator('[aria-current="page"]')).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(picker).to_be_focused()
+    expect(picker).to_have_attribute("aria-expanded", "false")
     choices = page.locator("#classes [aria-pressed]")
     expect(choices).to_have_count(8)
     for choice in choices.all():
@@ -36,6 +65,7 @@ def exercise(page):
         level.press("ArrowRight")
         expect(level).to_have_value("1")
         expect(page.locator('.prestige-ritual__reveal [data-level="1"]')).to_be_visible()
+        check_level_positions(page)
         core = page.locator(".prestige-ritual__reveal .crest-core")
         tint = "e => getComputedStyle(e, '::after').backgroundImage"
         bronze = core.evaluate(tint)
@@ -43,6 +73,7 @@ def exercise(page):
         expect(level).to_have_value("110")
         expect(page.locator('.prestige-ritual__reveal [data-level="110"]')).to_be_visible()
         assert bronze != "none" and core.evaluate(tint) not in ("none", bronze)
+        check_level_positions(page)
         check_width(page)
 
     page.route("**/api/account", lambda r: r.fulfill(json={

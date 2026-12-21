@@ -82,22 +82,22 @@ export function PrestigeEvolution() {
               <div className="prestige-ritual__gate absolute size-[76%] rounded-full" style={{ boxShadow: `0 0 65px color-mix(in srgb, ${tier.color}, transparent 55%)` }} aria-hidden="true" />
               <div className="prestige-ritual__reveal relative z-10 grid w-full place-items-center" key={`${classId}-${tier.id}`}>
                 <span className="prestige-ritual__beam absolute inset-y-[8%] left-1/2 w-[18%] -translate-x-1/2" aria-hidden="true" />
-                <PrestigeBadge classId={classId} className="w-full drop-shadow-[0_24px_28px_rgba(1,13,11,.65)]" level={level} selected interpolate={false} priority />
+                <PrestigeBadge classId={classId} className="w-full" level={level} selected interpolate={false} priority />
               </div>
             </div>
             <Link className={`${buttonStyles("ghost")} -mt-2`} href={classHref(classesT(`slugs.${classId}`))}>{classesT("meet")}</Link>
           </div>
           <div className="w-full text-left max-[900px]:mx-auto max-[900px]:max-w-[460px] max-[900px]:text-center">
           <p className="font-toph text-[.65rem] font-semibold uppercase tracking-[.18em] text-[#a8f2c4]">{classesT(`items.${classId}.role`)}</p>
-          <h3 className="mt-2 font-toph text-[clamp(2.5rem,4.5vw,4.5rem)] leading-[.9] text-[#f4efdc]">{className(classId)}</h3>
-          <p className="mt-3 text-sm font-medium leading-6 text-[#eef2e9]">{classesT(`items.${classId}.epithet`)}</p>
+          <h3 className="mt-2 font-display text-[clamp(2rem,3.7vw,3.5rem)] font-medium leading-none text-[#f4efdc]">{className(classId)}</h3>
+          <p className="mt-3 font-medium leading-6 text-[#eef2e9]">{classesT(`items.${classId}.epithet`)}</p>
           <div className="mt-5 max-[900px]:text-center">
-            <LevelNumber className="flex h-[clamp(3rem,6vw,5rem)] drop-shadow-md max-[900px]:justify-center" value={level} />
+            <LevelNumber className="flex h-[clamp(3rem,6vw,5rem)] max-[900px]:justify-center" value={level} />
           </div>
           <p className="mt-6 text-xs uppercase tracking-[.18em] text-jade-light">{prestigeT(`tiers.${tier.id}.stage`)}</p>
           <h4 className="mt-1 text-[clamp(2rem,3.5vw,3.5rem)] leading-none text-[#f4efdc]">{tierName(tier.id)}</h4>
-          <p className="mt-4 max-w-[460px] text-sm font-medium leading-6 text-[#f0f3ea] max-[900px]:mx-auto">{prestigeT(`tiers.${tier.id}.description`)}</p>
-          <p className="mt-5 text-sm text-[#d7e5dc]">{nextTier ? classesT("nextCrest", { name: tierName(nextTier.id), level: nextTier.level }) : classesT("finalCrest")}</p>
+          <p className="mt-4 max-w-[460px] font-medium leading-6 text-[#f0f3ea] max-[900px]:mx-auto">{prestigeT(`tiers.${tier.id}.description`)}</p>
+          <p className="mt-5 text-[#d7e5dc]">{nextTier ? classesT("nextCrest", { name: tierName(nextTier.id), level: nextTier.level }) : classesT("finalCrest")}</p>
           <div className="mt-6 flex flex-wrap items-center gap-3 max-[720px]:justify-center max-[520px]:flex-col">
             <label className="grid min-w-[240px] gap-2 text-[.65rem] font-semibold uppercase tracking-[.12em] text-[#edf3eb] max-[520px]:w-full">
               {classesT("chooseLevel")}

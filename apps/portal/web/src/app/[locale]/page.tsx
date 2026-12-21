@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { AccountLinks } from "@/components/layout/AccountLinks";
 import { PrestigeEvolution } from "@/components/game/PrestigeEvolution";
 import { buttonStyles } from "@/components/ui/Button";
 import { SectionTitlePlaque } from "@/components/ui/SectionTitlePlaque";
@@ -17,6 +18,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: "Home" });
+  const nav = await getTranslations({ locale, namespace: "Navigation" });
   const metadata = await getTranslations({ locale, namespace: "Metadata" });
   const description = metadata("siteDescription");
   const structuredData = [
@@ -34,21 +36,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_50%_43%,#031f1a52,transparent_43%,#01251ddd_100%),linear-gradient(180deg,#00271d70,transparent_35%,#02261de6_100%)]" aria-hidden="true" />
         <SiteHeader />
 
-        <div className="relative flex w-[min(920px,calc(100%-32px))] flex-col items-center pb-24 pt-48 text-center max-[900px]:pt-24 max-[700px]:pb-8">
-          <p className="mb-3 font-toph text-[clamp(.74rem,1.3vw,.92rem)] font-bold uppercase tracking-[.32em] text-[#cbffdb] [text-shadow:0_2px_4px_#031b16,0_0_8px_#031b16]">{t("kicker")}</p>
-          <Image className="h-auto w-[min(600px,90vw,70svh)]" src="/media/branding/toph.svg" alt="Toph" width={1200} height={480} preload />
-          <h1 id="hero-title" className="mt-5 font-toph text-[clamp(2.3rem,5.2vw,5.2rem)] font-semibold leading-none text-[#f6f1d9] [text-shadow:0_4px_3px_#04271f,0_0_22px_#04271f]">{t("title")}</h1>
-          <p className="mt-7 max-w-[650px] text-[clamp(1rem,1.6vw,1.25rem)] font-medium leading-8 text-[#f3f5eb] [text-shadow:0_1px_3px_#031b16,0_0_7px_#031b16,0_0_12px_#031b16]">{t("description")}</p>
-          <div className="mt-9 grid w-[min(900px,100%)] grid-cols-3 gap-3 max-[760px]:w-full max-[760px]:grid-cols-1">
+        <div className="toph-intro relative flex w-[min(1000px,calc(100%-32px))] flex-col items-center text-center">
+          <p className="mb-3 font-display text-[clamp(.72rem,1.2vw,.9rem)] font-bold uppercase tracking-[.28em] text-[#cbffdb] [text-shadow:0_2px_4px_#031b16,0_0_8px_#031b16]">{t("kicker")}</p>
+          <Image className="toph-wordmark h-auto" src="/media/branding/toph.svg" alt="Toph" width={1200} height={480} preload unoptimized />
+          <h1 id="hero-title" className="mt-(--intro-gap) text-balance font-display text-[clamp(1.95rem,min(5vw,8svh),4.25rem)] font-semibold leading-[1.1] tracking-[.015em] text-[#fff3d0] [text-shadow:0_2px_2px_#291808,0_4px_8px_#031b16,0_0_22px_#04271f]">{t("title")}</h1>
+          <p className="mt-(--intro-gap) max-w-[640px] text-balance text-[clamp(1.125rem,1.65vw,1.4rem)] font-medium leading-[1.45] text-[#f3f5eb] [text-shadow:0_1px_3px_#031b16,0_0_7px_#031b16,0_0_12px_#031b16]">{t("description")}</p>
+          <div className="mt-[calc(var(--intro-gap)+8px)] grid w-[min(660px,100%)] grid-cols-2 gap-4 max-[640px]:max-w-[340px] max-[640px]:grid-cols-1 max-[640px]:gap-1">
             <a className={`${buttonStyles("primary", true)} w-full`} style={{ minWidth: 0 }} href="#classes">{t("meetClasses")}</a>
-            <Link className={`${buttonStyles("secondary", true)} w-full`} style={{ minWidth: 0 }} href={routes.download}>Download</Link>
-            <Link className={`${buttonStyles("ghost", true)} w-full`} style={{ minWidth: 0 }} href={routes.register}>{t("createAccount")}</Link>
+            <Link className={`${buttonStyles("secondary", true)} w-full`} style={{ minWidth: 0 }} href={routes.download}>{nav("download")}</Link>
           </div>
-          <a className="mt-6 hidden place-items-center gap-1 font-toph text-[.62rem] uppercase tracking-[.2em] text-[#d7e6d7] max-[700px]:grid" href="#classes">
-            {t("choosePath")}<span className="text-xl text-[#72d99c]">↓</span>
-          </a>
+          <AccountLinks />
         </div>
-        <a className="absolute bottom-6 left-1/2 grid -translate-x-1/2 place-items-center gap-1 font-toph text-[.62rem] uppercase tracking-[.2em] text-[#d7e6d7] max-[700px]:hidden" href="#classes">
+        <a className="absolute bottom-[clamp(8px,calc(10svh-64px),24px)] left-1/2 grid -translate-x-1/2 place-items-center gap-1 font-display text-[.65rem] uppercase tracking-[.16em] text-[#d7e6d7]" href="#classes">
           {t("choosePath")}<span className="text-xl text-[#72d99c]">↓</span>
         </a>
       </section>

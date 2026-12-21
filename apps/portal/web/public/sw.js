@@ -1,4 +1,4 @@
-const CACHE_NAME = "toph-pwa-v6";
+const CACHE_NAME = "toph-pwa-v7";
 const PRECACHE_URLS = [
   "/pt/sem-conexao",
   "/en/offline",
@@ -11,7 +11,8 @@ const PRECACHE_URLS = [
   "/media/controls/wing.svg",
   "/media/controls/wing-mask.svg",
   "/media/landing/solmar.webp",
-  "/fonts/alegreya.ttf",
+  "/fonts/crimson-pro.woff2",
+  "/fonts/cinzel.woff2",
 ];
 
 self.addEventListener("install", event => {

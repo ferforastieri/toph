@@ -1,9 +1,16 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Alegreya";
-  src: url("/fonts/alegreya.ttf") format("truetype");
+  font-family: "Crimson Pro";
+  src: url("/fonts/crimson-pro.woff2") format("woff2");
   font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("/fonts/cinzel.woff2") format("woff2");
   font-weight: 400 900;
   font-display: swap;
 }
@@ -17,8 +24,8 @@
   --color-emerald-deep: #004535;
   --color-ancient-gold: #e6c383;
   --color-danger: #a34247;
-  --font-display: "Alegreya";
-  --font-toph: "Alegreya";
+  --font-display: "Cinzel", Georgia, serif;
+  --font-toph: "Crimson Pro", Georgia, serif;
   --animate-hero-arrival: hero-arrival 2.2s cubic-bezier(.2,.7,.2,1) both;
 }
 
@@ -43,7 +50,7 @@
     margin: 0;
     background: var(--color-abyss);
     color: var(--color-moonsteel);
-    font-family: "Alegreya";
+    font-family: var(--font-toph);
     -webkit-font-smoothing: antialiased;
   }
   button, input, select, textarea { font: inherit; }
@@ -157,10 +164,12 @@
   }
 
   .toph-page-heading {
-    font-family: var(--font-toph);
-    font-size: clamp(2.5rem, 4.8vw, 4.75rem);
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.1vw, 4rem);
     font-weight: 600;
-    line-height: .88;
+    line-height: 1.1;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
     color: #f5f0dc;
     text-shadow: 0 4px 16px rgb(3 18 16 / 72%);
   }
@@ -443,11 +452,68 @@
   }
   .toph-button:is(:disabled,[aria-disabled="true"])::after { filter: grayscale(.8); opacity: .75; }
 
+  .toph-account-links {
+    --space: clamp(10px, 1.7vw, 24px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space);
+    color: #fff2cd;
+    font: 600 clamp(.72rem, 1vw, .94rem)/1.25 var(--font-display);
+    letter-spacing: .065em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 3px #001b16, 0 0 8px #001b16;
+  }
+  .toph-account-links > a {
+    position: relative;
+    display: grid;
+    min-height: 44px;
+    place-items: center;
+    margin-left: var(--space);
+    text-wrap: balance;
+    text-align: center;
+  }
+  .toph-account-links > a::before {
+    content: "";
+    position: absolute;
+    right: calc(100% + var(--space) - 3px);
+    width: 7px;
+    height: 7px;
+    rotate: 45deg;
+    border: 1px solid var(--color-ancient-gold);
+    background: linear-gradient(135deg, var(--color-jade-light), #008166 50%, #003c35 51%);
+  }
+  .toph-account-links :is(button,a):is(:hover,:focus-visible) {
+    color: var(--color-jade-light);
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+  .toph-intro {
+    --intro-gap: clamp(8px, 5svh - 25px, 20px);
+    padding-block: clamp(146px, 20svh, 192px) clamp(68px, 15svh - 39px, 96px);
+  }
+  .toph-wordmark { width: min(600px, 90vw, clamp(300px, 110svh - 360px, 600px)); }
+  @media (max-width: 900px) {
+    .toph-intro { padding-top: 88px; }
+  }
+  #inicio .toph-account-links { margin-top: calc(var(--intro-gap) * .8); }
+  #inicio .toph-account-links::before, #inicio .toph-account-links::after {
+    content: "";
+    width: clamp(0px, 10vw, 110px);
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--color-ancient-gold));
+  }
+  #inicio .toph-account-links::after { rotate: 180deg; }
+  @media (max-width: 600px) {
+    #inicio .toph-account-links::before, #inicio .toph-account-links::after { display: none; }
+    .toph-account-links { letter-spacing: .035em; }
+  }
   .toph-nav-item {
     --enamel: linear-gradient(#0c8769 11%, #04533e 30%, #003d30 49%, #003126 51%, #012620 75%, #007b5e 90%);
     color: #fff5da;
-    font-weight: 600;
-    font-size: clamp(.74rem, .92vw, .86rem);
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: clamp(.68rem, .9vw, .84rem);
     line-height: 1.15;
     letter-spacing: .05em;
     text-transform: uppercase;
@@ -694,21 +760,26 @@
     to { opacity: 1; filter: brightness(1) saturate(1); transform: translateY(0) scale(1); }
   }
 
+  .level-number {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+  }
   .prestige-badge__plate { background: url("/media/prestige/plaque.svg") center / contain no-repeat; }
   .prestige-badge__level {
     position: absolute;
-    top: 82.5%;
-    left: 50%;
-    translate: -50% -50%;
-    height: 10%;
-    width: 31%;
-    display: flex;
-    justify-content: center;
-    filter: drop-shadow(0 1px 1px #000);
+    /* Centre of the curved inset: (200, 328) on the 400-unit plate. */
+    inset: 76.75% 35% 12.75%;
+  }
+  .prestige-badge__level .level-number {
+    width: 100%;
   }
   @container (width < 125px) {
     .prestige-badge__plate { background-size: 135%; background-position: 50% 68%; }
-    .prestige-badge__level { top: 87.5%; height: 15%; width: 38%; }
+    .prestige-badge__level { inset: 79.4% 30% 5.6%; }
+    .level-number path:first-child { fill: #fff2bd; stroke-width: 3; }
+    .level-number path + path { display: none; }
   }
 
   .prestige-ritual__gate {

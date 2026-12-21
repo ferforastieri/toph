@@ -32,7 +32,7 @@ export function PrestigeBadge({ classId, level, selected = false, interpolate = 
       aria-label={`${prestigeT(`tiers.${tier.id}.name`)}, ${classesT("level", { level: normalizedLevel })}`}
     >
       <ClassCrest classId={classId} tier={visibleTier.id} selected={selected} priority={priority}
-        className="absolute inset-0 size-full brightness-[var(--crest-light)]" />
+        className={`absolute inset-0 size-full ${initialBrightness < 1 ? "brightness-[var(--crest-light)]" : ""}`} />
       {interpolate && blend.to.id !== blend.from.id && (
         <ClassCrest classId={classId} tier={blend.to.id} selected={selected}
           className="absolute inset-0 size-full" opacity={blend.progress} />

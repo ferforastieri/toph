@@ -2,6 +2,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { routes } from "@/i18n/routing";
+import { AccountLinks } from "./AccountLinks";
 
 type SocialNetwork = "Discord" | "YouTube" | "Instagram" | "X";
 
@@ -28,7 +29,7 @@ export function SiteFooter() {
   const footerLink = "text-[#c8d8cc] hover:text-[#8fe2b0] focus-visible:text-white";
 
   return (
-    <footer className="relative isolate w-full overflow-hidden border-t border-[#9c824b] bg-[#031815] px-6 py-7 max-[700px]:px-4 max-[700px]:py-8">
+    <footer className="relative isolate w-full border-t border-[#9c824b] bg-[#031815] px-6 py-7 max-[700px]:px-4 max-[700px]:py-8">
       <div className="absolute inset-x-0 top-0 -z-10 h-28 bg-[radial-gradient(ellipse_at_50%_0%,rgba(40,185,111,.18),transparent_70%)]" aria-hidden="true" />
       <span className="absolute left-1/2 top-0 h-px w-[min(900px,88vw)] -translate-x-1/2 bg-gradient-to-r from-transparent via-[#d1b36f] to-transparent" aria-hidden="true" />
 
@@ -54,7 +55,7 @@ export function SiteFooter() {
       <div className="mx-auto mt-5 flex w-[min(1220px,100%)] items-center justify-between gap-5 border-t border-[#315548]/80 pt-4 text-[.58rem] uppercase tracking-[.1em] text-[#718b7e] max-[700px]:flex-col max-[700px]:gap-2 max-[700px]:text-center">
         <p>© {new Date().getFullYear()} Toph</p>
         <p>{t("reconstruction")}</p>
-        <div className="flex gap-4"><Link className={footerLink} href={routes.login}>{nav("login")}</Link><Link className={footerLink} href={routes.register}>{nav("register")}</Link></div>
+        <AccountLinks />
       </div>
     </footer>
   );

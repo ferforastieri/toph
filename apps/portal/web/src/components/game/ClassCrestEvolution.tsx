@@ -43,14 +43,14 @@ export function ClassCrestEvolution({ classId }: Props) {
         <span className="character-showcase__ring character-showcase__ring--reverse absolute size-[88%] rounded-full border border-[#8bcba7]/35" aria-hidden="true" />
         <div className="prestige-ritual__reveal relative z-10 grid w-full max-w-[460px] place-items-center" key={tier.id}>
           <span className="prestige-ritual__beam absolute inset-y-[8%] left-1/2 w-[18%] -translate-x-1/2" aria-hidden="true" />
-          <PrestigeBadge classId={classId} className="w-full drop-shadow-[0_24px_28px_rgba(1,13,11,.65)]" level={level} selected interpolate={false} />
+          <PrestigeBadge classId={classId} className="w-full" level={level} selected interpolate={false} />
         </div>
       </div>
 
       <div className="max-[780px]:mx-auto max-[780px]:max-w-xl">
         <p className="text-xs uppercase tracking-[.18em] text-jade-light">{prestigeT(`tiers.${tier.id}.stage`)}</p>
         <div className="mt-2 flex items-end gap-5 max-[780px]:justify-center">
-          <LevelNumber className="block h-[clamp(3rem,6vw,5rem)] drop-shadow-md" value={level} />
+          <LevelNumber className="block h-[clamp(3rem,6vw,5rem)]" value={level} />
           <div className="pb-1">
             <span className="block text-[.62rem] uppercase tracking-[.18em] text-[#9be2b5]">{classesT("level", { level })}</span>
             <h3 className="mt-1 font-toph text-[clamp(2rem,4vw,3.5rem)] leading-none text-[#f4efdc]">{prestigeT(`tiers.${tier.id}.name`)}</h3>
