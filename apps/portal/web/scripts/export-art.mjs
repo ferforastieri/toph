@@ -28,6 +28,26 @@ for (const file of files.filter(path => path.endsWith(".svg"))) {
 const tiers = prestigeTiers.map(tier => tier.id);
 assert.equal(gameClassIds.length, 8);
 assert.equal(tiers.length, 11);
+
+// The frame is centred at (200,186). The level plate covers the bottom
+// of the circle, leaving a visible area centred slightly higher, at y=180.
+for (const id of gameClassIds) {
+  const alpha = await sharp(`${media}/classes/${id}.svg`).extractChannel("alpha").raw().toBuffer();
+  let left = 400, top = 400, right = 0, bottom = 0;
+  for (const [i, opacity] of alpha.entries()) {
+    if (opacity < 128) continue;
+    const x = i % 400, y = Math.floor(i / 400);
+    assert(Math.hypot(x - 200, y - 186) < 132, `${id}: touches the inner ring`);
+    left = Math.min(left, x);
+    top = Math.min(top, y);
+    right = Math.max(right, x);
+    bottom = Math.max(bottom, y);
+  }
+  assert(bottom < 290, `${id}: overlaps the level plate`);
+  assert(Math.abs((left + right) / 2 - 200) <= 6, `${id}: off centre horizontally`);
+  assert(Math.abs((top + bottom) / 2 - 180) <= 6, `${id}: off centre vertically`);
+}
+
 for (const [folder, names] of [["classes", gameClassIds], ["prestige", [...tiers, "selected", "plaque"]]]) {
   for (const name of names) {
     const svg = await readFile(`${media}/${folder}/${name}.svg`, "utf8");

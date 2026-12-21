@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 100" preserveAspectRatio="none" shape-rendering="geometricPrecision">
+  <defs>
+    <linearGradient id="gold" x2=".13" y2="1">
+      <stop stop-color="#fff6c5"/>
+      <stop offset=".16" stop-color="#e6ac54"/>
+      <stop offset=".37" stop-color="#995020"/>
+      <stop offset=".55" stop-color="#ffdb8a"/>
+      <stop offset=".67" stop-color="#fff5c7"/>
+      <stop offset=".84" stop-color="#b27234"/>
+      <stop offset="1" stop-color="#ffe8a4"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#bf813a"/>
+      <stop offset=".14" stop-color="#fff9cc"/>
+      <stop offset=".36" stop-color="#dba24d"/>
+      <stop offset=".5" stop-color="#fff2ac"/>
+      <stop offset=".64" stop-color="#dba24d"/>
+      <stop offset=".86" stop-color="#fff9cc"/>
+      <stop offset="1" stop-color="#bf813a"/>
+    </linearGradient>
+    <linearGradient id="jade" x2=".8" y2="1">
+      <stop stop-color="#bcffe8"/>
+      <stop offset=".35" stop-color="#28e8af"/>
+      <stop offset=".6" stop-color="#00745b"/>
+      <stop offset="1" stop-color="#01232b"/>
+    </linearGradient>
+    <path id="rim" d="M12 50Q31 42 39 14Q122 17 200 10Q278 17 361 14Q369 42 388 50Q374 82 349 82Q282 79 200 90Q118 79 51 82Q26 82 12 50Z"/>
+    <g id="fin" stroke-linejoin="round">
+      <path d="M3 4Q26 18 84 14Q35 17 22 49Q20 27 3 4ZM3 50Q24 45 36 25Q30 44 39 50Q27 56 22 77Q21 58 3 50ZM18 62Q32 82 94 80Q47 88 34 83Q24 78 18 62Z" fill="url(#gold)" stroke="#2d1c13" stroke-width="1.8"/>
+      <path d="M6 7Q21 17 66 15Q23 21 6 7M5 50Q25 44 34 30L23 49ZM22 68Q35 82 80 81Q36 87 22 68Z" fill="#fff1b5"/>
+      <path d="M15 16Q25 20 35 18Q26 24 23 34Q23 25 15 16ZM25 74Q35 83 63 83Q34 88 25 74Z" fill="#804523"/>
+      <path d="M24 31Q26 44 36 50Q26 56 23 68Q21 56 11 50Q22 44 24 31Z" fill="#052125" stroke="url(#edge)" stroke-width="2.2"/>
+      <path d="M24 37L32 50L23 62L15 50Z" fill="url(#jade)"/>
+      <path d="M24 37L23 50H15Z" fill="#c4ffe6"/>
+      <path d="M23 62V50H32Z" fill="#009b72"/>
+      <path d="M24 37L23 50H32Z" fill="#10cc98"/>
+      <path d="M24 42L26 50L23 58L21 50Z" fill="url(#jade)"/>
+    </g>
+  </defs>
+  <g fill="none" stroke-linejoin="round">
+    <use xlink:href="#rim" stroke="#001b18" stroke-width="7"/>
+    <use xlink:href="#rim" stroke="#975927" stroke-width="4.5"/>
+    <use xlink:href="#rim" stroke="url(#edge)" stroke-width="2.5"/>
+    <path d="M35 33Q41 27 43 21Q129 23 200 16Q271 23 357 21Q359 27 365 33M33 65Q37 76 64 76Q123 73 200 83Q277 73 336 76Q363 76 367 65" stroke="#aafdd7" stroke-opacity=".57" stroke-width="1.2"/>
+  </g>
+  <use xlink:href="#fin"/>
+  <use xlink:href="#fin" transform="translate(400 0) scale(-1 1)"/>
+  <path d="M143 86Q187 89 200 83Q213 89 257 86Q216 88 200 96Q184 88 143 86Z" fill="url(#gold)" stroke="#70401d" stroke-width=".8"/>
+  <path d="M193 89L200 84L207 89L200 93Z" fill="url(#jade)" stroke="#ffe6a3" stroke-width="1.4"/>
+</svg>

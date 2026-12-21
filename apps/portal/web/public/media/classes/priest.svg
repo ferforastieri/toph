@@ -54,7 +54,7 @@
       <stop offset="1" stop-color="#fdffe1"/>
     </linearGradient>
   </defs>
-  <g transform="translate(200 193) scale(0.89) translate(-200 -181)">
+  <g transform="translate(200 179) scale(0.75) translate(-200 -181)">
     <path d="M140 146A60 60 0 1 1 260 146A60 60 0 1 1 140 146Z" fill="url(#deep)" stroke="url(#edge)" stroke-width="7"/>
     <g transform="rotate(0.0 200 146)">
       <path d="M194 100L200 63L206 100Z" fill="url(#light)"/>

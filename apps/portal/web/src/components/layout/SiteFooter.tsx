@@ -2,6 +2,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { routes } from "@/i18n/routing";
+import { AccountLinks } from "./AccountLinks";
 
 type SocialNetwork = "Discord" | "YouTube" | "Instagram" | "X";
 
@@ -24,23 +25,25 @@ function SocialIcon({ network }: { network: SocialNetwork }) {
 export function SiteFooter() {
   const t = useTranslations("Footer");
   const nav = useTranslations("Navigation");
-  const explore = [[nav("game"), routes.game], [nav("characters"), routes.classes], [nav("realms"), routes.realms], [nav("community"), routes.community], [nav("download"), routes.download]] as const;
-  const footerLink = "text-[#c8d8cc] hover:text-[#8fe2b0] focus-visible:text-white";
+  const home = useTranslations("Home");
+  const explore = [[nav("game"), routes.game], [nav("characters"), routes.classes], [nav("realms"), routes.realms], [home("newsTitle"), routes.news], [nav("community"), routes.community], [nav("download"), routes.download]] as const;
 
   return (
-    <footer className="relative isolate w-full overflow-hidden border-t border-[#9c824b] bg-[#031815] px-6 py-7 max-[700px]:px-4 max-[700px]:py-8">
-      <div className="absolute inset-x-0 top-0 -z-10 h-28 bg-[radial-gradient(ellipse_at_50%_0%,rgba(40,185,111,.18),transparent_70%)]" aria-hidden="true" />
-      <span className="absolute left-1/2 top-0 h-px w-[min(900px,88vw)] -translate-x-1/2 bg-gradient-to-r from-transparent via-[#d1b36f] to-transparent" aria-hidden="true" />
-
-      <div className="mx-auto flex w-[min(1220px,100%)] items-center justify-between gap-7 max-[900px]:flex-wrap max-[700px]:flex-col max-[700px]:text-center">
-        <Link className="flex h-16 w-[220px] shrink-0 items-center max-[700px]:justify-center" href={routes.home} aria-label={nav("homeAria")}>
-          <Image className="h-full w-full object-contain object-left max-[700px]:object-center" src="/media/branding/toph.svg" alt="Toph" width={1200} height={480} />
+    <footer className="portal-footer">
+      <div className="flex w-full max-w-5xl items-center justify-center gap-3">
+        <span className="footer-rail" aria-hidden="true" />
+        <Link className="w-[clamp(132px,15vw,194px)] shrink-0" href={routes.home} aria-label={nav("homeAria")}>
+          <Image className="h-auto w-full" src="/media/branding/toph.svg" alt="Toph" width={1200} height={480} unoptimized />
         </Link>
-
-        <nav className="flex flex-1 flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[.72rem] uppercase tracking-[.08em]" aria-label={t("navigationAria")}>
-          {explore.map(([label, href]) => <Link className={footerLink} href={href} key={label}>{label}</Link>)}
-        </nav>
-
+        <span className="footer-rail -scale-x-100" aria-hidden="true" />
+      </div>
+      <nav className="grid grid-cols-2 gap-x-5 font-display text-sm font-semibold tracking-wider sm:flex sm:flex-wrap sm:justify-center sm:gap-x-8" aria-label={t("navigationAria")}>
+        {explore.map(([label, href]) => <Link className="grid min-h-11 place-items-center hover:text-jade-light" href={href} key={label}>{label}</Link>)}
+      </nav>
+      <AccountLinks />
+      <div className="mt-3 flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 border-t border-ancient-gold/35 pt-4 text-base text-mist max-[700px]:flex-col">
+        <p>© {new Date().getFullYear()} Toph</p>
+        <p>{t("reconstruction")}</p>
         <div className="flex shrink-0 items-center gap-2" aria-label={t("socialAria")}>
           {(["Discord", "YouTube", "Instagram", "X"] as const).map(network => (
             <span className="grid size-8 place-items-center text-[#bcd1c3] [&_svg]:size-5" key={network} title={t("comingSoon", { network })}>
@@ -49,12 +52,6 @@ export function SiteFooter() {
             </span>
           ))}
         </div>
-      </div>
-
-      <div className="mx-auto mt-5 flex w-[min(1220px,100%)] items-center justify-between gap-5 border-t border-[#315548]/80 pt-4 text-[.58rem] uppercase tracking-[.1em] text-[#718b7e] max-[700px]:flex-col max-[700px]:gap-2 max-[700px]:text-center">
-        <p>© {new Date().getFullYear()} Toph</p>
-        <p>{t("reconstruction")}</p>
-        <div className="flex gap-4"><Link className={footerLink} href={routes.login}>{nav("login")}</Link><Link className={footerLink} href={routes.register}>{nav("register")}</Link></div>
       </div>
     </footer>
   );

@@ -21,17 +21,18 @@ cores próprias dos materiais de prestígio, da vida, da mana e dos alertas.
 
 ## Tipografia
 
-- Família única: **Alegreya** (`public/fonts/alegreya.ttf`), via
-  `--font-display` e `--font-toph`.
-- Títulos grandes do jogo usam `font-toph` com `clamp()` e `line-height`
-  apertado; textos corridos usam a mesma família em corpo legível.
+- **Cinzel** (`--font-display`) nos títulos principais, nas placas e na
+  navegação. Use `text-wrap: balance` para títulos com mais de uma linha.
+- **Crimson Pro** (`--font-toph`) nos textos corridos, formulários e fichas.
+  As duas famílias são fontes variáveis locais em `public/fonts/` (WOFF2).
 
 ## Classes de componente
 
 | Classe | Papel |
 |---|---|
 | `toph-page` | contêiner de página com fundo do portal |
-| `toph-page-hero` | herói com imagem de fundo e sobreposição |
+| `portal-content`, `portal-intro` | conteúdo e abertura das páginas internas (`PortalPage`, `PortalIntro`) |
+| `portal-footer` | marca entre filetes dourados, navegação e acesso sobre o cenário da página |
 | `toph-dark-section` | seção escura com textura e gradiente |
 | `toph-glass-card` | cartão de vidro escuro com borda dourada |
 | `toph-button` | ação primária, secundária, discreta ou destrutiva |
@@ -39,6 +40,7 @@ cores próprias dos materiais de prestígio, da vida, da mana e dos alertas.
 | `toph-choice` | seleção de classe, gênero, personagem, idioma ou aba |
 | `toph-range` | controle `Range`, com indicador de jade e valor preenchido |
 | `toph-nav-menu`, `toph-nav-dropdown` | navegação principal |
+| `toph-account-links` | país e acesso à conta sob as ações da página inicial e no rodapé |
 | `toph-mobile-nav`, `toph-mobile-sheet` | navegação mobile |
 | `toph-scene-classes`, `toph-scene-citadel` | cenas de fundo temáticas |
 | `jade-cursor` | cursor jade customizado em telas com hover |
@@ -51,21 +53,29 @@ aprovadas em `public/media/branding/`: `toph.svg` (nome) e `seal.svg`
 facetado e azul-petróleo. Preserve os contornos e a leitura em tamanho pequeno.
 As fontes editáveis são SVGs ou vetores nos próprios componentes.
 
-- `controls/button.svg` desenha a moldura. A máscara `enamel.svg` recebe a
-  cor de cada estado por CSS. Em `card.svg` ficam os cantos; os filetes
+- `controls/wing.svg` desenha a moldura das ações e da navegação. A máscara
+  `wing-mask.svg` recebe a cor de cada estado por CSS. Reserve `button.svg`
+  e `enamel.svg` para os títulos de seção. Em `card.svg` ficam os cantos; os filetes
   retos são desenhados em CSS para preservar a espessura em cada largura.
   Evite filtros sobre o cartão inteiro e ampliação das miniaturas por `transform`.
 - `classes/` e `prestige/`: `ClassCrest` sobrepõe símbolo, moldura e seleção
-  no mesmo `viewBox` de 400 × 400. Reutilize as camadas na landing page, na
+  no mesmo `viewBox` de 400 × 400. O aro interno tem raio 132 e centro em
+  (200, 186). Centralize cada símbolo em (200, 180) para deixar espaço para
+  a placa. A camada `crest-core` aplica a cor do prestígio ao fundo e ao
+  símbolo preservando o relevo. Reutilize as camadas na landing page, na
   criação de personagem, na ficha e no jogo. Siga as referências de Solmar:
   luz lateral, relevos de bronze, aço polido, madeira e couro. Preserve a
   silhueta de cada peça mesmo nas miniaturas.
 - `LevelNumber` desenha os dez algarismos do nível na página de classes, na
   ficha e na HUD. Em `PrestigeBadge`, `prestige/plaque.svg` fica sobre o
-  brasão e sob o número. O texto numérico continua disponível ao leitor de tela.
+  brasão e sob o número. Centralize pela largura dos algarismos e pelo eixo
+  da placa (82% da altura; 86,9% nas miniaturas com a placa ampliada).
+  O texto numérico continua disponível ao leitor de tela.
 - `hud/`: `CharacterHud` na conta; na sessão Web, `PlayerHud` e `FieldTools`
   usam desenho próprio. Bússola e mapas ficam em `apps/game/client/atlas/`.
 - `landing/`: fundos exclusivamente de capturas do jogo no Godot, sem HUD.
+  A página define a cena com `data-scene`; o rodapé deixa a imagem aparecer
+  através de um degradê para contraste. As capas de notícias usam as mesmas vistas.
   Atualize-os a partir das cenas 3D com [estas câmeras](../../apps/game/art/portal.gd).
   Preserve enquadramento, profundidade e identidade de cada região.
 - `npm run assets:export` deriva os PNGs de compatibilidade do monograma

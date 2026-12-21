@@ -18,7 +18,7 @@ export function SectionTitlePlaque({ title, titleId, description, className }: S
 
         <div className="toph-plaque z-10 -mx-1 h-[clamp(66px,8vw,96px)] w-[clamp(250px,34vw,430px)] shrink-0">
           <div className="absolute inset-x-[17%] inset-y-[20%] flex items-center justify-center [text-shadow:0_2px_4px_#010d0b,0_0_10px_#010d0b]">
-            <h2 id={titleId} className="font-toph text-[clamp(1rem,2.1vw,1.75rem)] font-semibold uppercase leading-none tracking-[.04em] text-[#f8f1d7]">{title}</h2>
+            <h2 id={titleId} className="font-display text-[clamp(.92rem,1.75vw,1.45rem)] font-semibold uppercase leading-none tracking-[.04em] text-[#f8f1d7]">{title}</h2>
           </div>
         </div>
 
@@ -26,7 +26,7 @@ export function SectionTitlePlaque({ title, titleId, description, className }: S
           <Image className="h-auto w-full -scale-x-100 object-contain object-right" src="/media/controls/rail.svg" alt="" width={900} height={92} sizes="(max-width: 700px) 20vw, 36vw" aria-hidden="true" />
         </div>
       </div>
-      {description && <p className="mx-auto mt-1 max-w-3xl px-5 font-medium leading-7 text-[#f4f1e5] [text-shadow:0_2px_4px_#021713,0_0_10px_#021713]">{description}</p>}
+      {description && <p className="mx-auto mt-1 max-w-3xl text-balance px-5 text-lg font-medium leading-7 text-[#f4f1e5] [text-shadow:0_2px_4px_#021713,0_0_10px_#021713]">{description}</p>}
     </header>
   );
 }

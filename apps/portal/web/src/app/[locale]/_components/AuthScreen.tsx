@@ -8,7 +8,6 @@ import { routes } from "@/i18n/routing";
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { WaterBackdrop } from "@/components/ui/WaterBackdrop";
 
 export function AuthScreen({ registering }: { registering: boolean }) {
   const t = useTranslations("Auth");
@@ -18,8 +17,7 @@ export function AuthScreen({ registering }: { registering: boolean }) {
     if (account.data) router.replace(routes.client);
   }, [account.data, router]);
   return (
-    <div className="toph-page relative isolate">
-      <WaterBackdrop fixed />
+    <div className="toph-page" data-scene={registering ? "serena" : "solmar"}>
       <SiteHeader />
       {account.isLoading || account.data
         ? <main className="grid min-h-[60vh] place-items-center text-sm uppercase tracking-[.16em] text-mist">{t("opening")}</main>

@@ -63,7 +63,7 @@
       <stop offset="1" stop-color="#a0d4c9"/>
     </linearGradient>
   </defs>
-  <g transform="translate(200 193) scale(0.96) translate(-200 -181)">
+  <g transform="translate(207 182) scale(0.78) translate(-200 -181)">
     <path d="M155 126C123 91 105 132 73 173C80 113 103 66 185 53Q159 63 156 71C208 45 281 62 305 115Q270 94 236 123Z" fill="url(#gold)" stroke="#03201f" stroke-width="5"/>
     <path d="M84 149Q115 56 225 76Q269 81 289 105Q240 88 195 123L145 116Q116 98 84 149Z" fill="url(#sea)"/>
     <path d="M99 125Q133 70 218 79Q154 80 117 120L122 105ZM149 107Q185 76 254 91Q204 90 176 119ZM200 112L213 101 245 96Z" fill="url(#deep)"/>

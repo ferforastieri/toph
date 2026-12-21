@@ -1,12 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import { PortalPage } from "@/components/layout/PortalPage";
 import { PrestigeBadge } from "@/components/game/PrestigeBadge";
 import { ClassCrestEvolution } from "@/components/game/ClassCrestEvolution";
 import { buttonStyles } from "@/components/ui/Button";
-import { WaterBackdrop } from "@/components/ui/WaterBackdrop";
 import { classHref, gameClassIds } from "@/components/game/model";
 import { pageMetadata } from "@/lib/seo";
 import { routes, routing } from "@/i18n/routing";
@@ -54,59 +52,47 @@ export default async function ClassPage({ params }: Props) {
   const next = gameClasses[(index + 1) % gameClasses.length];
 
   return (
-    <div className="toph-page">
-      <section className="toph-page-hero px-6 pb-12 pt-52 max-[700px]:px-4 max-[700px]:pt-28">
-        <WaterBackdrop />
-        <SiteHeader />
-        <div className="mx-auto grid w-[min(1180px,100%)] grid-cols-2 items-center gap-12 max-[850px]:grid-cols-1 max-[850px]:text-center">
-          <div>
-            <p className="font-toph text-xs uppercase tracking-[.22em] text-[#8ee5b0]">{t("path")} · {field(gameClass.id, "role")}</p>
-            <h1 className="toph-page-heading my-5">{field(gameClass.id, "name")}</h1>
-            <p className="font-toph text-[clamp(1.3rem,2.5vw,2rem)] text-[#d6bc7d]">{field(gameClass.id, "epithet")}</p>
-            <p className="mt-7 max-w-xl text-lg leading-8 text-[#d7e3d8] max-[850px]:mx-auto">{field(gameClass.id, "summary")}</p>
-            <div className="mt-9 flex flex-wrap gap-3 max-[850px]:justify-center max-[520px]:flex-col">
-              <Link className={buttonStyles("primary", true)} href={routes.register}>{t("choose")}</Link>
-              <Link className={buttonStyles("ghost", true)} href={routes.classes}>{t("viewAll")}</Link>
-            </div>
-          </div>
-          <div className="relative grid min-h-[400px] place-items-center max-[700px]:min-h-[320px]">
-            <div className="absolute size-[72%] rotate-45 border border-[#a9dcb9]/20 bg-[#0c4b3c]/16 shadow-[0_0_65px_rgba(40,185,111,.18)]" aria-hidden="true" />
-            <PrestigeBadge classId={gameClass.id} className="relative w-full max-w-[540px]" level={110} selected priority />
+    <PortalPage scene="aurora">
+      <div className="mx-auto grid w-[min(1180px,100%)] grid-cols-2 items-center gap-12 max-[850px]:grid-cols-1 max-[850px]:text-center">
+        <div>
+          <p className="portal-kicker">{t("path")} · {field(gameClass.id, "role")}</p>
+          <h1 className="toph-page-heading my-5">{field(gameClass.id, "name")}</h1>
+          <p className="font-toph text-[clamp(1.3rem,2.5vw,2rem)] text-[#d6bc7d]">{field(gameClass.id, "epithet")}</p>
+          <p className="mt-7 max-w-xl text-lg leading-8 text-[#d7e3d8] max-[850px]:mx-auto">{field(gameClass.id, "summary")}</p>
+          <div className="portal-actions max-[850px]:mx-auto">
+            <Link className={buttonStyles("primary", true)} href={routes.register}>{t("choose")}</Link>
+            <Link className={buttonStyles("secondary", true)} href={routes.classes}>{t("viewAll")}</Link>
           </div>
         </div>
-      </section>
-
-      <main>
-        <section className="toph-dark-section toph-scene-classes px-6 py-20 max-[700px]:px-4 max-[700px]:py-14">
-          <div className="mx-auto grid w-[min(1100px,100%)] grid-cols-[.9fr_1.1fr] gap-16 max-[1000px]:grid-cols-1 max-[1000px]:gap-12">
-            <div>
-              <p className="font-toph text-xs uppercase tracking-[.2em] text-[#92dfaf]">{t("identity")}</p>
-              <h2 className="mt-5 font-toph text-[clamp(3rem,5vw,5.2rem)] leading-[.86]">{t("following")}</h2>
-              <p className="mt-7 text-lg leading-8 text-[#bccdc2]">{field(gameClass.id, "calling")}</p>
+        <div className="relative grid min-h-[400px] place-items-center max-[700px]:min-h-[320px]">
+          <div className="absolute size-[72%] rotate-45 border border-[#a9dcb9]/20 bg-[#0c4b3c]/16 shadow-[0_0_65px_rgba(40,185,111,.18)]" aria-hidden="true" />
+          <PrestigeBadge classId={gameClass.id} className="relative w-full max-w-[540px]" level={110} selected priority />
+        </div>
+      </div>
+      <div className="mx-auto grid w-[min(1100px,100%)] grid-cols-[.9fr_1.1fr] gap-16 max-[1000px]:grid-cols-1 max-[1000px]:gap-12">
+        <div>
+          <p className="portal-kicker">{t("identity")}</p>
+          <h2 className="portal-heading mt-4">{t("following")}</h2>
+          <p className="mt-7 text-lg leading-8 text-moonsteel">{field(gameClass.id, "calling")}</p>
+        </div>
+        <dl className="toph-glass-card grid grid-cols-2 max-[520px]:grid-cols-1">
+          {[[t("role"), field(gameClass.id, "role")], [t("range"), field(gameClass.id, "range")], [t("rhythm"), field(gameClass.id, "rhythm")], [t("specialty"), field(gameClass.id, "specialty")]].map(([term, value]) => (
+            <div className="border-b border-r border-jade/35 px-4 py-8 last:border-b-0" key={term}>
+              <dt className="text-sm uppercase tracking-[.18em] text-[#d6bd78]">{term}</dt>
+              <dd className="mt-2 text-xl wrap-anywhere">{value}</dd>
             </div>
-            <dl className="toph-glass-card grid grid-cols-2 max-[520px]:grid-cols-1">
-              {[[t("role"), field(gameClass.id, "role")], [t("range"), field(gameClass.id, "range")], [t("rhythm"), field(gameClass.id, "rhythm")], [t("specialty"), field(gameClass.id, "specialty")]].map(([term, value]) => (
-                <div className="border-b border-r border-jade/35 px-4 py-8 last:border-b-0" key={term}>
-                  <dt className="text-[.65rem] uppercase tracking-[.18em] text-[#d6bd78]">{term}</dt>
-                  <dd className="mt-2 font-toph text-2xl">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        <section className="toph-dark-section px-6 py-16 text-center max-[700px]:px-4 max-[700px]:py-12">
-          <p className="font-toph text-xs uppercase tracking-[.22em] text-[#92e5b2]">{t("crestRise")}</p>
-          <h2 className="mx-auto mt-4 max-w-4xl font-toph text-[clamp(2.7rem,5vw,5rem)] leading-[.86] text-[#f4efdc]">{t("achievements")}</h2>
-          <ClassCrestEvolution classId={gameClass.id} />
-        </section>
-
-        <nav className="grid grid-cols-2 border-y border-[#9c8755] bg-[linear-gradient(rgba(9,13,15,.72),rgba(9,13,15,.82)),url('/media/landing/solmar.webp')] bg-cover bg-center text-[#edf1e7]" aria-label={t("otherAria")}>
-          <Link className="border-r border-[#9c8755] px-8 py-12 text-left focus-visible:bg-black/20 max-[600px]:px-4" href={classHref(previous.slug)}><span className="text-xs uppercase tracking-[.16em] text-[#d6bd78]">← {t("previous")}</span><strong className="mt-2 block font-toph text-[clamp(1.8rem,4vw,3.5rem)]">{field(previous.id, "name")}</strong></Link>
-          <Link className="px-8 py-12 text-right focus-visible:bg-black/20 max-[600px]:px-4" href={classHref(next.slug)}><span className="text-xs uppercase tracking-[.16em] text-[#d6bd78]">{t("next")} →</span><strong className="mt-2 block font-toph text-[clamp(1.8rem,4vw,3.5rem)]">{field(next.id, "name")}</strong></Link>
-        </nav>
-      </main>
-      <SiteFooter />
-    </div>
+          ))}
+        </dl>
+      </div>
+      <section className="text-center">
+        <p className="portal-kicker">{t("crestRise")}</p>
+        <h2 className="portal-heading mt-4">{t("achievements")}</h2>
+        <ClassCrestEvolution classId={gameClass.id} />
+      </section>
+      <nav className="grid grid-cols-2 border-y border-[#9c8755] bg-abyss/50 text-[#edf1e7]" aria-label={t("otherAria")}>
+        <Link className="border-r border-[#9c8755] px-8 py-6 text-left focus-visible:bg-black/20 max-[600px]:px-2" href={classHref(previous.slug)}><span className="text-xs uppercase tracking-[.16em] text-[#d6bd78]">← {t("previous")}</span><strong className="mt-2 block font-display text-[clamp(.9rem,3.4vw,2.5rem)] wrap-anywhere">{field(previous.id, "name")}</strong></Link>
+        <Link className="px-8 py-6 text-right focus-visible:bg-black/20 max-[600px]:px-2" href={classHref(next.slug)}><span className="text-xs uppercase tracking-[.16em] text-[#d6bd78]">{t("next")} →</span><strong className="mt-2 block font-display text-[clamp(.9rem,3.4vw,2.5rem)] wrap-anywhere">{field(next.id, "name")}</strong></Link>
+      </nav>
+    </PortalPage>
   );
 }

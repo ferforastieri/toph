@@ -15,8 +15,10 @@ export function FloatingNavigation() {
 
 export function MobileNavigation({ inAccount = false }: { inAccount?: boolean }) {
   const t = useTranslations("Navigation");
+  const home = useTranslations("Home");
   const navigationItems = [
     { href: routes.home, label: t("home") },
+    { href: routes.news, label: home("newsTitle") },
     { href: routes.gameAbout, label: t("aboutGame") },
     { href: routes.classes, label: t("characters") },
     { href: routes.skills, label: t("skills") },
@@ -152,13 +154,13 @@ export function MobileNavigation({ inAccount = false }: { inAccount?: boolean })
                 <p className="text-[.56rem] uppercase tracking-[.2em] text-[#88d2a8]">{t("chooseDestination")}</p>
                 <h2 className="mt-1 font-toph text-xl text-[#f4edd6]" id="mobile-navigation-title">{t("navigation")}</h2>
               </div>
-              <button ref={closeButtonRef} className="toph-choice toph-nav-item toph-mobile-sheet__close" type="button" onClick={close}>{t("closeButton")}</button>
+              <button ref={closeButtonRef} className="toph-nav-item toph-mobile-sheet__close" type="button" onClick={close}>{t("closeButton")}</button>
             </div>
 
             <nav className="min-h-0 overflow-y-auto px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]" aria-label={t("mobileAria")}>
               <div className="grid grid-cols-2 gap-1">
                 {navigationItems.map((item, index) => (
-                  <Link className={`toph-choice toph-nav-item toph-mobile-sheet__link ${index === 0 ? "col-span-2" : ""}`} href={item.href} key={item.label} onClick={close}>
+                  <Link className={`toph-nav-item toph-mobile-sheet__link ${index === 0 ? "col-span-2" : ""}`} href={item.href} key={item.label} onClick={close}>
                     {item.label}
                   </Link>
                 ))}

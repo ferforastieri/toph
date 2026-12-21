@@ -65,8 +65,10 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   return (
     <html lang={localeDetails[locale].htmlLang} data-scroll-behavior="smooth">
       <head>
-        <link rel="preload" href="/media/controls/button.svg" as="image" />
-        <link rel="preload" href="/media/controls/enamel.svg" as="image" />
+        <link rel="preload" href="/fonts/cinzel.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/crimson-pro.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/media/controls/wing.svg" as="image" />
+        <link rel="preload" href="/media/controls/wing-mask.svg" as="image" />
       </head>
       <body suppressHydrationWarning>
         <NextIntlClientProvider messages={messages}>

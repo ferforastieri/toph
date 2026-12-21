@@ -10,13 +10,22 @@ As imagens de estudo em `inspiration/` não fazem parte do pacote.
 
 ## Marca, ficha e HUD de jogo
 
+[Página inicial completa](review/landing.png) · [Brasões e cores](review/brasoes.png) ·
+[Notícias e rodapé](review/rodape.png) · [Rodapé no celular](review/rodape-mobile.png) ·
+[Editor](review/editor.png) · [Notícias publicadas](review/noticias.png) ·
+[Notícias no celular](review/noticias-mobile.png) ·
+[O jogo](review/o-jogo.png) · [Comunidade](review/comunidade-fim.png) ·
+[Personagens no celular](review/personagens-mobile.png) ·
 [Portal](review/portal.png) · [Portal a 375 px](review/portal-celular.png) ·
-[Classes e níveis](review/classes.png) · [Cards](review/cards.png) ·
+[Classes e níveis](review/classes.png) · [Algarismos na placa](review/niveis.png) · [Cards](review/cards.png) ·
 [Entrar](review/entrar.png) · [Criação](review/criacao.png) ·
 [Seleção](review/conta.png) · [Conta a 320 px](review/conta-celular.png) ·
 [Ficha](review/ficha.png) · [Jogo conectado](review/navegador.jpg) ·
 [Jogo com toque no Chromium](review/jogo-celular.png).
-As capturas do portal são PNGs em densidade 2×; a conta usa dados simulados.
+As capturas do portal são PNGs do Chromium; a conta usa dados simulados.
+As notícias das capturas foram publicadas pelo painel em um banco local em
+memória e excluídas ao fim do teste. O portal inicia sem publicações.
+A página completa e as comparações de brasões e algarismos foram reduzidas para revisão.
 As capturas da sessão de jogo e da ficha foram feitas no servidor local de
 testes antes da revisão dos símbolos no portal.
 
@@ -33,9 +42,9 @@ Os fundos e a arte de compartilhamento usam [câmeras no jogo](portal.gd)
 sem personagens nem HUD. A edição dos SVGs da interface é independente
 das capturas e dos modelos 3D.
 Autoria: projeto Toph, com programação assistida por IA, dezembro de 2026.
-Tipografia local [Alegreya](https://github.com/google/fonts/tree/main/ofl/alegreya)
-dos autores do projeto Alegreya, sem alterações, sob
-[SIL OFL 1.1](../../portal/web/public/fonts/OFL-Alegreya.txt).
+Tipografia local em WOFF2 via Fontsource, sob SIL OFL 1.1:
+[Cinzel](https://fontsource.org/fonts/cinzel) ([licença](../../portal/web/public/fonts/OFL-Cinzel.txt))
+e [Crimson Pro](https://fontsource.org/fonts/crimson-pro) ([licença](../../portal/web/public/fonts/OFL-CrimsonPro.txt)).
 
 Para atualizar as vistas após mudanças nas cenas 3D, a partir da raiz,
 com Godot 4.5.1, Python e Pillow:

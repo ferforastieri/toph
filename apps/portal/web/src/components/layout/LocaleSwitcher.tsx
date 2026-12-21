@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { localeDetails, routing, type Locale } from "@/i18n/routing";
 import { gameClassIds, type GameClassId } from "@/components/game/model";
@@ -37,6 +38,22 @@ export function LocaleSwitcher({ mobile = false }: { mobile?: boolean }) {
   const pathname = usePathname();
   const params = useParams<{ slug?: string }>();
   const t = useTranslations("LocaleSwitcher");
+  const [open, setOpen] = useState(false);
+  const picker = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const listId = useId();
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: Event) => {
+      if (!picker.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [open]);
   const hrefFor = (targetLocale: Locale) => {
     if (pathname !== "/classes/[slug]") return pathname;
     const classId = gameClassIds.find(id => classSlugs[locale][id] === params.slug);
@@ -52,7 +69,7 @@ export function LocaleSwitcher({ mobile = false }: { mobile?: boolean }) {
         {routing.locales.map(item => {
           return (
             <Link
-              className="toph-choice toph-nav-item grid min-h-12 place-items-center px-2"
+              className="toph-nav-item grid min-h-12 place-items-center px-2"
               aria-current={locale === item ? "page" : undefined}
               href={hrefFor(item) as never}
               locale={item}
@@ -72,29 +89,36 @@ export function LocaleSwitcher({ mobile = false }: { mobile?: boolean }) {
   }
 
   return (
-    <div className="toph-nav-dropdown relative z-50 w-[120px]" aria-label={t("label")}>
+    <div ref={picker} className="relative" onKeyDown={event => {
+      if (event.key === "Escape" && open) {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }}>
       <button
-        className="toph-choice toph-nav-item grid min-h-11 w-full place-items-center px-4"
+        className="flex min-h-11 items-center justify-center gap-1.5"
+        ref={trigger}
         type="button"
-        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-label={`${t("label")}: ${t(locale)}`}
+        onClick={() => setOpen(!open)}
         title={t(locale)}
       >
-        <span className="relative flex w-full min-w-0 items-center justify-center leading-none">
-          <span className="absolute left-0"><Pennant locale={locale} /></span>
-          <span className="min-w-0 truncate text-center">{localeDetails[locale].countryCode}</span>
-          <span className="absolute right-0 h-[14px] w-5 bg-[url('/media/controls/chevron.svg')]" aria-hidden="true" />
-        </span>
+        <Pennant locale={locale} />
+        {localeDetails[locale].countryCode}
+        <span className={`h-3 w-4 bg-[url('/media/controls/chevron.svg')] bg-contain bg-center bg-no-repeat ${open ? "" : "rotate-180"}`} aria-hidden="true" />
       </button>
 
-      <div className="toph-nav-menu absolute left-1/2 top-full z-50 w-[230px] justify-items-center pt-5" role="menu">
+      <div id={listId} hidden={!open} className="absolute bottom-full left-0 z-40 w-52 rounded-lg border border-ancient-gold/75 bg-abyss p-1 shadow-xl">
         {routing.locales.map(item => {
           return (
             <Link
-              className="toph-choice toph-nav-item flex min-h-12 w-[220px] items-center justify-center gap-3 px-4"
+              className="flex min-h-11 items-center gap-3 rounded px-3 text-sm text-moonsteel hover:bg-emerald-deep aria-[current=page]:text-jade-light"
               href={hrefFor(item) as never}
               locale={item}
               key={item}
-              role="menuitem"
+              onClick={() => setOpen(false)}
               aria-current={locale === item ? "page" : undefined}
               title={t(item)}
             >

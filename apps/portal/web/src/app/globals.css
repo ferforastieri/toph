@@ -1,9 +1,16 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Alegreya";
-  src: url("/fonts/alegreya.ttf") format("truetype");
+  font-family: "Crimson Pro";
+  src: url("/fonts/crimson-pro.woff2") format("woff2");
   font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("/fonts/cinzel.woff2") format("woff2");
   font-weight: 400 900;
   font-display: swap;
 }
@@ -17,8 +24,8 @@
   --color-emerald-deep: #004535;
   --color-ancient-gold: #e6c383;
   --color-danger: #a34247;
-  --font-display: "Alegreya";
-  --font-toph: "Alegreya";
+  --font-display: "Cinzel", Georgia, serif;
+  --font-toph: "Crimson Pro", Georgia, serif;
   --animate-hero-arrival: hero-arrival 2.2s cubic-bezier(.2,.7,.2,1) both;
 }
 
@@ -43,7 +50,7 @@
     margin: 0;
     background: var(--color-abyss);
     color: var(--color-moonsteel);
-    font-family: "Alegreya";
+    font-family: var(--font-toph);
     -webkit-font-smoothing: antialiased;
   }
   button, input, select, textarea { font: inherit; }
@@ -105,24 +112,144 @@
 
 @layer components {
   .toph-page {
+    --scene: url("/media/landing/solmar.webp");
+    position: relative;
+    isolation: isolate;
     display: flex;
     min-height: 100svh;
     flex-direction: column;
-    overflow-x: hidden;
-    background: var(--color-abyss) url("/media/landing/solmar.webp") center top / cover fixed no-repeat;
+    overflow-x: clip;
+    color: var(--color-moonsteel);
+    background-color: var(--color-abyss);
   }
-
-  .toph-page > footer {
-    margin-top: auto;
+  .toph-page[data-scene="serena"] { --scene: url("/media/landing/serena.webp"); }
+  .toph-page[data-scene="aurora"] { --scene: url("/media/landing/aurora.webp"); }
+  .toph-page[data-scene="corsaria"] { --scene: url("/media/landing/corsaria.webp"); }
+  .toph-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse at 50% 46%, #02191494, transparent 75%),
+      linear-gradient(180deg, #01181290, #01181256 50%, #021a16aa),
+      var(--scene) center / cover no-repeat;
   }
-
-  .toph-page-hero {
-    position: relative;
-    isolation: isolate;
+  /* Keep the landing's last scene anchored to the news and footer together. */
+  .portal-home {
     display: grid;
-    min-height: clamp(30rem, 68svh, 44rem);
-    place-items: center;
-    overflow: hidden;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto auto auto auto;
+  }
+  .portal-home > main {
+    display: grid;
+    grid-row: 2 / 4;
+    grid-template-rows: subgrid;
+  }
+  .portal-home > main > section { padding-block: clamp(1rem, 3vh, 2rem); }
+  .portal-home::before {
+    position: absolute;
+    grid-area: 3 / 1 / 5 / 2;
+  }
+  .portal-content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    align-content: center;
+    padding: clamp(164px, 21svh, 210px) 0 clamp(48px,8svh,96px);
+    gap: clamp(44px, 7vw, 96px);
+    text-shadow: 0 2px 5px #00100d, 0 0 12px #00100d;
+  }
+  .portal-content > * {
+    width: min(1200px, 100% - 40px);
+    margin-inline: auto;
+  }
+  .portal-intro {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    text-align: center;
+    max-width: 970px;
+  }
+  .portal-intro:only-child { min-height: 42svh; align-content: center; }
+  .portal-actions {
+    margin-top: .5rem;
+    display: grid;
+    width: min(680px, 100%);
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: .75rem;
+  }
+  .portal-actions .toph-button { min-width: 0; }
+  .portal-kicker {
+    color: var(--color-jade-light);
+    font: 650 clamp(.75rem,1vw,.92rem)/1.5 var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: .18em;
+  }
+  .portal-heading {
+    font: 550 clamp(1.55rem,3vw,2.7rem)/1.2 var(--font-display);
+    color: #fff3d0;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .portal-cards, .news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(310px,100%),1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+  .portal-cards article {
+    padding: clamp(.5rem,1.3vw,1.5rem);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .portal-cards h3, .admin-page h2 {
+    font: 550 clamp(1.25rem,2vw,1.7rem)/1.25 var(--font-display);
+    color: #ffecba;
+    margin-block: .75rem;
+    overflow-wrap: anywhere;
+  }
+  .news-grid {
+    margin-top: 0;
+    align-items: start;
+    justify-content: center;
+    grid-template-columns: repeat(auto-fit,minmax(min(320px,100%),1fr));
+  }
+  .news-article {
+    text-align: left;
+    overflow-wrap: anywhere;
+    width: min(100%, 760px);
+    justify-self: center;
+  }
+  .news-article > img { border-bottom: 1px solid var(--color-ancient-gold); }
+  #noticias { text-shadow: 0 2px 5px #00100d, 0 0 12px #00100d; }
+  .portal-footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .6rem;
+    padding: 1.5rem 1rem max(1.5rem, env(safe-area-inset-bottom));
+    text-align: center;
+    text-shadow: 0 2px 5px #000;
+    background: linear-gradient(transparent, #010f13a8 45%, #010c11dc);
+  }
+  .footer-rail {
+    flex: 1;
+    aspect-ratio: 900 / 92;
+    background: url("/media/controls/rail.svg") right center / contain no-repeat;
+  }
+  .admin-page .jade-card { min-width: 0; overflow-wrap: anywhere; padding: clamp(8px,1.2vw,20px); }
+  .admin-page aside { min-width: 0; }
+  @media (max-width: 900px) {
+    .portal-content { padding-top: 92px; }
+    .portal-actions { max-width: 620px; }
+  }
+  @media (max-width: 620px) {
+    .portal-actions { max-width: 360px; gap: .25rem; }
+    .portal-content > * { width: calc(100% - 32px); }
   }
 
   .toph-dark-section {
@@ -157,12 +284,14 @@
   }
 
   .toph-page-heading {
-    font-family: var(--font-toph);
-    font-size: clamp(2.5rem, 4.8vw, 4.75rem);
+    font-family: var(--font-display);
+    font-size: clamp(1.85rem, 4.4vw, 4rem);
     font-weight: 600;
-    line-height: .88;
-    color: #f5f0dc;
-    text-shadow: 0 4px 16px rgb(3 18 16 / 72%);
+    line-height: 1.1;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    color: #fff3d0;
+    text-shadow: 0 2px 2px #291808, 0 4px 8px #031b16, 0 0 22px #04271f;
   }
 
   .toph-glass-card,
@@ -351,25 +480,58 @@
   }
   .toph-choice:has(:focus-visible) { outline: 2px solid var(--color-jade-light); outline-offset: 2px; }
   .toph-choice:disabled { opacity: .65; }
-  .toph-button, .toph-plaque {
+  .toph-class-option {
+    position: relative;
+    isolation: isolate;
+    color: #e5f5e8;
+    --trim: linear-gradient(#74bf9d, #346357 35%, #34735b);
+    --cloth: linear-gradient(#003f32, #021e19);
+  }
+  .toph-class-option::before, .toph-class-option::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--trim);
+    clip-path: polygon(0 0, 50% 3%, 100% 0, 97% 84%, 92% 90%, 50% 100%, 8% 90%, 3% 84%);
+  }
+  .toph-class-option::after {
+    inset: 1px;
+    background: var(--cloth);
+  }
+  .toph-class-option:is(:hover, :focus-visible) {
+    --trim: var(--color-jade-light);
+    --cloth: linear-gradient(#06634a, #002a22);
+  }
+  .toph-class-option[aria-pressed="true"] {
+    --trim: linear-gradient(#ffecad, #b87b39 35%, #ebb96e 75%, #fff9d1);
+    --cloth: radial-gradient(ellipse at 50% 65%, #008061, #004535 65%, #002c24);
+    color: #fff4cb;
+  }
+  .toph-class-option[aria-pressed="true"]::after { inset: 2px; }
+  .toph-button, .toph-nav-item, .toph-plaque {
     position: relative;
     isolation: isolate;
     --enamel: linear-gradient(#25d4a2 13%, #006248 32%, #004531 49%, #003526 51%, #00271e 74%, #07ba8c 87%);
   }
-  .toph-button::before, .toph-plaque::before,
-  .toph-button::after, .toph-plaque::after {
+  :is(.toph-button, .toph-nav-item, .toph-plaque)::before,
+  :is(.toph-button, .toph-nav-item, .toph-plaque)::after {
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
     content: "";
   }
-  .toph-button::before, .toph-plaque::before {
+  :is(.toph-button, .toph-nav-item, .toph-plaque)::before {
     background: var(--enamel);
-    mask: url("/media/controls/enamel.svg") center / 100% 100% no-repeat;
+    mask: var(--mask, url("/media/controls/wing-mask.svg")) center / 100% 100% no-repeat;
   }
-  .toph-button::after, .toph-plaque::after {
-    background: url("/media/controls/button.svg") center / 100% 100% no-repeat;
+  :is(.toph-button, .toph-nav-item, .toph-plaque)::after {
+    background: var(--frame, url("/media/controls/wing.svg")) center / 100% 100% no-repeat;
+  }
+  .toph-plaque {
+    --mask: url("/media/controls/enamel.svg");
+    --frame: url("/media/controls/button.svg");
   }
   .toph-button {
     max-width: 100%;
@@ -384,7 +546,7 @@
     letter-spacing: .055em;
   }
   .toph-button--primary {
-    --enamel: linear-gradient(#8affe0 15%, #00855e 32%, #006343 49%, #004b35 51%, #00694d 72%, #37dbac 85%);
+    --enamel: linear-gradient(#63ecc4 12%, #00855e 32%, #006343 49%, #004b35 51%, #00694d 72%, #37dbac 88%);
   }
   .toph-button--ghost {
     --enamel: linear-gradient(#0c765e 15%, #043b2f 34%, #001d19 72%, #047559 86%);
@@ -410,22 +572,80 @@
   }
   .toph-button:is(:disabled,[aria-disabled="true"])::after { filter: grayscale(.8); opacity: .75; }
 
+  .toph-account-links {
+    --space: clamp(10px, 1.7vw, 24px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space);
+    color: #fff2cd;
+    font: 600 clamp(.72rem, 1vw, .94rem)/1.25 var(--font-display);
+    letter-spacing: .065em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 3px #001b16, 0 0 8px #001b16;
+  }
+  .toph-account-links > a {
+    position: relative;
+    display: grid;
+    min-height: 44px;
+    place-items: center;
+    margin-left: var(--space);
+    text-wrap: balance;
+    text-align: center;
+  }
+  .toph-account-links > a::before {
+    content: "";
+    position: absolute;
+    right: calc(100% + var(--space) - 3px);
+    width: 7px;
+    height: 7px;
+    rotate: 45deg;
+    border: 1px solid var(--color-ancient-gold);
+    background: linear-gradient(135deg, var(--color-jade-light), #008166 50%, #003c35 51%);
+  }
+  .toph-account-links :is(button,a):is(:hover,:focus-visible) {
+    color: var(--color-jade-light);
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+  .toph-intro {
+    --intro-gap: clamp(8px, 5svh - 25px, 20px);
+    padding-block: clamp(146px, 20svh, 192px) clamp(68px, 15svh - 39px, 96px);
+  }
+  .toph-wordmark { width: min(600px, 90vw, clamp(300px, 110svh - 360px, 600px)); }
+  @media (max-width: 900px) {
+    .toph-intro { padding-top: 88px; }
+  }
+  #inicio .toph-account-links { margin-top: calc(var(--intro-gap) * .8); }
+  #inicio .toph-account-links::before, #inicio .toph-account-links::after {
+    content: "";
+    width: clamp(0px, 10vw, 110px);
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--color-ancient-gold));
+  }
+  #inicio .toph-account-links::after { rotate: 180deg; }
+  @media (max-width: 600px) {
+    #inicio .toph-account-links::before, #inicio .toph-account-links::after { display: none; }
+    .toph-account-links { letter-spacing: .035em; }
+  }
   .toph-nav-item {
-    border-color: #d4b16f;
-    background: linear-gradient(#07634b, #003729 52%, #022a20);
-    box-shadow: inset 0 0 0 2px #02241b, inset 0 0 0 3px #4a9d7b, 0 2px 4px #001d1877;
+    --enamel: linear-gradient(#0c8769 11%, #04533e 30%, #003d30 49%, #003126 51%, #012620 75%, #007b5e 90%);
     color: #fff5da;
-    font-weight: 600;
-    font-size: clamp(.74rem, .92vw, .86rem);
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: clamp(.68rem, .9vw, .84rem);
     line-height: 1.15;
     letter-spacing: .05em;
     text-transform: uppercase;
     text-shadow: 0 1px 2px #001d17;
-    border-radius: 8px 2px;
   }
-  .toph-nav-item:hover, .toph-nav-item:focus-visible, .toph-nav-dropdown:focus-within > button {
-    background: linear-gradient(#058963, #005340 55%, #00382b);
-    border-color: var(--color-jade-light);
+  .toph-nav-item:is(:hover, :focus-visible, [aria-current="page"]), .toph-nav-dropdown:focus-within > button {
+    --enamel: linear-gradient(#68ffd2 11%, #088563 32%, #005c46 50%, #004535 52%, #006349 73%, #45e5b2 90%);
+    color: white;
+  }
+  .toph-nav-item[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: .25em;
   }
 
   .toph-nav-menu {
@@ -619,6 +839,26 @@
     container-type: inline-size;
   }
 
+  /* The inner ring is centred on (200,186), with a radius of 132. */
+  .crest-core::before, .crest-core::after {
+    content: "";
+    position: absolute;
+    inset: 14% 17.5% 21%;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .crest-core::before {
+    background: radial-gradient(circle at 50% 42%, var(--metal), transparent 73%);
+    opacity: .38;
+  }
+  .crest-core::after {
+    background: radial-gradient(closest-side, var(--metal) 75%, transparent);
+    mix-blend-mode: color;
+    opacity: .72;
+  }
+  [data-order="jade"] .crest-core { --metal: var(--color-jade); }
+  [data-order="jade"] .crest-core::after { opacity: .32; }
+
   .character-showcase__glow {
     background: radial-gradient(circle, rgb(77 205 132 / 24%), rgb(77 205 132 / 4%) 52%, transparent 70%);
     filter: blur(10px);
@@ -640,21 +880,26 @@
     to { opacity: 1; filter: brightness(1) saturate(1); transform: translateY(0) scale(1); }
   }
 
+  .level-number {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+  }
   .prestige-badge__plate { background: url("/media/prestige/plaque.svg") center / contain no-repeat; }
   .prestige-badge__level {
     position: absolute;
-    top: 82.5%;
-    left: 50%;
-    translate: -50% -50%;
-    height: 10%;
-    width: 31%;
-    display: flex;
-    justify-content: center;
-    filter: drop-shadow(0 1px 1px #000);
+    /* Centre of the curved inset: (200, 328) on the 400-unit plate. */
+    inset: 76.75% 35% 12.75%;
+  }
+  .prestige-badge__level .level-number {
+    width: 100%;
   }
   @container (width < 125px) {
     .prestige-badge__plate { background-size: 135%; background-position: 50% 68%; }
-    .prestige-badge__level { top: 87.5%; height: 15%; width: 38%; }
+    .prestige-badge__level { inset: 79.4% 30% 5.6%; }
+    .level-number path:first-child { fill: #fff2bd; stroke-width: 3; }
+    .level-number path + path { display: none; }
   }
 
   .prestige-ritual__gate {

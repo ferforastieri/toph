@@ -1,5 +1,31 @@
 use serde::{Deserialize, Serialize};
 
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NewsInput {
+    pub locale: String,
+    pub category: String,
+    pub title: String,
+    pub body: String,
+    pub scene: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NewsResponse {
+    pub id: String,
+    pub published_at: String,
+    #[serde(flatten)]
+    pub article: NewsInput,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NewsPage {
+    pub items: Vec<NewsResponse>,
+    pub has_more: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ErrorResponse {
@@ -290,6 +316,16 @@ mod tests {
         assert_eq!(json, r#"{"type":"enter_world","characterId":"abc"}"#);
         let decoded: ClientMessage = serde_json::from_str(&json).unwrap();
         assert!(matches!(decoded, ClientMessage::EnterWorld { .. }));
+    }
+
+    #[test]
+    fn news_contract_is_flat_and_camel_case() {
+        let json = serde_json::json!({"items": [{
+            "id": "abc", "publishedAt": "2026-12-01T12:00:00Z", "locale": "pt",
+            "category": "Aviso", "title": "Título", "body": "Texto", "scene": "solmar"
+        }], "hasMore": false});
+        let page: NewsPage = serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(serde_json::to_value(page).unwrap(), json);
     }
 
     #[test]
