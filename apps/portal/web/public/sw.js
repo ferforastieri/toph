@@ -1,4 +1,4 @@
-const CACHE_NAME = "toph-pwa-v8";
+const CACHE_NAME = "toph-pwa-v9";
 const PRECACHE_URLS = [
   "/pt/sem-conexao",
   "/en/offline",
@@ -6,6 +6,7 @@ const PRECACHE_URLS = [
   "/icons/app-192.png",
   "/icons/app-512.png",
   "/media/branding/seal.svg",
+  "/media/branding/t.svg",
   "/media/branding/toph.svg",
   "/media/branding/quill.svg",
   "/media/controls/wing.svg",

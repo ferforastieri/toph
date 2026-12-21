@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { AccountAction } from "@/components/layout/AccountLinks";
 import { PortalPage, PortalIntro } from "@/components/layout/PortalPage";
 import { buttonStyles } from "@/components/ui/Button";
 import { pageMetadata } from "@/lib/seo";
@@ -22,7 +23,7 @@ export default async function CommunityPage({ params }: Props) {
     <PortalPage scene="serena">
       <PortalIntro kicker={t("kicker")} title={t("title")} description={t("description")}>
         <div className="portal-actions">
-          <Link className={buttonStyles("primary", true)} href={routes.register}>{t("createAccount")}</Link>
+          <AccountAction className={buttonStyles("primary", true)}>{t("createAccount")}</AccountAction>
           <Link className={buttonStyles("secondary", true)} href={routes.home}>{t("backHome")}</Link>
         </div>
       </PortalIntro>

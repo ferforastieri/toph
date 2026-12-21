@@ -171,7 +171,7 @@
   "Download": {
     "kicker": "A próxima jornada",
     "title": "Prepare sua passagem.",
-    "description": "O launcher instala o cliente, verifica seus arquivos e mantém o acesso aos reinos pronto para começar.",
+    "description": "No Windows de 64 bits, abra o TophLauncher.exe para jogar online em uma janela do Edge ou Chrome. Se nenhum estiver disponível, o jogo abre no navegador padrão.",
     "downloadLauncher": "Baixar launcher",
     "preparing": "Release em preparação",
     "createAccount": "Criar conta",

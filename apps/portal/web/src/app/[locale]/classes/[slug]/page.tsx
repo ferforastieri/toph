@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { AccountAction } from "@/components/layout/AccountLinks";
 import { notFound } from "next/navigation";
 import { PortalPage } from "@/components/layout/PortalPage";
 import { PrestigeBadge } from "@/components/game/PrestigeBadge";
@@ -60,7 +61,7 @@ export default async function ClassPage({ params }: Props) {
           <p className="font-toph text-[clamp(1.3rem,2.5vw,2rem)] text-[#d6bc7d]">{field(gameClass.id, "epithet")}</p>
           <p className="mt-7 max-w-xl text-lg leading-8 text-[#d7e3d8] max-[850px]:mx-auto">{field(gameClass.id, "summary")}</p>
           <div className="portal-actions max-[850px]:mx-auto">
-            <Link className={buttonStyles("primary", true)} href={routes.register}>{t("choose")}</Link>
+            <AccountAction className={buttonStyles("primary", true)}>{t("choose")}</AccountAction>
             <Link className={buttonStyles("secondary", true)} href={routes.classes}>{t("viewAll")}</Link>
           </div>
         </div>

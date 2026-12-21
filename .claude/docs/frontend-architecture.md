@@ -50,7 +50,7 @@ src/
 | `/personagens` · `/skills` | classes e comparação de estilos |
 | `/classes/[slug]` | detalhe da classe e evolução do brasão |
 | `/reinos` | reinos disponíveis (via `/v1/game-servers`) |
-| `/download` | release do launcher |
+| `/download` | launcher Web para Windows x64 e canal de release quando disponível |
 | `/comunidade` | futuro fórum |
 | `/entrar` · `/criar-conta` | autenticação |
 | `/conta` (`/cliente`) | área do jogador e personagens |
@@ -61,6 +61,11 @@ src/
 ## Seleção de personagem
 
 Após cadastro ou login, a conta sem personagens abre o formulário de criação.
+O cabeçalho e o favicon usam o T isolado de `seal.svg` em `branding/t.svg`.
+O portal troca os links de autenticação por conta e loja ao identificar a sessão.
+O launcher em `apps/launcher` abre a conta em janela do Edge ou Chrome e usa
+o navegador padrão como alternativa. `game:export` compila o executável com
+MinGW ou Zig 0.14.1 em Linux x64; o binário fica fora do Git.
 `CharacterPanel` mantém a seleção e passa o ID ativo a `Play`. A ficha e a
 entrada no reino usam o mesmo personagem. Para um personagem com exclusão
 agendada, a conta oferece restauração e oculta a entrada no reino.

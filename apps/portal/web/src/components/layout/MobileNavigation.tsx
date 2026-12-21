@@ -5,6 +5,7 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
+import { SessionLinks } from "./AccountLinks";
 import { routes } from "@/i18n/routing";
 
 export function FloatingNavigation() {
@@ -171,8 +172,7 @@ export function MobileNavigation({ inAccount = false }: { inAccount?: boolean })
               <LocaleSwitcher mobile />
 
               {!inAccount && <div className="mt-3 grid grid-cols-2 gap-1">
-                <Link className="toph-button toph-mobile-sheet__account" href={routes.login} onClick={close}>{t("login")}</Link>
-                <Link className="toph-button toph-mobile-sheet__account toph-mobile-sheet__account--primary" href={routes.register} onClick={close}>{t("register")}</Link>
+                <SessionLinks close={close} />
               </div>}
             </nav>
           </section>

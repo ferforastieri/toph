@@ -22,6 +22,7 @@
   gap: clamp(18px, 3vw, 54px);
 }
 .bar > div { min-height: 86px; }
+.links { gap: clamp(12px, 1.6vw, 28px); white-space: nowrap; }
 .links, .user button, .footer summary, .kicker, .field, .panel legend, .heading > span {
   font-family: var(--font-display);
   color: var(--color-jade-light);

@@ -30,3 +30,4 @@ grep -q '^Atlas: 15 regiões' "$log"
 run_godot --export-release Web "$dest/toph.html"
 # Next.js supplies the page and loading screen; discard Godot's shell and splash.
 rm -f "$dest/toph.html" "$dest/toph.png"
+bash ../launcher/build.sh

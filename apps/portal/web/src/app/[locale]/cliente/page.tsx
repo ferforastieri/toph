@@ -39,12 +39,15 @@ export default function ClientPage() {
       <header className={styles.bar}>
         <div>
           <Link href={routes.home} aria-label={nav("homeAria")}>
-            <Image src="/media/branding/toph.svg" width={1200} height={480} className="h-auto w-[clamp(96px,13vw,159px)]" alt="Toph" preload />
+            <Image src="/media/branding/t.svg" width={68} height={68} className="size-14 sm:size-17" alt="Toph" preload />
           </Link>
           <nav className={styles.links} aria-label={nav("mainAria")}>
             <Link href={routes.game}>{nav("game")}</Link>
             <Link href={routes.classes}>{nav("characters")}</Link>
             <Link href={routes.realms}>{nav("realms")}</Link>
+            <Link href={routes.shop}>{nav("shop")}</Link>
+            <Link href={routes.trade}>{nav("trade")}</Link>
+            <Link href={routes.community}>{nav("community")}</Link>
           </nav>
           <div className={styles.user}>
             <span title={user.userName}>{user.userName}</span>
@@ -65,7 +68,7 @@ export default function ClientPage() {
             <div><dt>{t("account")}</dt><dd>{user.userName} · ID {user.accountId}</dd></div>
             <div><dt>{t("realms")}</dt><dd>{servers.data ? `${t("online", { count: servers.data.filter(s => s.available).length })} · ${t("configured", { count: servers.data.length })}` : "—"}</dd></div>
             <div><dt>{t("alphaRelease")}</dt><dd>{release.data ? `${release.data.version.slice(0, 8)} · ${formatBytes(release.data.totalSize)}` : t("preparing")}</dd></div>
-            <div><dt>{t("launcher")}</dt><dd>{release.data ? <a href={release.data.launcherUrl}>{t("downloadWindows")} ↓</a> : t("unavailable")}</dd></div>
+            <div><dt>{t("launcher")}</dt><dd><a href="/game/TophLauncher.exe" download>{t("downloadWindows")} ↓</a></dd></div>
             <div><dt>{t("session")}</dt><dd>{t("sessionDescription")}</dd></div>
           </dl>
         </details>
