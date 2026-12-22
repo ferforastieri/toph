@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
     icons: {
       icon: [
         { url: "/icons/tab-48.png", type: "image/png", sizes: "48x48" },
-        { url: "/media/branding/seal.svg", type: "image/svg+xml", sizes: "any" },
+        { url: "/media/branding/t.svg", type: "image/svg+xml", sizes: "any" },
       ],
       apple: [{ url: "/icons/touch-180.png", type: "image/png", sizes: "180x180" }],
     },
@@ -73,8 +73,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
       <body suppressHydrationWarning>
         <NextIntlClientProvider messages={messages}>
           <ScrollToTop />
-          <QueryProvider>{children}</QueryProvider>
-          <FloatingNavigation />
+          <QueryProvider>{children}<FloatingNavigation /></QueryProvider>
         </NextIntlClientProvider>
         <JadeCursor />
         <ServiceWorkerRegistration />

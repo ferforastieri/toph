@@ -70,6 +70,10 @@ const seal = `${media}/branding/seal.svg`;
 for (const [name, size, scale] of [
   ["tab", 48, 1], ["touch", 180, .9], ["app", 192, .9], ["app", 512, .9], ["safe", 512, .72],
 ]) {
+  if (name === "tab") {
+    await save(sharp(`${media}/branding/t.svg`).resize(size).png(), `public/icons/tab-${size}.png`);
+    continue;
+  }
   const badge = await sharp(seal).resize(Math.round(size * scale)).png().toBuffer();
   const image = sharp({ create: { width: size, height: size, channels: 3, background: ink } });
   await save(image.composite([{ input: badge }]).png(), `public/icons/${name}-${size}.png`);

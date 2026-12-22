@@ -43,7 +43,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <p className="mt-(--intro-gap) max-w-[640px] text-balance text-[clamp(1.125rem,1.65vw,1.4rem)] font-medium leading-[1.45] text-[#f3f5eb] [text-shadow:0_1px_3px_#031b16,0_0_7px_#031b16,0_0_12px_#031b16]">{t("description")}</p>
           <div className="mt-[calc(var(--intro-gap)+8px)] grid w-[min(660px,100%)] grid-cols-2 gap-4 max-[640px]:max-w-[340px] max-[640px]:grid-cols-1 max-[640px]:gap-1">
             <a className={`${buttonStyles("primary", true)} w-full`} style={{ minWidth: 0 }} href="#classes">{t("meetClasses")}</a>
-            <Link className={`${buttonStyles("secondary", true)} w-full`} style={{ minWidth: 0 }} href={routes.download}>{nav("download")}</Link>
+            <a className={`${buttonStyles("secondary", true)} w-full`} style={{ minWidth: 0 }} href="/game/TophLauncher.exe" download>{nav("download")}</a>
           </div>
           <AccountLinks />
         </div>

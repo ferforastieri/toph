@@ -35,6 +35,7 @@ def check_level_positions(page):
 
 
 def exercise(page):
+    page.route("**/api/account", lambda r: r.fulfill(status=401, json={}))
     page.goto("/pt", wait_until="networkidle")
     assert page.evaluate("""() => {
         const inset = id => {
@@ -44,7 +45,8 @@ def exercise(page):
         };
         const nav = document.querySelector('#inicio nav .toph-nav-item');
         return Math.abs(inset('classes') - inset('noticias')) < 1 &&
-            (!nav.offsetWidth || nav.getBoundingClientRect().top <= 16);
+            (!nav.offsetWidth || Math.abs(nav.getBoundingClientRect().top + nav.offsetHeight / 2
+                - document.querySelector('#inicio nav img').getBoundingClientRect().bottom / 2 - 4) < 1);
     }""")
     account = page.locator("#inicio .toph-account-links")
     assert account.evaluate("el => el.getBoundingClientRect().top >= document.querySelector('#inicio .toph-button').getBoundingClientRect().bottom")
@@ -106,7 +108,15 @@ def exercise(page):
         {"id": str(i), "name": f"Teste {i}", "region": "BR", "available": True}
         for i in (1, 2)
     ]))
+    page.goto("/pt", wait_until="networkidle")
+    expect(account.locator('a[href="/pt/conta"]')).to_be_visible()
+    expect(page.locator('a[href="/pt/criar-conta"]')).to_have_count(0)
+    with page.expect_download() as download:
+        page.locator("#inicio a[download]").click()
+    assert download.value.path().read_bytes()[:2] == b"MZ"
     page.goto("/pt/conta", wait_until="networkidle")
+    for slug in ("loja", "trocas"):
+        expect(page.locator(f'header a[href="/pt/{slug}"]')).to_have_count(1)
     select = page.get_by_role("combobox")
     expect(select).to_have_value("1")
     select.focus()

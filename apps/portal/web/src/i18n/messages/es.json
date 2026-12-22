@@ -171,7 +171,7 @@
   "Download": {
     "kicker": "La próxima aventura",
     "title": "Prepara tu pasaje.",
-    "description": "El launcher instala el cliente, verifica sus archivos y mantiene listo el acceso a los reinos.",
+    "description": "En Windows de 64 bits, abre TophLauncher.exe para jugar en línea en una ventana de Edge o Chrome. Si ninguno está disponible, el juego se abre en el navegador predeterminado.",
     "downloadLauncher": "Descargar launcher",
     "preparing": "Versión en preparación",
     "createAccount": "Crear cuenta",

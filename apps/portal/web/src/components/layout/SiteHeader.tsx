@@ -43,19 +43,19 @@ export function SiteHeader() {
   ];
 
   return (
-    <header className="absolute inset-x-0 top-0 z-30 pt-[max(.25rem,env(safe-area-inset-top))] max-[900px]:hidden">
-      <nav className="grid grid-cols-[minmax(0,1fr)_190px_minmax(0,1fr)] items-start max-[1050px]:grid-cols-[minmax(0,1fr)_170px_minmax(0,1fr)]" aria-label={t("mainAria")}>
-        <div className="flex min-w-0 items-center justify-end gap-2 pt-2.5">
+    <header className="absolute inset-x-0 top-0 z-30 pt-[max(.5rem,env(safe-area-inset-top))] max-[900px]:hidden">
+      <nav className="grid grid-cols-[minmax(0,1fr)_clamp(126px,11vw,168px)_minmax(0,1fr)] items-center" aria-label={t("mainAria")}>
+        <div className="flex min-w-0 items-center justify-end gap-2">
           <Link className={navItem} href={routes.home}>{t("home")}</Link>
           <NavDropdown label={t("game")} items={gameItems} />
           <Link className={navItem} href={routes.realms}>{t("realms")}</Link>
         </div>
 
         <Link className="justify-self-center" href={routes.home} aria-label={t("homeAria")}>
-          <Image className="size-[clamp(120px,16svh,150px)] max-[1050px]:size-[124px]" src="/media/branding/seal.svg" alt="" width={620} height={620} preload unoptimized />
+          <Image className="size-[clamp(78px,10svh,100px)]" src="/media/branding/t.svg" alt="" width={480} height={480} preload unoptimized />
         </Link>
 
-        <div className="flex min-w-0 items-center gap-2 pt-2.5">
+        <div className="flex min-w-0 items-center gap-2">
           <Link className={navItem} href={routes.download}>{t("download")}</Link>
           <Link className={navItem} href={routes.community}>{t("community")}</Link>
           <NavDropdown label={t("shop")} items={shopItems} />

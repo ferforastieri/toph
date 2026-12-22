@@ -171,7 +171,7 @@
   "Download": {
     "kicker": "The next journey",
     "title": "Prepare your passage.",
-    "description": "The launcher installs the client, verifies its files, and keeps your access to the realms ready to begin.",
+    "description": "On 64-bit Windows, open TophLauncher.exe to play online in an Edge or Chrome window. If neither is available, the game opens in your default browser.",
     "downloadLauncher": "Download launcher",
     "preparing": "Release in preparation",
     "createAccount": "Create account",

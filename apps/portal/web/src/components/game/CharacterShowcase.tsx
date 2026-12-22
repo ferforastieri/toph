@@ -4,10 +4,10 @@ import { ClassChooser } from "./ClassChooser";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { AccountAction } from "@/components/layout/AccountLinks";
 import { PrestigeBadge } from "@/components/game/PrestigeBadge";
 import { MAX_CHARACTER_LEVEL, classHref, gameClassIds } from "@/components/game/model";
 import { buttonStyles } from "@/components/ui/Button";
-import { routes } from "@/i18n/routing";
 
 export function CharacterShowcase() {
   const t = useTranslations("Classes");
@@ -63,7 +63,7 @@ export function CharacterShowcase() {
 
           <div className="mt-8 grid max-w-xl grid-cols-2 gap-3 max-[900px]:mx-auto max-[520px]:grid-cols-1">
             <Link className={`${buttonStyles("primary")} !min-w-0 !px-4`} href={classHref(t(`slugs.${classId}`))}>{t("meet")}</Link>
-            <Link className={`${buttonStyles("ghost")} !min-w-0 !px-4`} href={routes.register}>{t("choose")}</Link>
+            <AccountAction className={`${buttonStyles("ghost")} !min-w-0 !px-4`}>{t("choose")}</AccountAction>
           </div>
         </div>
 
