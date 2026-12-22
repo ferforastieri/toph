@@ -59,6 +59,86 @@ npm --prefix apps/portal/web run assets:check
 
 ## Personagens e equipamento
 
+### Estudo de 22/12/2026 · Guerreiro, espada e lobo
+
+O lobo deste estudo continua no jogo. O Guerreiro jogável agora é o
+[Guerreiro ilustrado](#guerreiro-ilustrado). Os modelos `Knight` e `Armory`
+e suas texturas ficam disponíveis para consulta, fora da exportação Web.
+
+Compare a [versão anterior](review/combate-high.jpg) e o [estudo](review/estudo-high.jpg)
+com a mesma câmera, iluminação e fase do ataque na praça. A [vista de jogo](review/estudo-praca.jpg)
+mostra a distância normal da câmera, sem a HUD. As aproximações usam a luz de Solmar:
+[rosto](review/estudo-rosto.jpg), [corpo](review/estudo-corpo.jpg),
+[perfil](review/estudo-perfil.jpg), [espada](review/estudo-espada.jpg),
+[golpe](review/estudo-golpe.jpg), [lobo](review/estudo-lobo.jpg),
+[focinho](review/estudo-focinho.jpg) e [bote](review/estudo-bote.jpg).
+A [sequência](review/estudo-sequencia.jpg) sincroniza quatro fases relativas
+das duas animações para inspeção, da esquerda para a direita. No jogo, os
+eventos do servidor disparam o golpe e o bote de forma independente.
+
+O [gerador do Guerreiro](pilot.py) adapta a malha de roupa e a cabeça do MakeHuman
+ao esqueleto de `Warrior.blend`. O Soldado mantém `Warrior.glb`. Os clipes de
+locomoção continuam os originais. O ataque em `traveler.gd` combina preparação,
+avanço do pé, rotação da coluna e recuperação, seguindo o encaixe `Weapon.R`.
+As duas abas do traje acompanham as coxas. A [armadura e a espada](armory.py)
+repetem a rosácea da cidade. A lâmina tem UV própria e usa uma textura de
+normal tangente (RG) e rugosidade (B) para o polimento e as gravações.
+
+O [gerador do lobo](wolf.py) preserva a cadeia de ossos do quadrúpede, elimina
+os controles de edição, adapta as proporções e acrescenta mandíbula, focinho,
+olhos, orelhas, patas e pelagem. A pelagem curta usa UV na pele. As mechas
+externas usam planos com recorte por transparência e os pesos da pele.
+O [movimento](../client/wolf.gd) usa o mesmo evento de ataque do servidor.
+O deslocamento de ataque é só visual. O alcance e as posições do servidor
+permanecem os mesmos.
+
+| Triângulos na malha fonte | Versão anterior | Estudo `77028c84` | Jogo atual |
+| --- | ---: | ---: | ---: |
+| Guerreiro completo com arma e manto | 107.152 | 110.822 | 61.600 |
+| Lobo | 68.732 | 26.364 | 26.364 |
+
+O Guerreiro do estudo inclui 18.198 triângulos em `Knight.glb`, 90.704 em
+`Armory.glb` e 1.920 no manto. O Godot gera
+níveis de detalhe na importação. Os números acima precedem essa seleção.
+O catálogo anterior permanece disponível para comparação.
+Ainda avaliar custo de transparência e
+animação com vários jogadores, recortes do traje, cabelo, expressão e contato
+das patas durante o bote. As poses de combate são procedurais.
+
+**Fontes recebidas em 21–22/12/2026**, com uso e adaptação permitidos sob
+[CC0 1.0](CC0.txt), inclusive no cliente Web, em capturas e em distribuição comercial:
+
+- [MPFB](https://github.com/makehumancommunity/mpfb2/tree/30c159e4632ce72a6c0c6ec9650987cf432608cc/src/mpfb/data)
+  e [recursos de sistema MakeHuman](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html)
+  (Data Collection AB, Joel Palmius, Jonas Hauquier e comunidade MakeHuman):
+  base, deformações e pesos em `Knight.glb`; pele recortada e barba em `visage.jpg`;
+  cabelo `short01`, olhos `low-poly` com `green_eye`, sobrancelhas `eyebrow004`
+  e cílios `eyelashes01` em `Knight.glb`, `locks.png`, `iris.png`, `brows.png` e
+  `lashes.png`. [Termos das bases](https://static.makehumancommunity.org/mpfb/faq/use_in_closed_source.html).
+- [Wolf Low Poly (Rigged)](https://opengameart.org/content/wolf-low-poly-rigged)
+  de crownjoshua, arquivo `Wolf/Rigged/Wolf.blend` adaptado em `Direwolf.glb`.
+- `Armory.glb`, `temper.png`, `pelt.png`, `tuft.png`, animações de combate
+  e adaptações: Toph, com programação assistida por IA. Nenhum arquivo de
+  *Riders of Icarus* integra os modelos.
+
+[pilot_sources.py](pilot_sources.py) fixa as URLs e verifica SHA-256 antes
+de usar os arquivos. Para regenerar o estudo com o Guerreiro anterior, use a
+revisão `77028c84` com Python 3.11 e Godot 4.5.1. Na versão atual, as câmeras
+de `study.gd` e `field.gd` acompanham o Guerreiro ilustrado.
+
+```sh
+cache="$HOME/.cache/toph/pilot"
+python3 apps/game/art/pilot_sources.py "$cache"
+for script in pilot armory wolf; do
+  uv run --python 3.11 --with bpy==4.3.0 --with 'numpy<2' --with pillow python "apps/game/art/$script.py" "$cache"
+done
+bash apps/game/export-web.sh
+godot --path apps/game/client --resolution 1100x1200 --script ../art/study.gd
+godot --path apps/game/client --resolution 1600x1000 --script ../art/field.gd -- estudo
+```
+
+### Versão anterior e demais classes
+
 [Antes e depois](review/comparacao.jpg) · [Nove classes em Solmar](review/viajantes.jpg) ·
 [Armas](review/armas.jpg) · [Bestiário](review/bestiario.jpg) ·
 [Praça com criaturas](review/praca-combate.jpg) · [Comparação de gráficos](review/qualidade.jpg) ·
@@ -110,7 +190,7 @@ tem lado de 2048 em vez de 4096. O portal inicia em alto e 100%.
 as peças. A arma acompanha `Weapon.R`; no Soldado os dois braços seguem o rifle por cinemática
 inversa. Preserve os nomes e a escala dos ossos nas variações futuras.
 
-### Guerreiro ilustrado · proposta para revisão
+### Guerreiro ilustrado
 
 [Corpo inteiro](review/guerreiro-corpo.jpg) · [Rosto](review/guerreiro-rosto.jpg) ·
 [Costas](review/guerreiro-costas.jpg) · [Golpe](review/guerreiro-golpe.jpg) ·
@@ -163,7 +243,7 @@ tem expressão fixa. As placas têm vínculo rígido por osso e a aba do
 casaco intercepta a bolsa na corrida. Ainda falta medir o tempo por quadro com
 vários jogadores e em aparelhos móveis.
 
-### Critério da revisão anterior
+### Critérios de avaliação do estudo anterior
 
 Antes de expandir as nove classes, avaliar um Guerreiro, sua espada e um lobo
 na praça. Usar a câmera de jogo, uma vista de perfil e uma aproximação do
@@ -174,7 +254,7 @@ usam volumes estilizados e animações de ataque procedurais.
 Para cada nova base, registrar a licença, conferir o formato de intercâmbio,
 os mapas de superfície e os níveis de detalhe e medir o custo no navegador.
 
-Referência de custo na malha anterior, antes da seleção de nível de detalhe
+Referência de custo na versão anterior, antes da seleção de nível de detalhe
 pelo Godot: 107.152 triângulos para o Guerreiro (20.000 no corpo, 85.232
 nas peças e espada, 1.920 no manto) e 68.732 para o lobo. Contagem dos
 índices das primitivas dos GLBs dividida por três. A cabeça e a gola do

@@ -65,6 +65,8 @@ func _combat(scene: Node3D) -> bool:
 				return false
 		if actor.rifle != (id == "soldier"):
 			return false
+		if id=="warrior" and not _warrior(actor):
+			return false
 		# Sample both hands at rest, through a strike and into the run cycle.
 		for frame in 50:
 			if frame == 12:
@@ -110,6 +112,10 @@ func _combat(scene: Node3D) -> bool:
 		var beast = scene.encounter.mobs[id].get_node("Beast")
 		if beast.form != ["wolf","bird","boar","drake"][id-1]:
 			return false
+		if id==1:
+			if not _wolf(beast):
+				return false
+			continue
 		if not beast.head.mesh or not beast.tail.mesh or not beast.get_node("body").mesh:
 			return false
 		beast.pose(0.,.5,0.)
@@ -132,6 +138,53 @@ func _combat(scene: Node3D) -> bool:
 	view.drops.clear()
 	scene.encounter.sync(view,scene.atlas)
 	return scene.encounter.markers.is_empty()
+
+func _warrior(actor: Node3D) -> bool:
+	var face := actor.model.find_child("Portrait",true,false) as MeshInstance3D
+	if (face.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV) == 0:
+		return false
+	var sword := actor.weapon.get_node("weapon_sword") as MeshInstance3D
+	if (sword.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR) == 0:
+		return false
+	var rig: Skeleton3D = actor.skeleton
+	var foot := rig.find_bone("Foot.R")
+	var idle := rig.get_bone_global_pose(foot)
+	for phase in [.76,.46,.21,0.]:
+		actor.swing = phase
+		actor.advance(0.)
+		var sole := rig.get_bone_global_pose(foot)
+		if phase==.46 and sole.origin.z-idle.origin.z<.29:
+			return false
+		if not is_equal_approx(sole.origin.y,idle.origin.y):
+			return false
+		if actor.weapon.position.distance_to(rig.get_bone_global_pose(actor.grip).origin)>.001:
+			return false
+	return rig.get_bone_global_pose(foot).is_equal_approx(idle)
+
+func _wolf(beast: Node3D) -> bool:
+	var rig: Skeleton3D = beast.wolf.rig
+	for part in ["Pelt","Ruff","Mask","Fangs","Paws","Ears"]:
+		var mesh := beast.find_child(part,true,false) as MeshInstance3D
+		if not mesh or not mesh.skin or not mesh.material_override:
+			return false
+		if part not in ["Mask","Ruff"] and (mesh.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV2) == 0:
+			return false
+	var joints := ["front paw.L","front paw.R","back paw.L","back paw.R","Jaw","Head","Tail Base"]
+	var rest := {}
+	for joint in joints:
+		var idx := rig.find_bone(joint)
+		if idx<0:
+			return false
+		rest[idx] = rig.get_bone_global_pose(idx)
+	beast.pose(0.,.5,0.)
+	for idx in rest:
+		if rig.get_bone_global_pose(idx).is_equal_approx(rest[idx]):
+			return false
+	beast.pose(0.,0.,0.)
+	for idx in rest:
+		if not rig.get_bone_global_pose(idx).is_equal_approx(rest[idx]):
+			return false
+	return beast.wolf.position.is_zero_approx()
 
 func _atlas(scene: Node3D) -> bool:
 	var atlas = scene.atlas
