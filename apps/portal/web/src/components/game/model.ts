@@ -1,4 +1,4 @@
-export const gameClassIds = ["warrior", "guardian", "thief", "priest", "wizard", "archer", "idoll", "magician"] as const;
+export const gameClassIds = ["warrior", "guardian", "thief", "priest", "wizard", "archer", "idoll", "magician", "soldier"] as const;
 export type GameClassId = (typeof gameClassIds)[number];
 
 export function classHref(slug: string) {

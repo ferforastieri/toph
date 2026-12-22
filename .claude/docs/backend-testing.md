@@ -31,7 +31,8 @@ cargo test -p toph-download
 | `toph-persistence` | schema e repositórios no SurrealDB em memória, reversão de publicação, edição e exclusão de notícias se a auditoria falhar |
 | `toph-simulation` | componentes, tick e visibilidade com Rayon |
 | `toph-api` (`tests/api.rs`) | fluxo HTTP completo: cadastro, login/refresh, personagens, exclusão/restauração, servidores, tickets, releases, admin, manutenção, auditoria, memória da IA, autorização, paginação e edição de notícias por idioma |
-| `toph-game` (`tests/websocket.rs`) | autenticação por ticket, entrada no mundo, `move`, snapshots e persistência de posição |
+| `toph-game` (`tests/websocket.rs`) | ticket, entrada, movimento, posição, recarga de atributos, habilidade, coleta, progresso no banco e reentrada |
+| `toph-game` (`combat.rs`, `runner.rs`) | alcance, intervalo, mana, queda, recuperação, isolamento de criaturas, coleta única e repetição de gravação com falha |
 | `toph-download` | canal, launcher, autenticação, `Range`, `HEAD`, rejeição de travessia e métodos inválidos |
 
 ## Regras

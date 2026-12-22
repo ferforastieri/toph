@@ -52,9 +52,9 @@ delas entra no build, no runtime ou nos assets do jogo.
 - Sistemas planejados, ainda não implementados: **clãs**, **guerras** e
   **territórios**.
 
-## Classes (as oito)
+## Classes (as nove)
 
-"Salão dos Oito" tem progressão completa até o nível 110. Cada classe tem um
+O painel de classes mostra a progressão até o nível 110. Cada classe tem um
 brasão que evolui em 11 formas ("Uma identidade. Onze conquistas.").
 
 | Classe | Papel | Alcance | Ritmo | Especialidade |
@@ -67,9 +67,34 @@ brasão que evolui em 11 formas ("Uma identidade. Onze conquistas.").
 | Arqueiro | Ofensiva à distância | Longa distância | Fluido e preciso | Posicionamento |
 | Idol | Suporte versátil | Média distância | Expressivo e adaptável | Fortalecimento |
 | Magician | Magia versátil | Média distância | Criativo e variável | Artifícios (cristais) |
+| Soldado | Atirador | Longa distância | Preciso e cadenciado | Rifle, câmera alternável |
 
 Os identificadores usados no código são `warrior`, `guardian`, `thief`,
-`priest`, `wizard`, `archer`, `idoll` e `magician`.
+`priest`, `wizard`, `archer`, `idoll`, `magician` e `soldier`.
+
+## Primeiro combate PvE
+
+Quatro criaturas fixas na praça de Solmar por reino. A criatura reage ao
+último atacante após um segundo, ataca a cada dois e perde o alvo se houver
+obstáculo, distância superior a 40 m, queda ou saída. Reaparece em 12 s.
+O personagem recupera vida após cinco segundos sem dano; ao cair, fica
+imóvel por cinco segundos e volta com vida e mana cheias.
+
+Quem desfere o último golpe vê a recompensa no chão por 90 s ou até sair.
+Só a coleta a até 3 m credita XP, cristais e, nas criaturas que usam magia,
+uma poção. Cada coleta dá 25 XP antes dos bônus. Subir de nível custa
+`100 × nível atual`; o excedente passa ao próximo até o limite 110.
+Uma poção recupera um terço da vida máxima. São parâmetros iniciais do PvE.
+
+O painel ajusta [26 atributos por classe](../../backend/crates/protocol/src/balance.rs).
+Vida e mana máximas, ataques e defesas crescem linearmente com o nível.
+Ataque básico usa ataque físico; habilidade consome mana e usa ataque mágico.
+A precisão contra as criaturas atuais perde cinco pontos antes do sorteio.
+O dano soma bônus gerais, de caça e de habilidade quando aplicável, depois
+aplica crítico. As defesas e reduções atuam sobre os contra-ataques.
+O servidor executa [as fórmulas do Toph](../../backend/services/game/src/combat.rs).
+Referências para categorias de atributos: [guia do MIR4](https://cs.mir4global.com/post/319)
+e [notas de atualização](https://forum.mir4global.com/post/2028).
 
 ## Progressão
 
@@ -97,7 +122,7 @@ Os identificadores usados no código são `warrior`, `guardian`, `thief`,
 - Até **4 personagens** por conta.
 - Personagem: nome de 3 a 24 letras/números, classe, gênero masculino/feminino,
   nível e indicadores de vida e mana. A HUD mostra percentuais, inicialmente
-  cheios. Máximos absolutos, dano, consumo e regeneração continuam em aberto.
+  cheios. Os valores atuais e máximos ficam no menu de atributos.
 - Exclusão de personagem com carência de **7 dias**, cancelável/restaurável.
 
 ## Em preparação (planejado)
@@ -105,18 +130,15 @@ Os identificadores usados no código são `warrior`, `guardian`, `thief`,
 - Clãs, guerras e territórios.
 - Shop de itens cosméticos e serviços de conta; Trade (trocas e economia).
 - Fórum da comunidade.
-- Combate, NPCs, missões e instâncias: o game server atual tem movimento,
-  visibilidade e persistência de posição/snapshots; o restante do mundo ainda
-  não está implementado.
+- NPCs, missões, instâncias e encontros fora da praça.
 
 ## Lacunas (não inventar)
 
 - Lore: origem de Toph, história, divindades, facções, NPCs, cidades dentro das
   regiões e cronologia.
-- Gameplay: modelo de combate, atributos, fórmula de XP, skills de cada classe,
-  PvE/PvP, instâncias, itens, crafting, economia e regras de montarias/fellows.
-- Decisões em aberto: se "Idol" e "Magician" ficam em inglês, se "Salão dos
-  Oito" é lugar do mundo ou só nome de seção, e se existem raças jogáveis.
+- Gameplay: habilidades exclusivas por classe, PvP, instâncias, demais itens,
+  crafting, economia e regras de montarias/fellows.
+- Decisões em aberto: se "Idol" e "Magician" ficam em inglês e se existem raças jogáveis.
 
 ## Cliente 3D
 

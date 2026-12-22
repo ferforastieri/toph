@@ -1,4 +1,5 @@
 pub mod auth;
+mod balance;
 pub mod config;
 pub mod error;
 pub mod mapping;
@@ -37,6 +38,8 @@ pub fn build_app(state: AppState) -> Router {
         )
         .route("/v1/game-servers", get(routes::list_game_servers))
         .route("/v1/admin/game-servers", post(routes::create_realm))
+        .route("/v1/admin/balance", get(balance::list))
+        .route("/v1/admin/balance/{class}", put(balance::update))
         .route("/v1/news", get(news::list))
         .route("/v1/admin/news", post(news::publish))
         .route("/v1/admin/news/{id}", put(news::edit).delete(news::remove))

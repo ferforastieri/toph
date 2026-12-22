@@ -78,6 +78,8 @@ Não há notícias semeadas nem tradução automática.
 |---|---|---|
 | GET | `/v1/admin/overview` | contagens e release atual |
 | POST | `/v1/admin/game-servers` | `{ name, region }` → `201` reino lógico no mesmo serviço WebSocket. Nome único, 2–40 caracteres; região 2–12. |
+| GET | `/v1/admin/balance` | `{ min, max, classes }` com `initial`, `stats` e `revision` por classe. |
+| PUT | `/v1/admin/balance/{class}` | `{ revision, stats, reason }` → `204`; motivo de 3 a 160 caracteres, todos os 26 inteiros nos limites, custo ≤ mana máxima; conflito de revisão → `409`. |
 | POST | `/v1/admin/news` | campos de publicação → `201` com a notícia publicada |
 | PUT | `/v1/admin/news/{id}` | substitui os campos, preserva data e ID → `204` ou `404` |
 | DELETE | `/v1/admin/news/{id}` | exclusão definitiva → `204` ou `404` |
@@ -104,6 +106,9 @@ Mensagens são JSON com `type` em `snake_case` e campos em `camelCase`.
 | `authenticate` | `ticket` | valida o ticket e responde com conta e personagens |
 | `enter_world` | `characterId` | valida posse, carrega posição e cria a entidade no ECS |
 | `move` | `dx`, `dy` | atualiza a velocidade do personagem |
+| `attack` | `target` (ID numérico), `skill` (booleano) | valida criatura do reino, alcance, obstáculos, intervalo e mana |
+| `collect` | `dropId` (UUID) | coleta uma recompensa privada a até 3 m |
+| `drink` | — | usa uma poção se houver vida a recuperar |
 | `leave_world` | — | remove o personagem do mundo |
 | `ping` | — | solicita `pong` |
 
@@ -113,12 +118,17 @@ Mensagens são JSON com `type` em `snake_case` e campos em `camelCase`.
 |---|---|
 | `authenticated` | `accountId`, `userName`, `characters` |
 | `entered_world` | `serverId`, `worldId`, `characterId`, `tickRateHz`, `position`, `players` |
-| `snapshot` | `tick`, `players` (cada jogador com `characterId`, `name`, `archetype`, `level`, `x`, `y`) |
+| `snapshot` | `tick`, `players` (cada jogador com `characterId`, `name`, `archetype`, `level`, `x`, `y`, `action`, `actionTick`) e `combat` privado |
 | `pong` | `serverTime` |
 | `error` | `code` |
 
 O tick roda a 20 Hz por padrão (`TICK_RATE_HZ`). Posições e snapshots são
 gravados periodicamente no SurrealDB (`PERSIST_EVERY_TICKS`).
+`combat` inclui `hp`, `mana`, `stats`, `level`, `xp`, `nextXp`, `crystals`,
+`potions`, `feedback`, `feedbackTick`, `mobs` e `drops`. Criaturas usam
+`id`, `x`, `y`, `hp`, `maxHp`, `casting`, `strikeTick`; recompensas usam
+`id`, `x`, `y`, `xp`, `crystals`, `potions`. O cliente envia só a intenção.
+Uma segunda entrada simultânea do personagem retorna `already_playing`.
 
 ## Download (`toph-download`, porta 8082)
 

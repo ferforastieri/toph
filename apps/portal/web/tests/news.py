@@ -4,11 +4,18 @@ from shutil import which
 from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import expect, sync_playwright
+from pathlib import Path
+import json
 
 
 def exercise(page):
     articles = []
     failing = False
+    realms = []
+    keys = json.loads((Path(__file__).resolve().parents[1] / "src/i18n/messages/pt.json").read_text())["Balance"]["stats"]
+    initial = dict.fromkeys(keys, 10)
+    initial.update(physicalAttack=48, maxMana=100, growth=2)
+    profile = dict(initial=initial, stats=initial, revision=0)
 
     def api(route):
         req = route.request
@@ -38,10 +45,45 @@ def exercise(page):
             return route.fulfill(json={"accounts": 1, "characters": 0, "totalServers": 1, "availableServers": 1})
         if url.path == "/api/admin/accounts":
             return route.fulfill(json={"items": [], "total": 0, "pageSize": 20})
+        if url.path == "/api/game-servers":
+            return route.fulfill(json=realms)
+        if url.path == "/api/admin/game-servers":
+            assert req.method == "POST" and req.post_data_json["region"] == "BR"
+            realms.append(dict(req.post_data_json, id="realm", available=True))
+            return route.fulfill(status=201, json=realms[-1])
+        if url.path == "/api/admin/balance":
+            return route.fulfill(json={"min": dict.fromkeys(keys, 0), "max": dict.fromkeys(keys, 1000),
+                                       "classes": {"soldier": profile, "warrior": profile}})
+        if url.path == "/api/admin/balance/soldier":
+            body = req.post_data_json
+            assert req.method == "PUT" and body["reason"] == "Teste"
+            assert body["revision"] == 0 and body["stats"]["physicalAttack"] == 50
+            profile.update(stats=body["stats"], revision=1)
+            return route.fulfill(status=204)
         return route.fulfill(json=[])
 
     page.route("**/api/**", api)
     page.goto("/pt/administracao")
+    page.locator("form:has([name=region]) [name=name]").fill("Reino local")
+    page.get_by_role("button", name="Criar reino").click()
+    expect(page.get_by_text("Reino local")).to_be_visible()
+    balance = page.locator("details:has([name=physicalAttack])")
+    balance.locator("summary").click()
+    balance.locator("select").select_option("soldier")
+    expect(balance.locator('input[type=number]')).to_have_count(26)
+    balance.get_by_role("slider").press("End")
+    balance.locator("[name=physicalAttack]").fill("50")
+    expect(balance.get_by_text("152 → 159")).to_be_visible()
+    balance.locator("[name=reason]").fill("Teste")
+    balance.locator("[name=manaCost]").fill("101")
+    expect(balance.locator("[type=submit]")).to_be_disabled()
+    balance.locator("[name=manaCost]").fill("10")
+    balance.locator("[type=submit]").click()
+    expect(balance.get_by_text("Ajuste aplicado.")).to_be_visible()
+    balance.get_by_role("button", name="Usar padrão").click()
+    expect(balance.locator("[name=physicalAttack]")).to_have_value("48")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    balance.locator("summary").click()
     editor = page.locator("#news-editor")
     expect(editor.get_by_text("Ainda não há notícias neste idioma.")).to_be_visible()
     expect(editor.get_by_role("button", name="Publicar")).to_be_disabled()

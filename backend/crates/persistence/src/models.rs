@@ -2,6 +2,13 @@ use surrealdb::types::SurrealValue;
 use toph_domain::{Account, AccountRole, AccountStatus, Character};
 
 #[derive(Debug, Clone, SurrealValue)]
+pub struct BalanceRecord {
+    pub archetype: String,
+    pub revision: i64,
+    pub payload: String,
+}
+
+#[derive(Debug, Clone, SurrealValue)]
 pub struct RealmRecord {
     pub server_id: String,
     pub name: String,
@@ -67,8 +74,21 @@ impl AccountRecord {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
+pub struct Progress {
+    pub level: i64,
+    pub hp_percent: i64,
+    pub mana_percent: i64,
+    pub xp: i64,
+    pub crystals: i64,
+    pub potions: i64,
+}
+
 #[derive(Debug, Clone, SurrealValue)]
 pub struct CharacterRecord {
+    pub xp: i64,
+    pub crystals: i64,
+    pub potions: i64,
     pub character_id: String,
     pub account_id: i64,
     pub name: String,

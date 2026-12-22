@@ -99,8 +99,23 @@ Os dois testes aceitam `--port` e `--chromium`.
 - `/entrar` e `/criar-conta`: autenticação;
 - `/conta`: área do jogador e personagens;
 - `/administracao`: painel admin protegido;
-- `/download`: release pública do launcher;
+- `/download`: launcher Windows x64 da exportação Web e canal opcional de releases;
 - `/comunidade`, `/loja` e `/trocas`: destinos do ecossistema.
+
+## Administração do jogo
+
+Em **Administração → Manutenção dos reinos**, informe nome e região para
+criar um reino no mesmo processo WebSocket. A manutenção bloqueia novas
+entradas naquele reino. As posições e criaturas são separadas por reino.
+
+Em **Balanceamento de classes**, escolha uma das nove classes e edite os
+atributos do nível 1. O seletor de nível altera a prévia de antes e depois.
+**Desfazer** restaura a versão carregada; **Usar padrão** traz os valores
+iniciais para o formulário. Para efetivar qualquer alteração, informe
+o motivo e clique em **Aplicar à classe**. O ajuste vale para todos os reinos.
+O servidor consulta o banco a cada cinco segundos. Se outra pessoa tiver
+salvado antes, recarregue a versão atual e revise a mudança. Em **Auditoria**,
+expanda o motivo de `balance.update` para ver autor e valores alterados.
 
 ## Publicação
 

@@ -26,7 +26,7 @@ for (const file of files.filter(path => path.endsWith(".svg"))) {
   await sharp(Buffer.from(svg)).resize(128).png().toBuffer();
 }
 const tiers = prestigeTiers.map(tier => tier.id);
-assert.equal(gameClassIds.length, 8);
+assert.equal(gameClassIds.length, 9);
 assert.equal(tiers.length, 11);
 
 // The frame is centred at (200,186). The level plate covers the bottom

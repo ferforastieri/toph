@@ -1,3 +1,4 @@
+mod combat;
 pub mod config;
 pub mod runner;
 pub mod state;
@@ -33,7 +34,7 @@ pub fn spawn_persistence_worker(
     tokio::spawn(async move {
         let mut rx = rx;
         while let Some(snapshot) = rx.recv().await {
-            persist_snapshot(&store, &snapshot).await;
+            persist_snapshot(&store, snapshot).await;
         }
     });
 }
@@ -47,7 +48,20 @@ fn scoped(realm: &str, key: &str) -> String {
     }
 }
 
-async fn persist_snapshot(store: &Store, snapshot: &PersistSnapshot) {
+async fn persist_snapshot(store: &Store, snapshot: PersistSnapshot) {
+    let mut failed = Vec::new();
+    for (id, progress) in snapshot.changes {
+        if let Err(error) = store.save_progress(&id, progress).await {
+            tracing::warn!(%error,"failed to save player progress");
+            failed.push(id);
+        }
+    }
+    if let Some(confirmed) = snapshot.confirmed {
+        let _ = confirmed.send(failed);
+    }
+    if snapshot.players.is_empty() {
+        return;
+    }
     let updated_at = now_rfc3339();
     let mut positions = Vec::with_capacity(snapshot.players.len());
     for player in &snapshot.players {
@@ -222,6 +236,7 @@ async fn handle_socket(mut socket: WebSocket, state: GameState) {
                             if !send_error(&mut socket, "already_in_world").await { break; }
                             continue;
                         }
+                        let load_started = std::time::Instant::now();
                         let character = match state.store.find_character_for_account(*account_id, &character_id).await {
                             Ok(Some(character)) => character,
                             Ok(None) => {
@@ -248,18 +263,22 @@ async fn handle_socket(mut socket: WebSocket, state: GameState) {
                         };
                         let session_id = Uuid::new_v4().to_string();
                         let initial_players = match state.simulation.spawn_player(SpawnPlayerRequest {
+                            load_started,
+                            progress:toph_persistence::models::Progress{
+                                hp_percent:character.hp_percent,mana_percent:character.mana_percent,level:character.level,
+                                xp:character.xp,crystals:character.crystals,potions:character.potions
+                            },
                             realm,
                             session_id: session_id.clone(),
                             account_id: *account_id,
                             character_id: character_id.clone(),
                             name: character.name.clone(),
                             archetype: character.archetype.clone(),
-                            level: character.level,
                             position,
                         }).await {
                             Ok(players) => players,
-                            Err(_) => {
-                                if !send_error(&mut socket, "simulation_unavailable").await { break; }
+                            Err(code) => {
+                                if !send_error(&mut socket, &code).await { break; }
                                 continue;
                             }
                         };
@@ -275,6 +294,19 @@ async fn handle_socket(mut socket: WebSocket, state: GameState) {
                             position: PositionDto { x: position.0, y: position.1 },
                             players: initial_players,
                         }).await { break; }
+                    }
+                    ClientMessage::Attack{..}|ClientMessage::Collect{..}|ClientMessage::Drink=>{
+                        let Some(context)=entered.as_ref() else {
+                            if !send_error(&mut socket,"not_in_world").await {break;}
+                            continue;
+                        };
+                        let action=match message {
+                            ClientMessage::Attack{target,skill}=>combat::Action::Attack(target,skill),
+                            ClientMessage::Collect{drop_id} if drop_id.len()==36=>combat::Action::Collect(drop_id),
+                            ClientMessage::Drink=>combat::Action::Drink,
+                            _=>continue,
+                        };
+                        state.simulation.act(context.session_id.clone(),action);
                     }
                     ClientMessage::Move { dx, dy } => {
                         let Some(context) = entered.as_ref() else {
@@ -303,6 +335,7 @@ async fn handle_socket(mut socket: WebSocket, state: GameState) {
                             continue;
                         }
                         if !send_message(&mut socket, &ServerMessage::Snapshot {
+                            combat:event.combat,
                             tick: event.tick,
                             players: event.players,
                         }).await {

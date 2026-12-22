@@ -27,7 +27,7 @@ async fn main() -> anyhow::Result<()> {
     let (persistence_tx, persistence_rx) = tokio::sync::mpsc::unbounded_channel();
     spawn_persistence_worker(store.clone(), persistence_rx);
     let simulation = SimulationHandle::spawn(&config, persistence_tx);
-    let state = GameState::new(Arc::new(config.clone()), store, simulation);
+    let state = GameState::new(Arc::new(config.clone()), store, simulation).await?;
     let app = build_app(state);
     let listener = TcpListener::bind(&config.bind_addr)
         .await
