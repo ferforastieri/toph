@@ -186,7 +186,7 @@ Use `--chromium /caminho/do/chromium` para um navegador já instalado e
 `--screenshot /caminho/praca.png` para capturar a chegada, a conta (`praca.conta.jpg`), a ficha
 (`praca.ficha.png`) e o mapa (`praca.mapa.jpg`). O teste usa SwiftShader
 por padrão. Use `--archetype warrior` para percorrer o mesmo fluxo com o
-[Guerreiro do estudo de Solmar](art/README.md) em vez do Arqueiro.
+[Guerreiro ilustrado](art/README.md#guerreiro-ilustrado) em vez do Arqueiro.
 No Linux com Mesa e Xvfb, também é possível usar
 `LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python apps/game/tests/browser.py --system-gl`.
 O teste verifica a posição pelo WebSocket, simula uma falha HTTP 503

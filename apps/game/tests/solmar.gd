@@ -52,20 +52,20 @@ func _combat(scene: Node3D) -> bool:
 		var actor := preload("res://traveler.gd").new()
 		scene.add_child(actor)
 		actor.spawn({"archetype":id,"x":0,"y":0},true)
-		var pieces := ["collar_"+id, "belt_"+id, "weapon_"+skins[id][2]]
+		var pieces := ["head_"+id, "collar_"+id, "belt_"+id, "boot_right", "boot_left", "glove_left", "glove_right", "weapon_"+skins[id][2]]
 		if id=="warrior":
-			pieces.append_array(["Visage","Iris","Locks","Undercoat","Brows","Lashes","helm_warrior"])
-			for part in ["arm","drape","gauntlet","greave","sabaton"]:
-				pieces.append_array([part+"_right",part+"_left"])
-		else:
-			pieces.append_array(["head_"+id,"boot_right","boot_left","glove_left","glove_right"])
+			pieces = ["Portrait","Harness","weapon_sword"]
+			if not actor.weapon.has_node("weapon_sword"):
+				return false
 		for piece in pieces:
 			var mesh = actor.model.find_child(piece,true,false)
 			if not mesh is MeshInstance3D or not mesh.mesh:
 				return false
+			if id=="warrior" and not mesh.material_override is ShaderMaterial:
+				return false
 		if actor.rifle != (id == "soldier"):
 			return false
-		if id=="warrior" and not _knight(actor):
+		if id=="warrior" and not _warrior(actor):
 			return false
 		# Sample both hands at rest, through a strike and into the run cycle.
 		for frame in 50:
@@ -77,7 +77,14 @@ func _combat(scene: Node3D) -> bool:
 			var grip := actor.skeleton.get_bone_global_pose(actor.grip).origin
 			if actor.weapon.position.distance_to(grip) > .001:
 				return false
-			if frame == 16 and actor.weapon.rotation.x <= 0:
+			if id=="warrior":
+				# The blade runs along local Y. A roll changes Euler X during the thrust.
+				var forward := actor.weapon.basis.y.z
+				if frame == 14 and forward >= 0.:
+					return false
+				if frame == 19 and forward < .9:
+					return false
+			elif frame == 16 and actor.weapon.rotation.x <= 0:
 				return false
 			if actor.rifle:
 				var left := actor.skeleton.find_bone("Fist1.L")
@@ -132,18 +139,21 @@ func _combat(scene: Node3D) -> bool:
 	scene.encounter.sync(view,scene.atlas)
 	return scene.encounter.markers.is_empty()
 
-func _knight(actor: Node3D) -> bool:
-	var sword := actor.model.find_child("weapon_sword",true,false) as MeshInstance3D
-	if (sword.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV) == 0:
+func _warrior(actor: Node3D) -> bool:
+	var face := actor.model.find_child("Portrait",true,false) as MeshInstance3D
+	if (face.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV) == 0:
+		return false
+	var sword := actor.weapon.get_node("weapon_sword") as MeshInstance3D
+	if (sword.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR) == 0:
 		return false
 	var rig: Skeleton3D = actor.skeleton
 	var foot := rig.find_bone("Foot.R")
 	var idle := rig.get_bone_global_pose(foot)
-	for phase in [.76,.5,.21,0.]:
+	for phase in [.76,.46,.21,0.]:
 		actor.swing = phase
 		actor.advance(0.)
 		var sole := rig.get_bone_global_pose(foot)
-		if phase==.5 and sole.origin.z-idle.origin.z<.29:
+		if phase==.46 and sole.origin.z-idle.origin.z<.29:
 			return false
 		if not is_equal_approx(sole.origin.y,idle.origin.y):
 			return false
