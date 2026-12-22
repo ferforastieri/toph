@@ -33,18 +33,34 @@ func spawn(player: Dictionary, self_player: bool) -> void:
 	model = load("res://%s.glb" % outfit).instantiate()
 	var breadth := .64 if outfit in ["Warrior","Monk"] else .585
 	model.scale = Vector3(breadth,.782,.62)
+	if outfit=="Knight":
+		model.scale = Vector3(.746,.807,.761)
+		Equipment.dress_knight(model)
 	model.rotation.y = PI
 	add_child(model)
 	model.add_child(weapon)
 	weapon.equip(kind)
 	skeleton = model.find_children("*","Skeleton3D",true,false)[0]
-	_attach(Equipment.piece("head_"+player.archetype),"Head")
+	if outfit=="Knight":
+		_attach(Equipment.piece("helm_warrior"),"Head")
+		_attach(Equipment.piece("arm_left"),"LowerArm.L")
+		_attach(Equipment.piece("arm_right"),"LowerArm.R")
+		_attach(Equipment.piece("drape_left"),"UpperLeg.L")
+		_attach(Equipment.piece("drape_right"),"UpperLeg.R")
+		_attach(Equipment.piece("gauntlet_right"),"Fist.R")
+		_attach(Equipment.piece("gauntlet_left"),"Fist.L")
+		_attach(Equipment.piece("sabaton_right"),"Foot.R")
+		_attach(Equipment.piece("sabaton_left"),"Foot.L")
+		_attach(Equipment.piece("greave_right"),"LowerLeg.R")
+		_attach(Equipment.piece("greave_left"),"LowerLeg.L")
+	else:
+		_attach(Equipment.piece("head_"+player.archetype),"Head")
+		_attach(Equipment.piece("glove_right"),"Fist.R")
+		_attach(Equipment.piece("glove_left"),"Fist.L")
+		_attach(Equipment.piece("boot_right"),"Foot.R")
+		_attach(Equipment.piece("boot_left"),"Foot.L")
 	_attach(Equipment.piece("collar_"+player.archetype),"Torso")
 	_attach(Equipment.piece("belt_"+player.archetype),"Hips")
-	_attach(Equipment.piece("glove_right"),"Fist.R")
-	_attach(Equipment.piece("glove_left"),"Fist.L")
-	_attach(Equipment.piece("boot_right"),"Foot.R")
-	_attach(Equipment.piece("boot_left"),"Foot.L")
 	if outfit in ["Warrior","Monk","Ranger"]:
 		var guard := "leather_" if outfit=="Ranger" else "plate_"
 		_attach(Equipment.piece(guard+"right"),"LowerLeg.R")
@@ -145,18 +161,23 @@ func advance(delta: float) -> void:
 		moving = false
 	pace = move_toward(pace, 1.0 if moving else 0.0, delta * 4)
 	mantle.set_shader_parameter("pace", pace)
-	swing = maxf(0.,swing-delta*3.4)
+	swing = maxf(0.,swing-delta*(2.15 if kind=="sword" else 3.4))
 	var strike := sin(swing*PI)
-	model.rotation.x = strike*(.11 if rifle else .092)
+	model.rotation.x = 0. if kind=="sword" else strike*(.11 if rifle else .092)
 	_pose(delta,strike)
 
 func _pose(delta: float, strike: float) -> void:
 	# Layer the attack over the current clip, then follow its actual hand socket.
+	if kind=="sword":
+		skeleton.reset_bone_poses()
 	animation.advance(delta)
+	if kind=="sword":
+		_cut()
+		return
 	weapon.rotation.x = strike*(.22 if rifle else 1.6)
 	weapon.rotation.z = .07*sin(Time.get_ticks_msec()*.013)*pace
-	if kind in ["sword","dagger","bow"]:
-		weapon.rotation.z += (.29 if kind=="sword" else .16)*(1.-strike)
+	if kind in ["dagger","bow"]:
+		weapon.rotation.z += .16*(1.-strike)
 	elif kind in ["orb","crystal","staff","harp"]:
 		weapon.rotation.z += .12*(1.-strike)
 		weapon.rotation.x *= .36
@@ -173,7 +194,7 @@ func _pose(delta: float, strike: float) -> void:
 	var guard := skeleton.get_bone_global_pose(offhand)
 	var bend := .22
 	match kind:
-		"sword","shield": bend = .53+.62*strike
+		"shield": bend = .53+.62*strike
 		"dagger": bend = .82-.44*strike
 		"crystal","orb","staff": bend = .58+1.18*strike
 		"harp": bend = 1.18+.23*strike
@@ -189,6 +210,60 @@ func _pose(delta: float, strike: float) -> void:
 	pose.basis = Basis(Vector3.RIGHT,-lift-.92*strike) * pose.basis
 	skeleton.set_bone_global_pose(arm,pose)
 	weapon.position = model.to_local(skeleton.to_global(skeleton.get_bone_global_pose(grip).origin))
+
+func _cut() -> void:
+	# Wind up, step into the cut, then recover. Fade the planted stance into Run.
+	var t := 1.-swing
+	var wind := smoothstep(0.,.26,t)*(1.-smoothstep(.26,.49,t))
+	var drive := smoothstep(.26,.52,t)*(1.-smoothstep(.59,1.,t))
+	var step := lerpf(.26,1.,smoothstep(.08,.49,t)*(1.-smoothstep(.64,1.,t)))*(1.-pace)
+	if step>0.:
+		_step_into_cut(step)
+	var torso := skeleton.find_bone("Abdomen")
+	var spine := skeleton.get_bone_global_pose(torso)
+	spine.basis = Basis(Vector3.RIGHT,.23*drive)*Basis(Vector3.UP,.52*drive-.39*wind-.13*(1.-pace)*(1.-drive))*spine.basis
+	skeleton.set_bone_global_pose(torso,spine)
+	var ready := Vector3(-.46,1.19,.55)
+	var target := ready.lerp(Vector3(-.77,2.06,.33),wind).lerp(Vector3(.02,1.29,1.25),drive)
+	_hold("R",grip,target.lerp(skeleton.get_bone_global_pose(grip).origin,pace*(1.-drive-wind)))
+	var hand := skeleton.find_bone("Fist1.L")
+	var guard := Vector3(.41,1.34,.43).lerp(Vector3(.63,1.44,.16),wind).lerp(Vector3(.73,1.12,-.23),drive)
+	_hold("L",hand,guard.lerp(skeleton.get_bone_global_pose(hand).origin,pace))
+	weapon.position = skeleton.get_bone_global_pose(grip).origin
+	weapon.rotation = Vector3(.44-1.03*wind+1.17*drive,.33*drive,.29+.26*wind-.49*drive)
+
+func _step_into_cut(step: float) -> void:
+	# The feet are children of Root on this rig. Solve knee bends towards their new targets.
+	var body := skeleton.find_bone("Body")
+	var hips := skeleton.get_bone_global_pose(body)
+	hips.origin += Vector3(-.075,-.16,.23)*step
+	skeleton.set_bone_global_pose(body,hips)
+	for side in ["R","L"]:
+		var sign_leg := 1. if side=="R" else -1.
+		var foot := skeleton.find_bone("Foot."+side)
+		var sole := skeleton.get_bone_global_pose(foot)
+		sole.origin += Vector3(-.16*sign_leg,0.,.31*sign_leg+.1)*step
+		skeleton.set_bone_global_pose(foot,sole)
+		var thigh := skeleton.find_bone("UpperLeg."+side)
+		var shin := skeleton.find_bone("LowerLeg."+side)
+		var upper := skeleton.get_bone_global_pose(thigh)
+		var lower := skeleton.get_bone_global_pose(shin)
+		var offset := skeleton.get_bone_global_rest(shin).affine_inverse()*skeleton.get_bone_global_rest(foot).origin
+		var ankle := lower*offset
+		var leg_axis := upper.origin.direction_to(sole.origin)
+		var distance := upper.origin.distance_to(sole.origin)
+		var a := upper.origin.distance_to(lower.origin)
+		var b := lower.origin.distance_to(ankle)
+		var along := (a*a-b*b+distance*distance)/(2.*distance)
+		var pole := Vector3(-sign_leg*.31,0.,1.).slide(leg_axis).normalized()
+		var bend := leg_axis*along + pole*sqrt(maxf(0.,a*a-along*along))
+		var turn := Basis(Quaternion(upper.origin.direction_to(lower.origin),bend.normalized()).slerp(Quaternion.IDENTITY,1.-step))
+		upper.basis = turn*upper.basis
+		skeleton.set_bone_global_pose(thigh,upper)
+		var calf := lower.origin.direction_to(ankle)
+		lower.origin = skeleton.get_bone_global_pose(shin).origin
+		lower.basis = Basis(Quaternion(calf,lower.origin.direction_to(sole.origin)).slerp(Quaternion.IDENTITY,1.-step))*lower.basis
+		skeleton.set_bone_global_pose(shin,lower)
 
 func _draw_bow(strike: float) -> void:
 	weapon.rotation = Vector3(.065*strike,.23+1.08*strike,.19*(1.-strike))
