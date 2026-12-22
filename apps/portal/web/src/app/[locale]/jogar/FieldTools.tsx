@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { HudCharacter } from "@/components/game/CharacterHud";
 import { PlayerHud } from "./PlayerHud";
@@ -33,6 +33,10 @@ function command(name: string) {
   window.tophCommand?.(name);
   document.getElementById("toph-game")?.focus();
 }
+function toggleMap() {
+  window.tophToggleMap?.();
+  document.getElementById("toph-game")?.focus();
+}
 const actions = {
   attack: ["⚔","Space"], skill: ["✦","F"], collect: ["↓","R"], drink: ["✚","H"], camera: ["◎","V"],
 } as const;
@@ -54,20 +58,23 @@ export function FieldTools({ exit, expanded, hero, combat }: {
     window.tophCommand?.("settings", JSON.stringify(options));
     try { localStorage.setItem(storage, JSON.stringify(options)); } catch { /* session only */ }
   }, [options]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     function keyboard(event: KeyboardEvent) {
-      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || modal.current?.open || expanded) return;
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || modal.current?.open) return;
+      // Route Escape before the canvas sees it, even if the map button has focus.
       if (event.key === "Escape") {
         event.preventDefault();
-        open();
+        event.stopPropagation();
+        if (expanded) toggleMap();
+        else open();
         return;
       }
-      if (event.target instanceof HTMLButtonElement) return;
+      if (expanded || event.target instanceof HTMLButtonElement) return;
       const key = ({Space:"attack", KeyF:"skill", KeyR:"collect", KeyH:"drink", KeyV:"camera"} as Record<string,string>)[event.code];
       if (key) { event.preventDefault(); command(key); }
     }
-    window.addEventListener("keydown", keyboard);
-    return () => window.removeEventListener("keydown", keyboard);
+    window.addEventListener("keydown", keyboard, true);
+    return () => window.removeEventListener("keydown", keyboard, true);
   }, [expanded]);
   const current = combat ? {...hero, level: combat.level, hpPercent: Math.ceil(100*combat.hp/combat.stats.maxHp), manaPercent: Math.ceil(100*combat.mana/combat.stats.maxMana)} : hero;
   const feedback = combat?.feedback;
@@ -93,7 +100,7 @@ export function FieldTools({ exit, expanded, hero, combat }: {
       </p>}
     </>}
     <div className={styles.tools}>
-      <button className={styles.tool} aria-label={play("map")} aria-pressed={expanded} onClick={() => {window.tophToggleMap?.();document.getElementById("toph-game")?.focus();}}>
+      <button className={styles.tool} aria-label={play("map")} aria-pressed={expanded} onClick={toggleMap}>
         ✥<span>{play("map")} · M</span>
       </button>
       {!expanded && <button className={styles.tool} aria-label={t("settings")} onClick={open}>⚙<span>{t("settings")} · Esc</span></button>}
