@@ -61,6 +61,9 @@ backend/
 - Snapshots periódicos no SurrealDB (`world_snapshot` e `character_position`);
   ao entrar, o personagem retoma a última posição salva.
 - Saúde em `GET /health/live` e `GET /health/ready`.
+- Os reinos criados no painel usam o mesmo processo e endereço de conexão.
+  O ticket identifica o reino, que separa visibilidade e posições. O reino da
+  configuração conserva as chaves antigas. Conta e personagem são compartilhados.
 
 ## Serviço `download`
 

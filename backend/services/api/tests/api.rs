@@ -311,6 +311,77 @@ async fn character_rules_and_game_ticket_flow() {
 }
 
 #[tokio::test]
+async fn realms_are_admin_created_and_independently_available() {
+    let (app, state) = setup().await;
+    let (account, token) = register_and_login(&app, "RealmAdmin").await;
+    let auth = Some(token.as_str());
+    let path = "/v1/admin/game-servers";
+    let data = json!({"name":"Novo Reino","region":"br"});
+    assert_eq!(
+        request(&app, "POST", path, auth, Some(data.clone()))
+            .await
+            .0,
+        StatusCode::FORBIDDEN
+    );
+    state
+        .store
+        .set_account_role(account, AccountRole::Administrator)
+        .await
+        .unwrap();
+    let (status, realm) = request(&app, "POST", path, auth, Some(data.clone())).await;
+    assert_eq!(status, StatusCode::CREATED, "{realm}");
+    assert_eq!(realm["region"], "BR");
+    assert_eq!(
+        request(&app, "POST", path, auth, Some(data)).await.0,
+        StatusCode::CONFLICT
+    );
+    let id = realm["id"].as_str().unwrap();
+    let input = json!({"serverId":id});
+    let ticket = request(&app, "POST", "/v1/game-tickets", auth, Some(input.clone()))
+        .await
+        .1;
+    assert_eq!(
+        verify_game_ticket(
+            toph_api::config::DEV_GAME_TICKET_KEY,
+            ticket["ticket"].as_str().unwrap()
+        )
+        .unwrap()
+        .server_id,
+        id
+    );
+    assert_eq!(
+        request(
+            &app,
+            "PUT",
+            &format!("{path}/{id}/maintenance"),
+            auth,
+            Some(json!({"enabled":true,"message":"Manutenção"}))
+        )
+        .await
+        .0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        request(&app, "POST", "/v1/game-tickets", auth, Some(input))
+            .await
+            .0,
+        StatusCode::CONFLICT
+    );
+    let servers = request(&app, "GET", "/v1/game-servers", None, None).await.1;
+    assert_eq!(servers[0]["available"], true);
+    assert_eq!(servers[1]["available"], false);
+    assert!(
+        state
+            .store
+            .list_audit(10)
+            .await
+            .unwrap()
+            .iter()
+            .any(|a| a.action == "server.create" && a.target == id)
+    );
+}
+
+#[tokio::test]
 async fn news_requires_admin_and_follows_the_publication_lifecycle() {
     let (app, state) = setup().await;
     let (id, token) = register_and_login(&app, "Editor").await;

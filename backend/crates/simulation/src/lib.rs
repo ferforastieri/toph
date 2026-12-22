@@ -11,6 +11,7 @@ pub const MOVE_SPEED: f32 = 6.0;
 
 #[derive(Component, Clone, Debug)]
 pub struct Player {
+    pub realm: String,
     pub session_id: String,
     pub account_id: i64,
     pub character_id: String,
@@ -57,6 +58,7 @@ pub struct MoveQueue {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PlayerState {
+    pub realm: String,
     pub session_id: String,
     pub character_id: String,
     pub name: String,
@@ -176,6 +178,7 @@ impl Simulation {
     #[allow(clippy::too_many_arguments)]
     pub fn spawn_player(
         &mut self,
+        realm: String,
         session_id: String,
         account_id: i64,
         character_id: String,
@@ -200,6 +203,7 @@ impl Simulation {
             .world
             .spawn((
                 Player {
+                    realm,
                     session_id: session_id.clone(),
                     account_id,
                     character_id,
@@ -251,6 +255,7 @@ impl Simulation {
         let mut states: Vec<PlayerState> = query
             .iter(&self.world)
             .map(|(player, position)| PlayerState {
+                realm: player.realm.clone(),
                 session_id: player.session_id.clone(),
                 character_id: player.character_id.clone(),
                 name: player.name.clone(),
@@ -282,6 +287,9 @@ impl Simulation {
                 let visible = states
                     .iter()
                     .filter(|other| {
+                        if other.realm != viewer.realm {
+                            return false;
+                        }
                         if other.session_id == viewer.session_id {
                             return true;
                         }
@@ -317,6 +325,7 @@ mod tests {
     fn movement_tick_applies_input_and_clamps_bounds() {
         let mut sim = simulation();
         sim.spawn_player(
+            String::new(),
             "session-1".into(),
             1,
             "char-1".into(),
@@ -347,6 +356,7 @@ mod tests {
     fn removing_session_removes_player() {
         let mut sim = simulation();
         sim.spawn_player(
+            String::new(),
             "session-1".into(),
             1,
             "char-1".into(),
@@ -364,6 +374,7 @@ mod tests {
     fn rayons_visibility_filters_by_radius() {
         let mut sim = simulation();
         sim.spawn_player(
+            String::new(),
             "session-1".into(),
             1,
             "char-1".into(),
@@ -373,6 +384,7 @@ mod tests {
             Position { x: 0.0, y: 0.0 },
         );
         sim.spawn_player(
+            String::new(),
             "session-2".into(),
             1,
             "char-2".into(),
@@ -382,6 +394,7 @@ mod tests {
             Position { x: 5.0, y: 0.0 },
         );
         sim.spawn_player(
+            String::new(),
             "session-3".into(),
             1,
             "char-3".into(),
@@ -390,7 +403,18 @@ mod tests {
             3,
             Position { x: 50.0, y: 0.0 },
         );
+        sim.spawn_player(
+            "other".into(),
+            "remote".into(),
+            2,
+            "char-4".into(),
+            "Other".into(),
+            "archer".into(),
+            1,
+            Position::default(),
+        );
         let snapshots = sim.visible_snapshots(10.0);
+        assert_eq!(snapshots["remote"].len(), 1);
         let first = snapshots.get("session-1").unwrap();
         assert_eq!(first.len(), 2);
         assert!(first.iter().any(|player| player.character_id == "char-1"));

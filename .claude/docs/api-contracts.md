@@ -77,6 +77,7 @@ Não há notícias semeadas nem tradução automática.
 | Método | Rota | Observação |
 |---|---|---|
 | GET | `/v1/admin/overview` | contagens e release atual |
+| POST | `/v1/admin/game-servers` | `{ name, region }` → `201` reino lógico no mesmo serviço WebSocket. Nome único, 2–40 caracteres; região 2–12. |
 | POST | `/v1/admin/news` | campos de publicação → `201` com a notícia publicada |
 | PUT | `/v1/admin/news/{id}` | substitui os campos, preserva data e ID → `204` ou `404` |
 | DELETE | `/v1/admin/news/{id}` | exclusão definitiva → `204` ou `404` |
