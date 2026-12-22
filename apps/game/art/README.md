@@ -115,7 +115,8 @@ inversa. Preserve os nomes e a escala dos ossos nas variações futuras.
 [Corpo inteiro](review/guerreiro-corpo.jpg) · [Rosto](review/guerreiro-rosto.jpg) ·
 [Costas](review/guerreiro-costas.jpg) · [Golpe](review/guerreiro-golpe.jpg) ·
 [Corrida](review/guerreiro-corrida.jpg) · [Câmera de jogo](review/guerreiro-praca.jpg) ·
-[Estocada em câmera lenta](review/guerreiro-estocada.webp).
+[Estocada em câmera lenta](review/guerreiro-estocada.webp) ·
+[Entrada no reino pelo Chromium](review/guerreiro-web.jpg).
 
 O Guerreiro usa `Vanguard.glb`. O Soldado continua com `Warrior.glb`.
 As pranchas coletivas acima mostram a versão anterior. [warrior.py](warrior.py)
@@ -136,9 +137,10 @@ godot --path apps/game/client --resolution 960x1080 --script ../art/warrior.gd -
 godot --path apps/game/client --resolution 1440x900 --script ../art/warrior.gd -- praca
 ```
 
-As câmeras de detalhe usam a praça e sua iluminação. A captura desativa a
-brisa do manto e oculta o mapa. O teste `apps/game/tests/browser.py` aceita
-`--archetype warrior` para entrar com essa classe no reino de teste.
+As câmeras de detalhe usam a praça e sua iluminação. A captura local desativa
+a brisa do manto e oculta o mapa. A captura Web mantém o HUD, as criaturas e
+o mapa. Use `--archetype warrior --screenshot guerreiro-web.jpg` com
+`apps/game/tests/browser.py` para reproduzi-la no reino de teste.
 
 Para revisar a estocada, o script avança a animação em passos de 1/36 s.
 O WebP reproduz esses quadros a 1/3 da velocidade, com uma pausa entre golpes.
@@ -157,8 +159,8 @@ PY
 
 São 61.600 triângulos antes dos níveis de detalhe do Godot: 50.132 no
 traje e corpo, 5.120 no rosto, 4.428 na espada e 1.920 no manto. O rosto
-tem expressão fixa. As placas têm vínculo rígido por osso, sujeito a
-interseções durante o movimento. Ainda falta medir o tempo por quadro com
+tem expressão fixa. As placas têm vínculo rígido por osso e a aba do
+casaco intercepta a bolsa na corrida. Ainda falta medir o tempo por quadro com
 vários jogadores e em aparelhos móveis.
 
 ### Critério da revisão anterior
