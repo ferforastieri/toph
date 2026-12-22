@@ -23,7 +23,8 @@ func _capture() -> void:
 		scene.encounter.mobs[id].get_node("Beast").pose(.151,0.,0.)
 		scene.encounter.mobs[id].get_node("Caption").hide()
 	scene.actors.local.mantle.set_shader_parameter("breeze",0.)
-	await _save("praca-combate")
+	var study := "estudo" in OS.get_cmdline_user_args()
+	await _save("estudo-praca" if study else "praca-combate")
 	for id in [2,3,4]:
 		scene.encounter.mobs[id].hide()
 	scene.actors.local.position = Vector3(-1.21,0,-3.76)
@@ -40,8 +41,33 @@ func _capture() -> void:
 		var settings := {"resolution":100 if quality=="high" else 75,
 			"graphics":quality,"volume":0,"sensitivity":100,"invert":false,"map":false}
 		scene._command(["settings",JSON.stringify(settings)])
-		await _save("combate-"+quality)
+		await _save(("estudo-" if study else "combate-")+quality)
+		if study:
+			await _sequence(scene)
+			break
 	quit()
+
+func _sequence(scene: Node3D) -> void:
+	var hero = scene.actors.local
+	var wolf = scene.encounter.mobs[1].get_node("Beast")
+	# Leave space above the raised sword at the top of the backswing.
+	scene.camera.fov = 40.
+	scene.camera.look_at(Vector3(-.47,1.27,-5.25))
+	var sheet := Image.create_empty(1600,1000,false,Image.FORMAT_RGB8)
+	for i in 4:
+		var t: float = [0.,.24,.5,1.][i]
+		hero.swing = 1.-t
+		hero.advance(0.)
+		wolf.pose(.3+.4*t,1.-t,0.)
+		for frame in 2:
+			await RenderingServer.frame_post_draw
+		var photo := root.get_texture().get_image()
+		photo.convert(Image.FORMAT_RGB8)
+		photo.resize(800,500,Image.INTERPOLATE_LANCZOS)
+		sheet.blit_rect(photo,Rect2i(0,0,800,500),Vector2i(i%2*800,i/2*500))
+	var file := ProjectSettings.globalize_path("res://../art/review/estudo-sequencia.jpg")
+	if sheet.save_jpg(file,.97)!=OK:
+		quit(1)
 
 func _save(file: String) -> void:
 	for frame in 4:
