@@ -61,7 +61,7 @@ def exercise(page):
     expect(picker).to_be_focused()
     expect(picker).to_have_attribute("aria-expanded", "false")
     choices = page.locator("#classes [aria-pressed]")
-    expect(choices).to_have_count(8)
+    expect(choices).to_have_count(9)
     for choice in choices.all():
         choice.press("Enter")
         expect(choice).to_have_attribute("aria-pressed", "true")
@@ -90,7 +90,7 @@ def exercise(page):
 
     page.goto("/pt/personagens", wait_until="networkidle")
     showcase = page.locator("main [aria-pressed]")
-    expect(showcase).to_have_count(8)
+    expect(showcase).to_have_count(9)
     showcase.nth(5).press("Enter")
     expect(showcase.nth(5)).to_have_attribute("aria-pressed", "true")
     expect(page.locator("main h2")).to_have_text("Arqueiro")

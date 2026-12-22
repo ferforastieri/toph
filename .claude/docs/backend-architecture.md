@@ -64,6 +64,17 @@ backend/
 - Os reinos criados no painel usam o mesmo processo e endereço de conexão.
   O ticket identifica o reino, que separa visibilidade e posições. O reino da
   configuração conserva as chaves antigas. Conta e personagem são compartilhados.
+- `Combat` aplica uma ação por sessão a cada tick. Criaturas pertencem ao
+  reino; recompensas no chão pertencem à sessão. Nível, XP, cristais, poções,
+  percentuais de vida e mana pertencem ao personagem, em todos os reinos.
+  O worker confirma a gravação das alterações. A simulação mantém a última
+  versão pendente para repetir falhas e protege a reentrada por 30 s após
+  desconectar. Uma interrupção do processo pode perder escritas pendentes.
+- `balance` guarda um perfil versionado por classe. Alterações e eventos
+  `balance.update` compartilham a transação. O jogo lê os perfis na partida
+  do serviço, repete a consulta a cada cinco segundos e mantém os valores
+  anteriores em caso de erro. Mudanças de máximos preservam proporcionalmente
+  os recursos da sessão, com arredondamento inteiro.
 
 ## Serviço `download`
 
@@ -79,8 +90,8 @@ backend/
 
 ## Persistência (SurrealDB)
 
-Tabelas principais: `accounts`, `sessions`, `characters`, `ticket_use`,
-`server_state`, `world_snapshot`, `character_position`, `ai_memory`, `news` e `audit`.
+Tabelas principais: `account`, `session`, `character`, `ticket_use`, `realm`,
+`balance`, `server_state`, `world_snapshot`, `character_position`, `ai_memory`, `news` e `audit`.
 IDs de negócio são campos explícitos para evitar acoplamento à sintaxe de
 record ID do SurrealDB.
 

@@ -11,6 +11,8 @@ var stick := Vector2.ZERO
 var thumb := Vector2.ZERO
 var touch := false
 var expanded := false
+var minimap := true
+var aiming := false
 
 func toggle(event: InputEvent) -> bool:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -18,7 +20,7 @@ func toggle(event: InputEvent) -> bool:
 			expanded = not expanded
 			return true
 	if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
-		if event.pressed and (expanded or event.position.distance_to(Vector2(size.x-111,120)) < 96):
+		if event.pressed and (expanded or (minimap and event.position.distance_to(Vector2(size.x-111,120)) < 96)):
 			expanded = not expanded
 			return true
 	return false
@@ -38,7 +40,7 @@ func _draw() -> void:
 	var player := Vector2(pos.x,pos.z)
 	if expanded:
 		_world(player)
-	else:
+	elif minimap:
 		var center := Vector2(size.x-111,120)
 		draw_circle(center,93,DEEP)
 		draw_texture_rect(preload("res://atlas/compass.svg"),Rect2(center-Vector2.ONE*108,Vector2.ONE*216),false)
@@ -47,6 +49,10 @@ func _draw() -> void:
 			_town(center,atlas.current)
 		elif not atlas.trail.is_empty():
 			_route(center,player,atlas.trail)
+	if aiming and not expanded:
+		var center := size*.5
+		draw_arc(center,12,0,TAU,32,EDGE,1.5)
+		draw_circle(center,2,JADE)
 	if touch:
 		draw_circle(stick,82,Color(0,.1,.12,.4))
 		draw_texture_rect(preload("res://atlas/compass.svg"),Rect2(stick-Vector2.ONE*90,Vector2.ONE*180),false,Color(1,1,1,.66))

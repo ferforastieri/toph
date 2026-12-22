@@ -14,15 +14,42 @@ pub struct GameState {
 }
 
 impl GameState {
-    pub fn new(config: Arc<GameConfig>, store: Store, simulation: SimulationHandle) -> Self {
-        Self {
+    pub async fn new(
+        config: Arc<GameConfig>,
+        store: Store,
+        simulation: SimulationHandle,
+    ) -> Result<Self, StoreError> {
+        refresh_profiles(&store, &simulation).await?;
+        let db = store.clone();
+        let updates = simulation.clone();
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+                if let Err(error) = refresh_profiles(&db, &updates).await {
+                    tracing::warn!(%error, "keeping last known class profiles");
+                }
+            }
+        });
+        Ok(Self {
             config,
             store,
             simulation,
-        }
+        })
     }
 }
 
+async fn refresh_profiles(store: &Store, simulation: &SimulationHandle) -> Result<(), StoreError> {
+    let mut profiles = std::collections::HashMap::new();
+    for item in store.balances().await? {
+        let stats = serde_json::from_str::<toph_protocol::balance::Stats>(&item.payload)
+            .ok()
+            .filter(|s| s.valid())
+            .ok_or_else(|| StoreError::Database(format!("invalid profile: {}", item.archetype)))?;
+        profiles.insert(item.archetype, stats);
+    }
+    simulation.profiles(profiles);
+    Ok(())
+}
 pub fn now_rfc3339() -> String {
     Utc::now().to_rfc3339_opts(SecondsFormat::Secs, true)
 }

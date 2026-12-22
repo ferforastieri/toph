@@ -28,9 +28,9 @@ function Pennant({ locale }: { locale: Locale }) {
   );
 }
 const classSlugs: Record<Locale, Record<GameClassId, string>> = {
-  pt: { warrior: "guerreiro", guardian: "guardiao", thief: "ladino", priest: "sacerdote", wizard: "mago", archer: "arqueiro", idoll: "idol", magician: "magician" },
-  en: { warrior: "warrior", guardian: "guardian", thief: "thief", priest: "priest", wizard: "wizard", archer: "archer", idoll: "idol", magician: "magician" },
-  es: { warrior: "guerrero", guardian: "guardian", thief: "picaro", priest: "sacerdote", wizard: "mago", archer: "arquero", idoll: "idolo", magician: "magician" },
+  pt: { warrior: "guerreiro", guardian: "guardiao", thief: "ladino", priest: "sacerdote", wizard: "mago", archer: "arqueiro", idoll: "idol", magician: "magician", soldier: "soldado" },
+  en: { warrior: "warrior", guardian: "guardian", thief: "thief", priest: "priest", wizard: "wizard", archer: "archer", idoll: "idol", magician: "magician", soldier: "soldier" },
+  es: { warrior: "guerrero", guardian: "guardian", thief: "picaro", priest: "sacerdote", wizard: "mago", archer: "arquero", idoll: "idolo", magician: "magician", soldier: "soldado" },
 };
 
 export function LocaleSwitcher({ mobile = false }: { mobile?: boolean }) {

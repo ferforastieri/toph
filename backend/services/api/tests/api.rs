@@ -311,6 +311,54 @@ async fn character_rules_and_game_ticket_flow() {
 }
 
 #[tokio::test]
+async fn only_admin_can_balance_and_stale_edits_are_rejected() {
+    let (app, state) = setup().await;
+    let (id, token) = register_and_login(&app, "BalanceAdmin").await;
+    let auth = Some(token.as_str());
+    let path = "/v1/admin/balance";
+    let soldier = "/v1/admin/balance/soldier";
+    assert_eq!(
+        request(&app, "GET", path, auth, None).await.0,
+        StatusCode::FORBIDDEN
+    );
+    state
+        .store
+        .set_account_role(id, AccountRole::Administrator)
+        .await
+        .unwrap();
+    let config = request(&app, "GET", path, auth, None).await.1;
+    assert_eq!(config["classes"].as_object().unwrap().len(), 9);
+    let mut edit =
+        json!({"stats":config["classes"]["soldier"]["stats"],"reason":"Ajuste","revision":0});
+    edit["stats"]["crit"] = json!(101);
+    assert_eq!(
+        request(&app, "PUT", soldier, auth, Some(edit.clone()))
+            .await
+            .0,
+        StatusCode::BAD_REQUEST
+    );
+    for revision in 0..2 {
+        edit["revision"] = json!(revision);
+        edit["stats"]["crit"] = json!(40 - revision);
+        assert_eq!(
+            request(&app, "PUT", soldier, auth, Some(edit.clone()))
+                .await
+                .0,
+            StatusCode::NO_CONTENT
+        );
+        assert_eq!(
+            request(&app, "PUT", soldier, auth, Some(edit.clone()))
+                .await
+                .0,
+            StatusCode::CONFLICT
+        );
+    }
+    let config = request(&app, "GET", path, auth, None).await.1;
+    assert_eq!(config["classes"]["soldier"]["stats"]["crit"], 39);
+    assert_eq!(state.store.list_audit(10).await.unwrap().len(), 2);
+}
+
+#[tokio::test]
 async fn realms_are_admin_created_and_independently_available() {
     let (app, state) = setup().await;
     let (account, token) = register_and_login(&app, "RealmAdmin").await;

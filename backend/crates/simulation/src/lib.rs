@@ -250,6 +250,16 @@ impl Simulation {
         self.world.resource::<TickCounter>().0
     }
 
+    pub fn clear_path(&self, from: (f32, f32), to: (f32, f32)) -> bool {
+        let streets = self.world.resource::<Streets>();
+        let (dx, dy) = (to.0 - from.0, to.1 - from.1);
+        let steps = (dx.hypot(dy) * 4.).ceil() as u32;
+        (1..=steps).all(|n| {
+            let t = n as f32 / steps as f32;
+            streets.free(from.0 + dx * t, from.1 + dy * t)
+        })
+    }
+
     pub fn players(&mut self) -> Vec<PlayerState> {
         let mut query = self.world.query::<(&Player, &Position)>();
         let mut states: Vec<PlayerState> = query

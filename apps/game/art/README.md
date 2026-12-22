@@ -37,7 +37,7 @@ identificam o nível nas duas interfaces e na evolução de prestígio.
 
 O [logotipo e o monograma](../../portal/web/public/media/branding/) são as
 referências vetoriais para toda a interface. O [mesmo componente](../../portal/web/src/components/game/ClassCrest.tsx)
-combina oito símbolos com onze molduras e seleção, no jogo e no portal.
+combina nove símbolos com onze molduras e seleção, no jogo e no portal.
 Os fundos e a arte de compartilhamento usam [câmeras no jogo](portal.gd)
 sem personagens nem HUD. A edição dos SVGs da interface é independente
 das capturas e dos modelos 3D.
@@ -56,6 +56,79 @@ python apps/game/art/portal.py "$capturas"
 npm --prefix apps/portal/web run assets:export
 npm --prefix apps/portal/web run assets:check
 ```
+
+## Personagens e equipamento
+
+[Antes e depois](review/comparacao.jpg) · [Nove classes em Solmar](review/viajantes.jpg) ·
+[Armas](review/armas.jpg) · [Bestiário](review/bestiario.jpg) ·
+[Praça com criaturas](review/praca-combate.jpg) · [Comparação de gráficos](review/qualidade.jpg) ·
+[Rostos e trajes](review/retratos.jpg) · [Mantos](review/costas.jpg) ·
+[Rifle do Soldado](review/rifle.jpg) · [Recompensa no chão](review/coleta.jpg) ·
+[Configurações](review/opcoes.jpg) · [Balanceamento](review/balanceamento.jpg).
+
+O script [travelers.py](travelers.py) usa as seis cenas originais de personagens
+do catálogo abaixo. Recorta cabeça e mãos, remove as normais planas, subdivide
+os corpos e exporta os seis GLBs com as animações. O script também constrói
+`Finery.glb` com rostos, cabelo, luvas, golas, ombreiras, cintos, botas, grevas e armas do Toph.
+Os cortes de roupa e adornos ficam em [costumes.py](costumes.py).
+[bestiary.py](bestiary.py) gera `Bestiary.glb` com partes articuladas para
+lobo, ave, javali e dragão. `beast.gd` anima os pivôs em função do ataque e do dano.
+O Blender grava o escurecimento nas junções nas cores dos vértices.
+[surfaces.py](surfaces.py) produz os quatro canais de textura usados por
+`surface.gdshader` e a prancha dos brasões do portal para o bordado dos mantos.
+Os desenhos e malhas novos são originais. As [imagens de Riders of Icarus](https://store.steampowered.com/app/442080/)
+serviram de referência para a variedade de silhuetas e materiais.
+Os contornos e a pintura de vértices são editáveis no script; o Blender pode
+importar o GLB para inspeção. Para reproduzir a exportação a partir da raiz:
+
+```sh
+uv run --python 3.11 --with bpy==4.3.0 --with 'numpy<2' python apps/game/art/travelers.py
+uv run --python 3.11 --with bpy==4.3.0 --with 'numpy<2' python apps/game/art/bestiary.py
+uv run --with numpy --with pillow --with cairosvg python apps/game/art/surfaces.py
+bash apps/game/export-web.sh
+godot --path apps/game/client --resolution 560x576 --script ../art/portraits.gd
+godot --path apps/game/client --resolution 440x640 --script ../art/portraits.gd -- costas
+godot --path apps/game/client --resolution 560x700 --script ../art/portraits.gd -- armas
+godot --path apps/game/client --resolution 912x600 --script ../art/portraits.gd -- bestiario
+godot --path apps/game/client --resolution 1600x1000 --script ../art/field.gd
+```
+
+As pranchas de classes seguem a mesma ordem: Guerreiro, Arqueiro e Soldado;
+Ladino, Sacerdote e Guardião; Mago, Magician e Idol. A comparação mostra
+três classes de `b9019ffe` e duas revisões, com iluminação de estúdio e
+enquadramento ajustado na última para acomodar os acessórios.
+
+`field.gd` registra a praça sem HUD e isola um ataque para comparar as
+opções de gráficos no Godot nativo, na mesma pose e sob a luz da cidade.
+[Alto, 100%](review/combate-high.jpg): 1600 × 1000, sombras até 57 m.
+[Baixo, 75%](review/combate-low.jpg): 1200 × 750 ampliados para 1600 × 1000,
+sem sombras do sol. No navegador, MSAA fica desligado e o mapa de sombras
+tem lado de 2048 em vez de 4096. O portal inicia em alto e 100%.
+
+`equipment.gd` seleciona base, cor, arma e corte do manto. `traveler.gd` usa
+`Head`, `Torso`, `Hips`, `Foot.L/R`, `Fist.L/R` e `LowerLeg.L/R` na pose de repouso para posicionar
+as peças. A arma acompanha `Weapon.R`; no Soldado os dois braços seguem o rifle por cinemática
+inversa. Preserve os nomes e a escala dos ossos nas variações futuras.
+
+### Critério para a próxima revisão de arte
+
+Antes de expandir as nove classes, avaliar um Guerreiro, sua espada e um lobo
+na praça. Usar a câmera de jogo, uma vista de perfil e uma aproximação do
+rosto. Conferir a transferência de peso dos pés ao punho no golpe, o apoio
+das patas no pouso, a deformação de ombros e quadris e o sentido dos pelos.
+Comparar pele, tecido, couro e aço sob a mesma luz. Os modelos atuais ainda
+usam volumes estilizados e animações de ataque procedurais.
+Para cada nova base, registrar a licença, conferir o formato de intercâmbio,
+os mapas de superfície e os níveis de detalhe e medir o custo no navegador.
+
+Referência de custo na malha fonte, antes da seleção de nível de detalhe
+pelo Godot: 107.152 triângulos para o Guerreiro (20.000 no corpo, 85.232
+nas peças e espada, 1.920 no manto) e 68.732 para o lobo. Contagem dos
+índices das primitivas dos GLBs dividida por três. A cabeça e a gola do
+Guerreiro, juntas, usam 56.080. As peças de `Finery.glb` e `Bestiary.glb`
+usam cor por vértice e projeção de textura compartilhada. Um teste de
+substituição deve incluir mapas específicos de cor, normal e rugosidade
+para a anatomia e as dobras de cada modelo.
 
 ## Atlas regional
 
@@ -180,8 +253,9 @@ com assistência de IA.
   o `.glb` homônimo em `../client` preservam a armação e as animações Idle,
   Run e Walk. Texturas reatreladas, normais suavizadas, armas retiradas,
   proporções ajustadas e subdivisão das superfícies.
-  Seis visuais compartilhados pelas oito classes; `idoll` divide a base com
-  `archer`, e `magician` com `wizard`. Não há variantes por gênero nesta arte.
+  Seis bases compartilhadas pelas nove classes; `idoll` divide a base com
+  `archer`, `magician` com `wizard` e `soldier` com `warrior`.
+  Não há variantes por gênero nesta arte.
 * Sergej Majboroda (fotografia) e Jarod Guest (edição),
   [Evening Road 01 (Pure Sky)](https://polyhaven.com/a/evening_road_01_puresky).
   `../client/solmar/sky.jpg`: panorama JPG redimensionado.

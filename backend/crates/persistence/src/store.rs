@@ -16,7 +16,8 @@ use crate::models::{
 const ACCOUNT_COLUMNS: &str = "account_id, user_name, normalized_user_name, password_hash, role, status, suspension_reason, suspended_at, created_at";
 // Characters created before the HUD have no gauges. Preserve explicit zeroes.
 const CHARACTER_COLUMNS: &str = "character_id, account_id, name, normalized_name, archetype, gender, level, \
-    hp_percent ?? 100 AS hp_percent, mana_percent ?? 100 AS mana_percent, created_at, deletion_scheduled_at";
+    hp_percent ?? 100 AS hp_percent, mana_percent ?? 100 AS mana_percent, xp ?? 0 AS xp, \
+    crystals ?? 0 AS crystals, potions ?? 0 AS potions, created_at, deletion_scheduled_at";
 const SESSION_COLUMNS: &str = "token_hash, account_id, kind, expires_at, created_at";
 const MEMORY_COLUMNS: &str = "memory_id, entity_id, content, importance, tags, created_at";
 const AUDIT_COLUMNS: &str =
@@ -116,6 +117,7 @@ impl Store {
             DEFINE INDEX IF NOT EXISTS server_state_server_id ON server_state FIELDS server_id UNIQUE;
             DEFINE INDEX IF NOT EXISTS realm_server ON realm FIELDS server_id UNIQUE;
             DEFINE INDEX IF NOT EXISTS realm_name ON realm FIELDS normalized_name UNIQUE;
+            DEFINE INDEX IF NOT EXISTS balance_class ON balance FIELDS archetype UNIQUE;
             DEFINE INDEX IF NOT EXISTS world_snapshot_world_id ON world_snapshot FIELDS world_id UNIQUE;
             DEFINE INDEX IF NOT EXISTS character_position_character_id ON character_position FIELDS character_id UNIQUE;
             DEFINE INDEX IF NOT EXISTS ai_memory_entity_id ON ai_memory FIELDS entity_id;
@@ -607,6 +609,59 @@ impl Store {
     }
 
     // ---- Servers, snapshots and positions ----
+
+    pub async fn save_progress(
+        &self,
+        id: &str,
+        progress: crate::models::Progress,
+    ) -> Result<(), StoreError> {
+        self.db
+            .query("UPDATE character MERGE $progress WHERE character_id = $character_id")
+            .bind(("character_id", id.to_owned()))
+            .bind(("progress", progress))
+            .await
+            .map_err(db_error)?
+            .check()
+            .map_err(db_error)?;
+        Ok(())
+    }
+
+    pub async fn balances(&self) -> Result<Vec<crate::models::BalanceRecord>, StoreError> {
+        self.db
+            .query("SELECT * OMIT id FROM balance")
+            .await
+            .map_err(db_error)?
+            .check()
+            .map_err(db_error)?
+            .take(0)
+            .map_err(db_error)
+    }
+
+    pub async fn save_balance(
+        &self,
+        record: crate::models::BalanceRecord,
+        audit: AuditRecord,
+    ) -> Result<bool, StoreError> {
+        self.db
+            .query(
+                "RETURN {
+          LET $previous = (SELECT VALUE revision FROM balance WHERE archetype = $change.archetype);
+          IF ($previous[0] ?? 0) != $change.revision - 1 { RETURN false; };
+          UPSERT balance CONTENT $change WHERE archetype = $change.archetype;
+          CREATE audit CONTENT $audit;
+          RETURN true;
+        };",
+            )
+            .bind(("change", record))
+            .bind(("audit", audit))
+            .await
+            .map_err(db_error)?
+            .check()
+            .map_err(db_error)?
+            .take::<Option<bool>>(0)
+            .map_err(db_error)?
+            .ok_or_else(|| StoreError::Database("missing balance result".into()))
+    }
 
     pub async fn create_realm(
         &self,

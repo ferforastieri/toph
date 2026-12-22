@@ -11,7 +11,7 @@ type Props = {
 export function ClassChooser({ selected, onSelect, className = "" }: Props) {
   const t = useTranslations("Classes");
   return (
-    <div className={`grid grid-cols-8 gap-2 max-[1050px]:grid-cols-4 max-[520px]:gap-1 ${className}`} role="group" aria-label={t("chooseAria")}>
+    <div className={`grid grid-cols-9 gap-2 max-[1050px]:grid-cols-3 max-[520px]:gap-1 ${className}`} role="group" aria-label={t("chooseAria")}>
       {gameClassIds.map(id => {
         const name = t(`items.${id}.name`);
         return (

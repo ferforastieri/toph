@@ -1,7 +1,7 @@
 pub const MAX_CHARACTERS_PER_ACCOUNT: usize = 4;
 pub const DELETION_GRACE_DAYS: i64 = 7;
 pub const ARCHETYPES: &[&str] = &[
-    "warrior", "guardian", "thief", "priest", "wizard", "archer", "idoll", "magician",
+    "warrior", "guardian", "thief", "priest", "wizard", "archer", "idoll", "magician", "soldier",
 ];
 pub const GENDERS: &[&str] = &["male", "female"];
 

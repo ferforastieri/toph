@@ -9,8 +9,7 @@ import { issueTicket } from "@/app/api/_react-query/game-servers/game-ticket";
 import { ApiError } from "@/app/api/_react-query/http";
 import { Button } from "@/components/ui/Button";
 import type { HudCharacter } from "@/components/game/CharacterHud";
-import { PlayerHud } from "./PlayerHud";
-import { FieldTools } from "./FieldTools";
+import { FieldTools, type Combat } from "./FieldTools";
 import { getPathname } from "@/i18n/navigation";
 import { routes } from "@/i18n/routing";
 
@@ -30,6 +29,8 @@ declare global {
     tophStatus?: (...message: ["error"] | ["ready", string, string, number, number, number]) => void;
     tophMap?: (expanded: boolean) => void;
     tophToggleMap?: () => void;
+    tophCombat?: (json: string) => void;
+    tophCommand?: (name: string, options?: string) => void;
   }
 }
 
@@ -42,6 +43,7 @@ export function Game({ character, server }: { character: string; server: string 
   const [engineReady, setEngineReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [hero, setHero] = useState<HudCharacter>();
+  const [combat, setCombat] = useState<Combat>();
   const [mapOpen, setMapOpen] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const retryTicket = useRef<(() => void) | null>(null);
@@ -74,6 +76,9 @@ export function Game({ character, server }: { character: string; server: string 
           return;
         }
         window.tophMap = setMapOpen;
+        window.tophCombat = json => {
+          if (!signal.aborted) setCombat(JSON.parse(json) as Combat);
+        };
         window.tophStatus = (...message) => {
           if (signal.aborted) return;
           clearTimeout(timeout);
@@ -130,6 +135,8 @@ export function Game({ character, server }: { character: string; server: string 
       delete window.tophJoin;
       delete window.tophStatus;
       delete window.tophMap;
+      delete window.tophCombat;
+      delete window.tophCommand;
       delete window.tophToggleMap;
       engine?.requestQuit();
     };
@@ -154,9 +161,9 @@ export function Game({ character, server }: { character: string; server: string 
           }}>{t("retry")}</Button>}
         </section>
       )}
-      {state === "ready" && hero && !mapOpen && <PlayerHud hero={hero} />}
-      <FieldTools exit={getPathname({ locale, href: routes.client })} active={state === "ready"}
-        expanded={mapOpen} toggle={() => { window.tophToggleMap?.(); canvas.current?.focus(); }} />
+      {state === "ready" && hero && <FieldTools exit={getPathname({ locale, href: routes.client })}
+        hero={hero} combat={combat} expanded={mapOpen} />}
+      {(state === "error" || state === "unsupported") && <a className="absolute bottom-5 right-5 underline" href={getPathname({ locale, href: routes.client })}>{t("exit")}</a>}
     </main>
   );
 }

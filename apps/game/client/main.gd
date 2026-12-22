@@ -18,10 +18,18 @@ var dragging := false
 var focused := true
 var web_callback
 var map_callback
+var command_callback
+var encounter := preload("res://encounter.gd").new()
+var menu_open := false
+var sensitivity := 1.
+var invert := false
 var preview := false
 
 func _ready() -> void:
 	add_child(atlas)
+	add_child(encounter)
+	encounter.setup(camera)
+	realm.combat_changed.connect(func(data): encounter.sync(data,atlas))
 	atlas.setup(city,$Sun)
 	add_child(chart)
 	chart.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -41,6 +49,8 @@ func _ready() -> void:
 		web_callback = JavaScriptBridge.create_callback(_credentials)
 		map_callback = JavaScriptBridge.create_callback(_map_button)
 		window.tophToggleMap = map_callback
+		command_callback = JavaScriptBridge.create_callback(_command)
+		window.tophCommand = command_callback
 		window.tophJoin(web_callback)
 	elif OS.has_feature("editor"):
 		# Local art review only. Web releases always require a ticket.
@@ -51,6 +61,34 @@ func _ready() -> void:
 
 func _credentials(args: Array) -> void:
 	realm.join(args[0], args[1], args[2])
+
+func _command(args: Array) -> void:
+	match args[0]:
+		"menu","resume":
+			menu_open = args[0]=="menu"
+			dragging = false
+			chart.touch = false
+			touch_move = -1
+			touch_look = -1
+			realm.move(Vector2.ZERO)
+		"settings":
+			var options: Dictionary = JSON.parse_string(args[1])
+			get_viewport().scaling_3d_scale = clampf(options.resolution/100.,.5,1.)
+			$Sun.shadow_enabled = options.graphics != "low"
+			$Sun.directional_shadow_max_distance = 57. if options.graphics=="high" else 26.
+			AudioServer.set_bus_volume_db(0,linear_to_db(maxf(.0001,options.volume/100.)))
+			AudioServer.set_bus_mute(0,options.volume==0)
+			sensitivity = clampf(options.sensitivity/100.,.25,2.)
+			invert = options.invert
+			chart.minimap = options.map
+		"camera":
+			if realm.character.get("archetype")=="soldier":
+				chart.aiming = not chart.aiming
+				encounter.first_gun.visible = chart.aiming
+				pitch = .08
+		"attack","skill","drink","collect":
+			if actors.has(realm.character_id) and not menu_open and not chart.expanded:
+				encounter.perform(args[0],actors[realm.character_id],camera,realm)
 
 func _map_button(_args: Array) -> void:
 	if chart.visible:
@@ -105,15 +143,20 @@ func _notification(what: int) -> void:
 		focused = true
 
 func _look(offset: Vector2) -> void:
-	yaw -= offset.x * .004
-	pitch = clampf(pitch + offset.y * .003, -.29, 1.15)
+	yaw -= offset.x * .004 * sensitivity
+	pitch = clampf(pitch + offset.y * .003 * sensitivity * (-1. if invert else 1.), -.95 if chart.aiming else -.29, 1.15)
 
 func _input(event: InputEvent) -> void:
+	if menu_open:
+		return
 	if chart.visible and chart.toggle(event):
 		if OS.has_feature("web"):
 			JavaScriptBridge.get_interface("window").tophMap(chart.expanded)
 		return
 	if event is InputEventMouseButton:
+		if chart.aiming and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
+			_command(["attack"])
+			return
 		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			dragging = event.pressed
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
@@ -141,7 +184,7 @@ func _input(event: InputEvent) -> void:
 			_look(event.relative)
 
 func _direction() -> Vector2:
-	if not focused:
+	if not focused or menu_open or chart.expanded:
 		return Vector2.ZERO
 	var direction := Vector2.ZERO
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
@@ -160,7 +203,7 @@ func _process(delta: float) -> void:
 	if not actors.has(realm.character_id):
 		return
 	var hero: Traveler = actors[realm.character_id]
-	if focused:
+	if focused and not menu_open:
 		yaw += (int(Input.is_key_pressed(KEY_Q)) - int(Input.is_key_pressed(KEY_E))) * delta * 2
 	var direction := _direction()
 	if preview:
@@ -175,6 +218,14 @@ func _process(delta: float) -> void:
 		actor.position.y = atlas.ground(Vector2(actor.position.x,actor.position.z))
 	# Aim below the horizon while keeping the avatar in the lower third.
 	var target := hero.position + Vector3.UP * 1.45
+	encounter.animate(delta,hero)
+	chart.yaw = yaw
+	chart.queue_redraw()
+	if chart.aiming:
+		camera.position = target
+		camera.rotation = Vector3(-pitch,yaw,0)
+		hero.visible = false
+		return
 	var lift := .19 * smoothstep(2.6, 10.0, zoom)
 	var orbit := pitch + lift
 	var offset := Vector3(0,sin(orbit),cos(orbit)).rotated(Vector3.UP,yaw)
@@ -195,5 +246,3 @@ func _process(delta: float) -> void:
 	camera.position = target + offset * distance
 	camera.rotation = Vector3(-orbit + lift * smoothstep(1.0, 4.0, distance), yaw, 0)
 	hero.visible = distance > .94
-	chart.yaw = yaw
-	chart.queue_redraw()

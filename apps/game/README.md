@@ -31,6 +31,25 @@ as [arcadas](art/review/casas.jpg), a [feira](art/review/feira.jpg), a
    antes de abrir o WebSocket, **Tentar novamente** mantém o jogo carregado
    e solicita outro ticket. Após uma desconexão, a tentativa reinicia o cliente.
 
+## Combate em Solmar
+
+Na praça, olhe para a criatura e use **Espaço** para atacar ou **F** para a
+habilidade. Mantenha o alvo dentro do alcance da classe e sem obstáculos.
+Com o Soldado, **V** alterna a câmera; em primeira pessoa, arraste com o
+botão direito para mirar e clique com o esquerdo para disparar. A barra
+inferior também oferece as ações por toque.
+
+Ao derrotar uma criatura, aproxime-se do cristal e use **R** em até 90 s.
+A coleta exige distância de até 3 m e concede itens e XP. **H** usa uma
+poção. O jogo salva o progresso coletado por personagem. Recompensas
+pendentes desaparecem ao sair do reino.
+
+**Esc** abre as configurações. Escolha resolução 3D, qualidade das sombras,
+volume, sensibilidade, inversão vertical, tamanho das barras e visibilidade
+de minimapa e barras. O navegador guarda as preferências em `toph.settings.v1`.
+O menu mostra controles, atributos, mochila e a opção de sair do reino.
+Enquanto o menu está aberto, o mundo continua rodando.
+
 Para revisar a arte no editor, abra `client/project.godot` e execute a cena.
 Esse modo local é exclusivo do editor, sem conta, persistência ou simulação
 de colisões do servidor. A exportação Web exige o fluxo de conta.
@@ -104,11 +123,11 @@ nos executáveis conforme as medições.
 - Fantasia estilizada em jade, dourado e azul-petróleo. A conta usa
   [CharacterHud](../portal/web/src/components/game/CharacterHud.tsx). O jogo Web
   tem [medalhão e barras próprios](../portal/web/src/app/%5Blocale%5D/jogar/PlayerHud.tsx)
-  e controles de mapa, ajuda e saída. Só a identidade de classe, a tipografia,
+  e controles de mapa, combate e configurações. Só a identidade de classe, a tipografia,
   a paleta e os dados são comuns à ficha. Godot desenha o mapa e
   comunica ao portal a seleção recebida em `authenticated` após `entered_world`.
-  Vida e mana mostram percentuais persistidos na entrada, sem combate ou
-  alterações durante a sessão. A prévia no editor exibe apenas a parte Godot.
+  O servidor atualiza os indicadores durante a sessão via `snapshot.combat`.
+  A prévia no editor exibe apenas a parte Godot.
 - Produzir um módulo por vez no Blender. Guardar fonte .blend, escala, pivô,
   encaixes e variantes. Criar materiais no Krita ou Material Maker. Exportar
   [glTF/GLB](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/available_formats.html)

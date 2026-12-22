@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+pub mod balance;
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -248,7 +249,48 @@ pub struct PositionDto {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct CombatView {
+    pub hp: i64,
+    pub mana: i64,
+    pub stats: balance::Stats,
+    pub level: i64,
+    pub xp: i64,
+    pub next_xp: i64,
+    pub crystals: i64,
+    pub potions: i64,
+    pub mobs: Vec<MobView>,
+    pub drops: Vec<DropView>,
+    pub feedback: String,
+    pub feedback_tick: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MobView {
+    pub id: u32,
+    pub strike_tick: u64,
+    pub x: f32,
+    pub y: f32,
+    pub hp: i64,
+    pub max_hp: i64,
+    pub casting: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DropView {
+    pub id: String,
+    pub x: f32,
+    pub y: f32,
+    pub xp: i64,
+    pub crystals: i64,
+    pub potions: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PlayerSnapshot {
+    pub action_tick: u64,
+    pub action: String,
     pub character_id: String,
     pub name: String,
     pub archetype: String,
@@ -264,6 +306,9 @@ pub struct PlayerSnapshot {
     rename_all_fields = "camelCase"
 )]
 pub enum ClientMessage {
+    Attack { target: u32, skill: bool },
+    Collect { drop_id: String },
+    Drink,
     Authenticate { ticket: String },
     EnterWorld { character_id: String },
     Move { dx: f32, dy: f32 },
@@ -294,6 +339,7 @@ pub enum ServerMessage {
     Snapshot {
         tick: u64,
         players: Vec<PlayerSnapshot>,
+        combat: Box<CombatView>,
     },
     Pong {
         server_time: String,

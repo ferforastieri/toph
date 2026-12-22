@@ -13,6 +13,11 @@ func _check() -> void:
 		push_error("Solmar: spawn inválido")
 		quit(1)
 		return
+	if not _combat(scene):
+		push_error("Combate: equipamento, animação, criatura, coleta ou câmera inválida")
+		quit(1)
+		return
+	print("Combate: nove classes, animações, câmera, criaturas e coleta verificadas.")
 	for facade in ["mare", "coral", "noite", "mel"]:
 		var house = HOUSE.instantiate()
 		house.fachada = facade
@@ -38,6 +43,81 @@ func _check() -> void:
 		return
 	print("Atlas: 15 regiões, 21 estradas, entradas e retorno à cidade verificados.")
 	quit()
+
+func _combat(scene: Node3D) -> bool:
+	var skins = preload("res://equipment.gd").SKINS
+	if skins.size() != 9:
+		return false
+	for id in skins:
+		var actor := preload("res://traveler.gd").new()
+		scene.add_child(actor)
+		actor.spawn({"archetype":id,"x":0,"y":0},true)
+		for piece in ["head_"+id, "collar_"+id, "belt_"+id, "boot_right", "boot_left", "glove_left", "glove_right", "weapon_"+skins[id][2]]:
+			var mesh = actor.model.find_child(piece,true,false)
+			if not mesh is MeshInstance3D or not mesh.mesh:
+				return false
+		if actor.rifle != (id == "soldier"):
+			return false
+		# Sample both hands at rest, through a strike and into the run cycle.
+		for frame in 50:
+			if frame == 12:
+				actor.target({"x":0,"y":0,"actionTick":1})
+			if frame >= 25:
+				actor.destination = actor.position + Vector3.FORWARD
+			actor.advance(1./30.)
+			var grip := actor.skeleton.get_bone_global_pose(actor.grip).origin
+			if actor.weapon.position.distance_to(grip) > .001:
+				return false
+			if frame == 16 and actor.weapon.rotation.x <= 0:
+				return false
+			if actor.rifle:
+				var left := actor.skeleton.find_bone("Fist1.L")
+				var support := actor.weapon.position + actor.weapon.basis*Vector3(0,-.052,-.35)
+				if actor.skeleton.get_bone_global_pose(left).origin.distance_to(support) > .01:
+					return false
+		if actor.animation.current_animation != "Run" or actor.swing != 0.:
+			return false
+		actor.free()
+	scene.realm.character = {"archetype":"archer"}
+	scene._command(["camera"])
+	if scene.chart.aiming:
+		return false
+	scene.realm.character = {"archetype":"soldier"}
+	scene._command(["camera"])
+	scene._process(.02)
+	if scene.actors.local.visible or not scene.encounter.first_gun.visible:
+		return false
+	scene._command(["camera"])
+	var view := {"mobs":[],"drops":[],"feedbackTick":0}
+	for id in range(1,5):
+		view.mobs.append({"id":id,"x":0,"y":-5-id,"hp":100,"maxHp":100,"strikeTick":0})
+	scene.encounter.sync(view,scene.atlas)
+	for id in range(1,5):
+		var beast = scene.encounter.mobs[id].get_node("Beast")
+		if beast.form != ["wolf","bird","boar","drake"][id-1]:
+			return false
+		if not beast.head.mesh or not beast.tail.mesh or not beast.get_node("body").mesh:
+			return false
+		beast.pose(0.,.5,0.)
+		if id%2:
+			if beast.legs.size()!=4 or not beast.jaw.mesh or beast.jaw.rotation.x<.3:
+				return false
+		elif beast.wings.size()!=2 or not is_equal_approx(beast.wings[0].rotation.z,-beast.wings[1].rotation.z):
+			return false
+	view.mobs[0].hp = 50
+	view.mobs[0].strikeTick = 1
+	scene.encounter.sync(view,scene.atlas)
+	scene._process(.05)
+	if scene.encounter.mobs[1].get_meta("hit") <= 0 or not scene.actors.local.visible:
+		return false
+	view.mobs.clear()
+	view.drops.append({"id":"test","x":0,"y":-6,"xp":25,"crystals":1,"potions":1})
+	scene.encounter.sync(view,scene.atlas)
+	if not scene.encounter.mobs.is_empty() or not scene.encounter.loot.has("test"):
+		return false
+	view.drops.clear()
+	scene.encounter.sync(view,scene.atlas)
+	return scene.encounter.markers.is_empty()
 
 func _atlas(scene: Node3D) -> bool:
 	var atlas = scene.atlas
