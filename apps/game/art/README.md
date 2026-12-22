@@ -110,7 +110,58 @@ tem lado de 2048 em vez de 4096. O portal inicia em alto e 100%.
 as peças. A arma acompanha `Weapon.R`; no Soldado os dois braços seguem o rifle por cinemática
 inversa. Preserve os nomes e a escala dos ossos nas variações futuras.
 
-### Critério para a próxima revisão de arte
+### Guerreiro ilustrado · proposta para revisão
+
+[Corpo inteiro](review/guerreiro-corpo.jpg) · [Rosto](review/guerreiro-rosto.jpg) ·
+[Costas](review/guerreiro-costas.jpg) · [Golpe](review/guerreiro-golpe.jpg) ·
+[Corrida](review/guerreiro-corrida.jpg) · [Câmera de jogo](review/guerreiro-praca.jpg) ·
+[Estocada em câmera lenta](review/guerreiro-estocada.webp).
+
+O Guerreiro usa `Vanguard.glb`. O Soldado continua com `Warrior.glb`.
+As pranchas coletivas acima mostram a versão anterior. [warrior.py](warrior.py)
+mantém o esqueleto e os clipes Idle, Walk e Run de `Warrior.blend` (Quaternius,
+[CC0](CC0.txt)) e substitui todas as malhas. O novo rosto, o cabelo, o traje e
+a espada são do Toph. O desenho de [warrior_face.py](warrior_face.py) vai para
+`portrait.png` (1024 × 1024), projetado no rosto por UV. O restante usa cor por
+vértice, oclusão calculada na geração e [luz em faixas](../client/illustration.gdshader).
+O manto conserva o bordado e o brasão de classe. O cliente anima o golpe ao
+receber `actionTick`; o servidor continua decidindo alcance e dano.
+
+Para reproduzir em CPU na raiz do repositório, com Godot 4.5.1:
+
+```sh
+uv run --python 3.11 --with bpy==4.3.0 --with 'numpy<2' --with pillow python apps/game/art/warrior.py
+godot --headless --path apps/game/client --import
+godot --path apps/game/client --resolution 960x1080 --script ../art/warrior.gd -- rosto corpo costas golpe corrida
+godot --path apps/game/client --resolution 1440x900 --script ../art/warrior.gd -- praca
+```
+
+As câmeras de detalhe usam a praça e sua iluminação. A captura desativa a
+brisa do manto e oculta o mapa. O teste `apps/game/tests/browser.py` aceita
+`--archetype warrior` para entrar com essa classe no reino de teste.
+
+Para revisar a estocada, o script avança a animação em passos de 1/36 s.
+O WebP reproduz esses quadros a 1/3 da velocidade, com uma pausa entre golpes.
+
+```sh
+frames=$(mktemp -d)
+godot --path apps/game/client --resolution 784x540 --script ../art/warrior.gd -- sequencia "$frames"
+uv run --with pillow python - "$frames" <<'PY'
+import sys
+from PIL import Image
+frames = [Image.open(f"{sys.argv[1]}/{i:02d}.png").convert("RGB") for i in range(24)]
+frames[0].save("apps/game/art/review/guerreiro-estocada.webp", save_all=True,
+               append_images=frames[1:], quality=88, loop=0, duration=[83]*23+[650])
+PY
+```
+
+São 61.600 triângulos antes dos níveis de detalhe do Godot: 50.132 no
+traje e corpo, 5.120 no rosto, 4.428 na espada e 1.920 no manto. O rosto
+tem expressão fixa. As placas têm vínculo rígido por osso, sujeito a
+interseções durante o movimento. Ainda falta medir o tempo por quadro com
+vários jogadores e em aparelhos móveis.
+
+### Critério da revisão anterior
 
 Antes de expandir as nove classes, avaliar um Guerreiro, sua espada e um lobo
 na praça. Usar a câmera de jogo, uma vista de perfil e uma aproximação do
@@ -121,7 +172,7 @@ usam volumes estilizados e animações de ataque procedurais.
 Para cada nova base, registrar a licença, conferir o formato de intercâmbio,
 os mapas de superfície e os níveis de detalhe e medir o custo no navegador.
 
-Referência de custo na malha fonte, antes da seleção de nível de detalhe
+Referência de custo na malha anterior, antes da seleção de nível de detalhe
 pelo Godot: 107.152 triângulos para o Guerreiro (20.000 no corpo, 85.232
 nas peças e espada, 1.920 no manto) e 68.732 para o lobo. Contagem dos
 índices das primitivas dos GLBs dividida por três. A cabeça e a gola do
@@ -253,8 +304,8 @@ com assistência de IA.
   o `.glb` homônimo em `../client` preservam a armação e as animações Idle,
   Run e Walk. Texturas reatreladas, normais suavizadas, armas retiradas,
   proporções ajustadas e subdivisão das superfícies.
-  Seis bases compartilhadas pelas nove classes; `idoll` divide a base com
-  `archer`, `magician` com `wizard` e `soldier` com `warrior`.
+  `idoll` divide a base com `archer` e `magician` com `wizard`. O Soldado
+  usa `Warrior.glb`; o Guerreiro usa o mesmo esqueleto em `Vanguard.glb`.
   Não há variantes por gênero nesta arte.
 * Sergej Majboroda (fotografia) e Jarod Guest (edição),
   [Evening Road 01 (Pure Sky)](https://polyhaven.com/a/evening_road_01_puresky).

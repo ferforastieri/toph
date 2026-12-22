@@ -52,9 +52,16 @@ func _combat(scene: Node3D) -> bool:
 		var actor := preload("res://traveler.gd").new()
 		scene.add_child(actor)
 		actor.spawn({"archetype":id,"x":0,"y":0},true)
-		for piece in ["head_"+id, "collar_"+id, "belt_"+id, "boot_right", "boot_left", "glove_left", "glove_right", "weapon_"+skins[id][2]]:
+		var pieces := ["head_"+id, "collar_"+id, "belt_"+id, "boot_right", "boot_left", "glove_left", "glove_right", "weapon_"+skins[id][2]]
+		if id=="warrior":
+			pieces = ["Portrait","Harness","weapon_sword"]
+			if not actor.weapon.has_node("weapon_sword"):
+				return false
+		for piece in pieces:
 			var mesh = actor.model.find_child(piece,true,false)
 			if not mesh is MeshInstance3D or not mesh.mesh:
+				return false
+			if id=="warrior" and not mesh.material_override is ShaderMaterial:
 				return false
 		if actor.rifle != (id == "soldier"):
 			return false
@@ -68,7 +75,14 @@ func _combat(scene: Node3D) -> bool:
 			var grip := actor.skeleton.get_bone_global_pose(actor.grip).origin
 			if actor.weapon.position.distance_to(grip) > .001:
 				return false
-			if frame == 16 and actor.weapon.rotation.x <= 0:
+			if id=="warrior":
+				# The blade runs along local Y. A roll changes Euler X during the thrust.
+				var forward := actor.weapon.basis.y.z
+				if frame == 14 and forward >= 0.:
+					return false
+				if frame == 19 and forward < .9:
+					return false
+			elif frame == 16 and actor.weapon.rotation.x <= 0:
 				return false
 			if actor.rifle:
 				var left := actor.skeleton.find_bone("Fist1.L")

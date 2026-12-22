@@ -9,7 +9,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-def exercise(context, screenshot):
+def exercise(context, screenshot, archetype="archer"):
     name = "Test" + "".join(secrets.choice(string.ascii_lowercase) for _ in range(8))
     password = secrets.token_urlsafe(20) + "Aa3!"
     registration = context.request.post(
@@ -42,8 +42,8 @@ def exercise(context, screenshot):
     page.set_viewport_size({"width": 320, "height": 680})
     page.fill("[name=name]", name)
     assert page.locator("[name=archetype]").count() == 9
-    page.locator("label:has([name=archetype][value=archer])").click()
-    page.locator("#personagens article [data-crest=archer]").wait_for()
+    page.locator(f"label:has([name=archetype][value={archetype}])").click()
+    page.locator(f"#personagens article [data-crest={archetype}]").wait_for()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.locator("header .toph-mobile-nav__trigger").is_visible()
     page.click("#personagens button[type=submit]")
@@ -78,13 +78,16 @@ def exercise(context, screenshot):
             level.text_content() == "1"
             and level.locator("svg.level-number > g").count() == 1
         )
-        crest = panel.locator('[data-crest="archer"][data-order="bronze"]')
-        assert crest.evaluate("""async node => {
+        crest = panel.locator(f'[data-crest="{archetype}"][data-order="bronze"]')
+        assert crest.evaluate(
+            """async (node, archetype) => {
             const images = Array.from(node.querySelectorAll("img"));
             await Promise.all(images.map(image => image.decode()));
-            return ["prestige/bronze", "classes/archer"].every(layer =>
+            return ["prestige/bronze", `classes/${archetype}`].every(layer =>
                 images.some(image => image.getAttribute("src") === `/media/${layer}.svg`));
-        }""")
+        }""",
+            archetype,
+        )
         if in_game:
             assert panel.get_attribute("data-level") == "1"
             assert (
@@ -220,6 +223,7 @@ if __name__ == "__main__":
         help="Run Chromium with the system OpenGL driver and a display",
     )
     parser.add_argument("--screenshot")
+    parser.add_argument("--archetype", choices=("archer", "warrior"), default="archer")
     args = parser.parse_args()
     with sync_playwright() as play:
         driver = (
@@ -237,5 +241,5 @@ if __name__ == "__main__":
             viewport={"width": 1280, "height": 800},
             locale="pt-BR",
         )
-        exercise(ctx, args.screenshot)
+        exercise(ctx, args.screenshot, args.archetype)
         browser.close()

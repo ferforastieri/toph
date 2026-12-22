@@ -2,7 +2,7 @@ extends Node3D
 
 # Each skin combines a rig, a cloth dye and a set of interchangeable meshes.
 const SKINS = {
-	"warrior": ["Warrior","df4c3b","sword",Vector3(1.,1.,.03)],
+	"warrior": ["Vanguard","b12428","sword",Vector3(1.16,1.07,.03)],
 	"guardian": ["Monk","49b6cc","shield",Vector3(1.1,1.15,.07)],
 	"thief": ["Rogue","9967ca","dagger",Vector3(.73,.72,.18)],
 	"priest": ["Cleric","ffe292","staff",Vector3(1.11,.88,.07)],
@@ -24,6 +24,22 @@ const GOLD = Color("d6a05b")
 const STEEL = Color("263845")
 var tint: Color
 static var finery := {}
+static var illustration := {}
+
+static func dress_warrior(model: Node3D, weapon: Node3D) -> void:
+	if illustration.is_empty():
+		for part_name in ["Portrait","Harness"]:
+			var ink := ShaderMaterial.new()
+			ink.shader = preload("res://illustration.gdshader")
+			ink.set_shader_parameter("face",part_name=="Portrait")
+			ink.set_shader_parameter("portrait",preload("res://portrait.png"))
+			illustration[part_name] = ink
+	for part in model.find_children("*","MeshInstance3D",true,false):
+		if part.name == "weapon_sword":
+			part.reparent(weapon,false)
+			part.material_override = illustration.Harness
+		else:
+			part.material_override = illustration[String(part.name)]
 
 static func piece(id: String) -> MeshInstance3D:
 	if finery.is_empty():
