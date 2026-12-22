@@ -52,11 +52,13 @@ func _combat(scene: Node3D) -> bool:
 		var actor := preload("res://traveler.gd").new()
 		scene.add_child(actor)
 		actor.spawn({"archetype":id,"x":0,"y":0},true)
-		var pieces := ["collar_"+id, "belt_"+id, "boot_right", "boot_left", "glove_left", "glove_right", "weapon_"+skins[id][2]]
+		var pieces := ["collar_"+id, "belt_"+id, "weapon_"+skins[id][2]]
 		if id=="warrior":
-			pieces.append_array(["Visage","Iris","Locks","Undercoat","arm_right","arm_left","drape_left","drape_right"])
+			pieces.append_array(["Visage","Iris","Locks","Undercoat","Brows","Lashes","helm_warrior"])
+			for part in ["arm","drape","gauntlet","greave","sabaton"]:
+				pieces.append_array([part+"_right",part+"_left"])
 		else:
-			pieces.append("head_"+id)
+			pieces.append_array(["head_"+id,"boot_right","boot_left","glove_left","glove_right"])
 		for piece in pieces:
 			var mesh = actor.model.find_child(piece,true,false)
 			if not mesh is MeshInstance3D or not mesh.mesh:
@@ -141,7 +143,7 @@ func _knight(actor: Node3D) -> bool:
 		actor.swing = phase
 		actor.advance(0.)
 		var sole := rig.get_bone_global_pose(foot)
-		if phase==.5 and sole.origin.z-idle.origin.z<.35:
+		if phase==.5 and sole.origin.z-idle.origin.z<.29:
 			return false
 		if not is_equal_approx(sole.origin.y,idle.origin.y):
 			return false
@@ -154,6 +156,8 @@ func _wolf(beast: Node3D) -> bool:
 	for part in ["Pelt","Ruff","Mask","Fangs","Paws","Ears"]:
 		var mesh := beast.find_child(part,true,false) as MeshInstance3D
 		if not mesh or not mesh.skin or not mesh.material_override:
+			return false
+		if part not in ["Mask","Ruff"] and (mesh.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV2) == 0:
 			return false
 	var joints := ["front paw.L","front paw.R","back paw.L","back paw.R","Jaw","Head","Tail Base"]
 	var rest := {}

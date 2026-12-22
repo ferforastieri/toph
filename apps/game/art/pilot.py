@@ -11,7 +11,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 from travelers import ART, CLIENT, export
 
 
@@ -68,7 +68,9 @@ def skinned(name, points, faces, rig, weights, uv=None):
 
 def face_point(p):
     x, y, z = p
-    return Vector((x * 0.155, 2.127 + (y - 7.326) * 0.153, (z - 0.385) * 0.151))
+    # Lengthen the neck above the gorget, keeping the seam inside the tunic.
+    lift = 0.062 * min(1.0, max(0.0, (y - 6.17) / 0.45))
+    return Vector((x * 0.158, 2.127 + (y - 7.326) * 0.153 + lift, (z - 0.385) * 0.151))
 
 
 def fitted(pack, kind, asset, base):
@@ -223,9 +225,14 @@ def make_body(cache, rig):
             ):
                 stubble.polygon(island, 255)
         noise = np.random.default_rng(28).uniform(
-            0.09, 0.74, (image.height, image.width)
+            0.14, 0.77, (image.height, image.width)
         )
-        density = np.asarray(beard.filter(ImageFilter.GaussianBlur(10))) * noise
+        grain = (
+            0.54 * noise
+            + 0.28 * np.roll(noise, 1, axis=0)
+            + 0.18 * np.roll(noise, 2, axis=0)
+        )
+        density = np.asarray(beard.filter(ImageFilter.GaussianBlur(15))) * grain
         image.paste((48, 35, 33), mask=Image.fromarray(density.astype(np.uint8)))
         # Only retain the UV islands used for the face and neck.
         image.paste(
@@ -244,8 +251,8 @@ def make_body(cache, rig):
             ("eyes", "low-poly", "eyes/materials/green_eye.png", "Iris", 512),
             (
                 "eyebrows",
-                "eyebrow004",
-                "eyebrows/eyebrow004/eyebrow004.png",
+                "eyebrow012",
+                "eyebrows/eyebrow012/eyebrow012.png",
                 "Brows",
                 256,
             ),
@@ -261,6 +268,16 @@ def make_body(cache, rig):
             skinned(node, pts, polys, rig, [{"Head": 1.0}] * len(pts), mapping)
             tex = Image.open(BytesIO(pack.read(texture))).convert("RGBA")
             tex.thumbnail((size, size), Image.Resampling.LANCZOS)
+            if node == "Iris":
+                tex = ImageEnhance.Color(tex).enhance(0.37)
+                light = ImageDraw.Draw(tex)
+                for x, y in ((150, 359), (361, 152)):
+                    light.ellipse(
+                        (x - 21, y - 21, x - 9, y - 9), fill=(247, 244, 226, 255)
+                    )
+                    light.ellipse(
+                        (x - 8, y - 23, x - 4, y - 19), fill=(197, 220, 238, 255)
+                    )
             tex.save(CLIENT / (node.lower() + ".png"))
 
 

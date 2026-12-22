@@ -42,19 +42,26 @@ func spawn(player: Dictionary, self_player: bool) -> void:
 	weapon.equip(kind)
 	skeleton = model.find_children("*","Skeleton3D",true,false)[0]
 	if outfit=="Knight":
+		_attach(Equipment.piece("helm_warrior"),"Head")
 		_attach(Equipment.piece("arm_left"),"LowerArm.L")
 		_attach(Equipment.piece("arm_right"),"LowerArm.R")
 		_attach(Equipment.piece("drape_left"),"UpperLeg.L")
 		_attach(Equipment.piece("drape_right"),"UpperLeg.R")
+		_attach(Equipment.piece("gauntlet_right"),"Fist.R")
+		_attach(Equipment.piece("gauntlet_left"),"Fist.L")
+		_attach(Equipment.piece("sabaton_right"),"Foot.R")
+		_attach(Equipment.piece("sabaton_left"),"Foot.L")
+		_attach(Equipment.piece("greave_right"),"LowerLeg.R")
+		_attach(Equipment.piece("greave_left"),"LowerLeg.L")
 	else:
 		_attach(Equipment.piece("head_"+player.archetype),"Head")
+		_attach(Equipment.piece("glove_right"),"Fist.R")
+		_attach(Equipment.piece("glove_left"),"Fist.L")
+		_attach(Equipment.piece("boot_right"),"Foot.R")
+		_attach(Equipment.piece("boot_left"),"Foot.L")
 	_attach(Equipment.piece("collar_"+player.archetype),"Torso")
 	_attach(Equipment.piece("belt_"+player.archetype),"Hips")
-	_attach(Equipment.piece("glove_right"),"Fist.R")
-	_attach(Equipment.piece("glove_left"),"Fist.L")
-	_attach(Equipment.piece("boot_right"),"Foot.R")
-	_attach(Equipment.piece("boot_left"),"Foot.L")
-	if outfit in ["Knight","Warrior","Monk","Ranger"]:
+	if outfit in ["Warrior","Monk","Ranger"]:
 		var guard := "leather_" if outfit=="Ranger" else "plate_"
 		_attach(Equipment.piece(guard+"right"),"LowerLeg.R")
 		_attach(Equipment.piece(guard+"left"),"LowerLeg.L")
@@ -209,21 +216,21 @@ func _cut() -> void:
 	var t := 1.-swing
 	var wind := smoothstep(0.,.26,t)*(1.-smoothstep(.26,.49,t))
 	var drive := smoothstep(.26,.52,t)*(1.-smoothstep(.59,1.,t))
-	var step := smoothstep(.08,.49,t)*(1.-smoothstep(.64,1.,t))*(1.-pace)
+	var step := lerpf(.26,1.,smoothstep(.08,.49,t)*(1.-smoothstep(.64,1.,t)))*(1.-pace)
 	if step>0.:
 		_step_into_cut(step)
 	var torso := skeleton.find_bone("Abdomen")
 	var spine := skeleton.get_bone_global_pose(torso)
-	spine.basis = Basis(Vector3.RIGHT,.23*drive)*Basis(Vector3.UP,.52*drive-.39*wind)*spine.basis
+	spine.basis = Basis(Vector3.RIGHT,.23*drive)*Basis(Vector3.UP,.52*drive-.39*wind-.13*(1.-pace)*(1.-drive))*spine.basis
 	skeleton.set_bone_global_pose(torso,spine)
-	var ready := Vector3(-.48,1.13,.42)
+	var ready := Vector3(-.46,1.19,.55)
 	var target := ready.lerp(Vector3(-.77,2.06,.33),wind).lerp(Vector3(.02,1.29,1.25),drive)
 	_hold("R",grip,target.lerp(skeleton.get_bone_global_pose(grip).origin,pace*(1.-drive-wind)))
 	var hand := skeleton.find_bone("Fist1.L")
-	var guard := Vector3(.49,1.2,.36).lerp(Vector3(.63,1.44,.16),wind).lerp(Vector3(.73,1.12,-.23),drive)
+	var guard := Vector3(.41,1.34,.43).lerp(Vector3(.63,1.44,.16),wind).lerp(Vector3(.73,1.12,-.23),drive)
 	_hold("L",hand,guard.lerp(skeleton.get_bone_global_pose(hand).origin,pace))
 	weapon.position = skeleton.get_bone_global_pose(grip).origin
-	weapon.rotation = Vector3(.13-.72*wind+1.48*drive,.33*drive,.29+.26*wind-.49*drive)
+	weapon.rotation = Vector3(.44-1.03*wind+1.17*drive,.33*drive,.29+.26*wind-.49*drive)
 
 func _step_into_cut(step: float) -> void:
 	# The feet are children of Root on this rig. Solve knee bends towards their new targets.

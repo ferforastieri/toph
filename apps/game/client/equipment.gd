@@ -38,19 +38,23 @@ static func dress_knight(model: Node3D) -> void:
 			var material := StandardMaterial3D.new()
 			material.albedo_texture = textures[part_name]
 			if part_name=="Visage":
-				material.albedo_color = Color("a2a2a2")
+				material.albedo_color = Color("999997")
 			elif part_name=="Locks":
 				material.albedo_color = Color("fff1df")
 			elif part_name=="Iris":
-				material.albedo_color = Color("bab4b2")
+				material.albedo_color = Color("c5c4bb")
 			material.roughness = .25 if part_name=="Iris" else .72
 			if part_name in ["Locks","Brows","Lashes"]:
-				material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-				material.alpha_scissor_threshold = .24 if part_name=="Brows" else .43
+				if part_name=="Locks":
+					material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+					material.alpha_scissor_threshold = .52
+				else:
+					material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					material.albedo_color.a = .88 if part_name=="Brows" else .57
 				material.cull_mode = BaseMaterial3D.CULL_DISABLED
 			knight_materials[part_name] = material
 		var padding := StandardMaterial3D.new()
-		padding.albedo_color = Color("35292b")
+		padding.albedo_color = Color("272024")
 		padding.roughness = .82
 		knight_materials["Undercoat"] = padding
 	for mesh in model.find_children("*","MeshInstance3D",true,false):

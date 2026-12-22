@@ -6,11 +6,11 @@ static var materials := {}
 func setup() -> void:
 	var model := preload("res://Direwolf.glb").instantiate()
 	add_child(model)
-	model.scale = Vector3(.434,.331,.39)
+	model.scale = Vector3(.408,.334,.351)
 	rig = model.find_children("*","Skeleton3D",true,false)[0]
 	if materials.is_empty():
 		for part in ["Pelt","Mask","Ruff","Fangs","Paws","Ears"]:
-			if part in ["Pelt","Ruff","Ears","Fangs"]:
+			if part != "Mask":
 				var fur := ShaderMaterial.new()
 				fur.shader = preload("res://coat.gdshader")
 				fur.set_shader_parameter("fibers",preload("res://tuft.png") if part=="Ruff" else preload("res://pelt.png"))
@@ -42,7 +42,7 @@ func pose(t: float, attack: float, flinch: float) -> void:
 	_turn("neck base",.21*crouch-.18*reach+.018*breath)
 	_turn("neck Top",.13+.12*reach-.22*flinch)
 	_turn("Head",-.096+.16*reach-.025*breath,.14*sin(t*1.4)*(1.-reach))
-	_turn("Jaw",.024+.017*breath+.59*reach+.16*crouch)
+	_turn("Jaw",-.048+.012*breath+.63*reach+.16*crouch)
 	_turn("Tail Base",-.66+.29*reach,.25*sin(t*2.1))
 	_turn("Tail Middle 1",-.27+.05*breath,.21*sin(t*2.1-.63))
 	_turn("Tail middle 2",.25+.22*reach,.19*sin(t*2.1-1.13))

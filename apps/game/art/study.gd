@@ -21,7 +21,7 @@ func _run() -> void:
 	camera.fov = 28.
 	var steps := [
 		["corpo",Vector3(-.58,1.19,-4.62),Vector3(.13,1.01,0)],
-		["rosto",Vector3(-.32,1.75,-1.05),Vector3(0,1.72,0)],
+		["rosto",Vector3(-.41,1.81,-1.29),Vector3(0,1.79,0)],
 		["perfil",Vector3(-3.32,1.14,-2.94),Vector3(0,1.06,-.16)],
 		["espada",Vector3(.24,1.26,-1.69),Vector3(.39,1.057,-.37)],
 		["golpe",Vector3(-6.53,1.18,-2.45),Vector3(0,.98,-.74)],

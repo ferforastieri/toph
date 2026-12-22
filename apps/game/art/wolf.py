@@ -13,9 +13,10 @@ from PIL import Image, ImageDraw
 from travelers import CLIENT, Sculpt, export, tint
 
 CHARCOAL = (0.07, 0.063, 0.062)
-CREAM = (0.78, 0.726, 0.61)
-SILVER = (0.43, 0.418, 0.401)
-SLATE = (0.177, 0.182, 0.194)
+CREAM = (0.83, 0.763, 0.641)
+SILVER = (0.43, 0.405, 0.369)
+SLATE = (0.194, 0.204, 0.229)
+RUSSET = (0.526, 0.373, 0.247)
 
 
 def mix(a, b, t):
@@ -26,10 +27,19 @@ def mix(a, b, t):
 def coat(p):
     x, y, z = abs(p.x), -p.y, p.z
     # Silver saddle, light guard hairs along the belly and a charcoal mask.
-    c = mix(CREAM, SILVER, (z - 1.62) * 0.88)
-    c = mix(c, SLATE, (z - 2.66 + 0.21 * sin(3 * y)) * 1.48)
+    saddle = z + 0.16 * sin(3 * y + x) + 0.09 * cos(7 * y - 5 * z)
+    c = mix(CREAM, SILVER, (saddle - 1.72) * 1.34)
+    c = mix(c, RUSSET, 0.56 * exp(-((saddle - 2.27) ** 2 * 8)))
+    c = mix(c, SLATE, (saddle - 2.36) * 1.74)
+    c = mix(c, CHARCOAL, 0.56 * exp(-((z - 3.19) ** 2 * 12)))
+    if z < 1.85:
+        c = mix(c, SILVER, 0.65 * exp(-((z - 1.07) ** 2 * 3)))
+        c = mix(c, RUSSET, 0.49 * exp(-((z - 1.52) ** 2 * 4)))
     if y > 1.8:
-        head = mix(CREAM, SLATE, (z - 3.4 + 0.05 * exp(-((y - 3.5) ** 2) * 5)) * 4.8)
+        head = mix(CREAM, SLATE, (z - 3.29 + 0.12 * cos(x * 10 + y * 4)) * 4.3)
+        head = mix(
+            head, RUSSET, 0.8 * exp(-((x - 0.365) ** 2 * 52 + (z - 3.57) ** 2 * 35))
+        )
         head = mix(head, CREAM, exp(-((x - 0.249) ** 2 * 83 + (z - 3.763) ** 2 * 138)))
         head = mix(
             head,
@@ -38,8 +48,10 @@ def coat(p):
                 -((x - 0.226) ** 2 * 40 + (z - 3.644) ** 2 * 92 + (y - 3.58) ** 2 * 15)
             ),
         )
-        head = mix(head, CREAM, (y - 3.56) * 2.9)
-        head = mix(head, SLATE, (y - 3.61) * 2.7 * (1 - x * 5))
+        head = mix(head, CREAM, (y - 3.56) * 3.9)
+        head = mix(head, SILVER, (z - 3.32) * 6 * (1 - x * 4))
+        head = mix(head, CHARCOAL, (y - 3.98) * 3.8)
+        head = mix(head, CHARCOAL, (3.23 - z) * 10 * min(1, max(0, (y - 3.43) * 4)))
         c = mix(c, head, (y - 1.8) * 1.15)
     if y < -1.45:
         c = mix(c, CHARCOAL, (-y - 2.51) * 1.3)
@@ -50,10 +62,10 @@ def strands():
     rng = Random(29)
     image = Image.new("RGBA", (256, 512), (120, 120, 120, 0))
     pen = ImageDraw.Draw(image)
-    for _ in range(173):
-        u = rng.uniform(0, 256)
+    for _ in range(112):
+        u = rng.uniform(6, 250)
         length = rng.uniform(0.48, 1.0) * (1 - 0.32 * abs(u / 128 - 1))
-        drift = rng.gauss(0, 30)
+        drift = rng.gauss(0, 21)
         value = rng.randrange(65, 196)
         for j in range(10):
             t = j * 0.1
@@ -71,9 +83,22 @@ def strands():
             )
     image.save(CLIENT / "tuft.png")
     # Directional underfur in UV space. Preserve fine guard hairs at grazing angles.
-    noise = np.random.default_rng(28).normal(0, 1, (512, 512))
-    fiber = sum(np.roll(noise, (j // 5, j), (0, 1)) for j in range(11))
-    Image.fromarray(np.clip(128 + fiber * 9, 0, 255).astype(np.uint8)).save(
+    noise = np.random.default_rng(28).normal(0, 1, (1024, 1024))
+    v, u = np.mgrid[:1024, :1024] * np.pi / 512
+    # Periodic bend across tufts; stagger short dark roots and pale tips.
+    gy, gx = np.mgrid[:1024, :1024]
+    bend = (
+        11 * np.sin(u * 5 + v * 3)
+        + 4 * np.sin(11 * u - 8 * v)
+        + 2 * np.cos(15 * v + 8 * u)
+    )
+
+    def grain(length, slope):
+        comb = sum(np.roll(noise, (round(slope * j), j), (0, 1)) for j in range(length))
+        return comb[(gy + bend).astype(int) % 1024, gx] / length**0.5
+
+    fiber = grain(14, 0.12) * 23 + grain(37, 0.24) * 16 + grain(6, 0.55) * 10
+    Image.fromarray(np.clip(128 + fiber, 0, 255).astype(np.uint8)).save(
         CLIENT / "pelt.png"
     )
 
@@ -113,16 +138,23 @@ def ruff(body, rig):
         elif p.y > 1.49:
             length *= 1.61
         direction = Vector(
-            (rng.uniform(-0.3, 0.3), 1.0, -0.75 if p.y < 1.47 else -0.18)
+            (rng.uniform(-0.22, 0.22), 1.0, -0.58 if p.y < 1.47 else -0.18)
         )
+        if p.z < 2.25 and p.y < 1.5:
+            direction.y = 0.28
         along = (direction - n * direction.dot(n)).normalized()
         across = along.cross(n).normalized()
         start = len(coords)
-        hue = tint(coat(p), rng.uniform(0.87, 1.1))
+        hue = tint(coat(p), rng.uniform(0.965, 1.045))
         for t in (0.0, 0.5, 1.0):
-            center = p + length * (along * t + n * (-0.034 + 0.33 * t - 0.15 * t * t))
-            coords.extend([center + across * (s * 0.17 * length) for s in (-1, 1)])
-            colors.extend([tint(hue, 0.81 + 0.27 * t)] * 2)
+            center = p + length * (along * t + n * (-0.057 + 0.37 * t - 0.13 * t * t))
+            coords.extend(
+                [
+                    center + across * (s * (0.114 - 0.096 * t * t) * length)
+                    for s in (-1, 1)
+                ]
+            )
+            colors.extend([tint(hue, 0.94 + 0.19 * t)] * 2)
         parents.append(v)
         for k in (start, start + 2):
             faces.append((k, k + 1, k + 3, k + 2))
@@ -151,39 +183,57 @@ def features(rig, body):
         [list(f.vertices) for f in body.data.polygons],
     )
     face, jaw, ears = Sculpt(), Sculpt(), Sculpt()
-    face.oval((0, 3.359, 4.198), (0.156, 0.106, 0.093), CHARCOAL)
+
+    def nose(t, a):
+        r = sin(0.002 + 3.137 * t) ** 0.54
+        hollow = nostril(t, a)
+        return (
+            0.153 * r * (0.72 + 0.47 * t) * sin(a),
+            3.244 + 0.185 * t,
+            4.132 + 0.125 * r * cos(a) + 0.056 * t - 0.031 * hollow,
+        )
+
+    def nostril(t, a):
+        return exp(-((t - 0.57) ** 2 * 48 + (cos(a) - 0.822) ** 2 * 43))
+
+    face.surface(
+        nose,
+        20,
+        48,
+        lambda t, a: tint(CHARCOAL, (0.61 + 0.72 * t) * (1 - 0.98 * nostril(t, a))),
+    )
     face.oval((0, 3.181, 3.824), (0.194, 0.041, 0.351), CHARCOAL)
-    jaw.oval((0, 3.123, 3.699), (0.216, 0.121, 0.466), CREAM)
+    jaw.oval((0, 3.124, 3.699), (0.216, 0.127, 0.466), CREAM)
     jaw.oval((0, 3.164, 3.798), (0.181, 0.049, 0.361), CHARCOAL)
     jaw.oval((0, 3.196, 3.821), (0.134, 0.036, 0.29), (0.558, 0.181, 0.194))
     for s in (-1, 1):
-        face.oval(
-            (s * 0.082, 3.368, 4.274), (0.037, 0.023, 0.011), (0.011, 0.009, 0.01)
-        )
-
         # Follow the slope of each eye socket instead of placing a sphere in front.
         def eye(t, a, s=s):
-            x = 0.232 + 0.064 * t * sin(a)
-            z = 3.645 + 0.054 * t * cos(a) + 0.37 * (x - 0.232)
+            x = 0.224 + 0.055 * t * sin(a)
+            z = (
+                3.632
+                + 0.056 * t * cos(a) * (1 - 0.47 * abs(sin(a)))
+                + 0.31 * (x - 0.224)
+            )
             p = tree.ray_cast((s * x, -5, z), (0, 1, 0))[0]
             return (p.x, p.z, -p.y + 0.005 + 0.028 * (1 - t * t))
 
         def pigment(t, a):
             r = ((t * sin(a) * 1.62) ** 2 + (t * cos(a)) ** 2) ** 0.5
-            if r < 0.47 or r > 0.84:
+            if r < 0.48 or r > 0.91:
                 return CHARCOAL
-            return tint((0.92, 0.593, 0.213), 0.78 + 0.21 * cos(a))
+            return tint((0.95, 0.57, 0.16), 0.84 - 0.29 * cos(a))
 
         start = len(face.faces)
         face.surface(eye, 12, 32, pigment)
         if s < 0:
             face.faces[start:] = [f[::-1] for f in face.faces[start:]]
-        face.oval(eye(0.38, 0.34), (0.008, 0.009, 0.008), CREAM, 8, 4)
+        face.oval(eye(0.38, 0.34), (0.007, 0.007, 0.007), (1.0, 1.0, 1.0), 8, 4)
         face.sweep(
             [
-                (s * 0.103, 3.181, 4.109),
-                (s * 0.188, 3.15, 3.85),
-                (s * 0.215, 3.14, 3.54),
+                (s * 0.103, 3.19, 4.109),
+                (s * 0.184, 3.174, 3.85),
+                (s * 0.2, 3.175, 3.54),
             ],
             [0.01, 0.019, 0.005],
             CHARCOAL,
@@ -205,8 +255,8 @@ def features(rig, body):
         def ear(t, a, s=s):
             r = (1.0 - t) ** 0.61
             return (
-                s * (0.287 + 0.143 * t) + 0.226 * r * sin(a),
-                3.716 + 0.616 * t,
+                s * (0.296 + 0.126 * t) + 0.239 * r * sin(a),
+                3.716 + 0.551 * t,
                 3.146 - 0.11 * t + 0.144 * r * cos(a) - 0.144 * r * max(0, cos(a)) ** 6,
             )
 
@@ -217,7 +267,7 @@ def features(rig, body):
             lambda t, a: (
                 mix(
                     mix(SLATE, CREAM, exp(-((cos(a) - 0.62) ** 2) * 31)),
-                    (0.26, 0.165, 0.13),
+                    (0.429, 0.282, 0.196),
                     max(0, cos(a)) ** 8,
                 )
                 if t < 0.89
@@ -232,14 +282,25 @@ def features(rig, body):
         sculpt.finish(part, bpy.data.materials.new(name))
         obj = bpy.data.objects[part]
         if part in ("Ears", "Fangs"):
-            uv = obj.data.uv_layers.new()
-            for loop in obj.data.loops:
-                p = obj.data.vertices[loop.vertex_index].co
-                uv.data[loop.index].uv = (p.z * 0.87, p.x * 0.86 + p.y * 0.41)
+            fur_uv(obj.data)
         obj.vertex_groups.new(name=name).add(
             list(range(len(obj.data.vertices))), 1.0, "REPLACE"
         )
         bind(obj, rig)
+
+
+def fur_uv(mesh):
+    # Two projections in bind space avoid a stretched seam on the snout
+    # and keep the grain anchored as the skinned legs flex.
+    side = mesh.uv_layers.new()
+    front = mesh.uv_layers.new()
+    for loop in mesh.loops:
+        p = mesh.vertices[loop.vertex_index].co
+        side.data[loop.index].uv = (
+            p.y * 0.42 + p.x * 0.09,
+            p.z * 0.44 + 0.13 * p.y + 0.085 * p.x,
+        )
+        front.data[loop.index].uv = (p.z * 0.55 - 0.21 * p.y, p.x * 0.59 + 0.11 * p.z)
 
 
 def paws(rig):
@@ -247,7 +308,9 @@ def paws(rig):
     weights = []
     for side, sign in [("L", 1), ("R", -1)]:
         for leg, x, y in [("front", 0.36, 1.621), ("back", 0.46, -1.552)]:
-            toes.oval((sign * x, 0.157, y), (0.213, 0.147, 0.255), SILVER, 14, 7)
+            toes.oval(
+                (sign * x, 0.157, y), (0.213, 0.147, 0.255), tint(CREAM, 0.91), 14, 7
+            )
             for i in range(4):
                 u = sign * x + (i - 1.5) * 0.103
                 v = y + 0.173 - 0.05 * abs(i - 1.5)
@@ -267,6 +330,7 @@ def paws(rig):
             weights.append((leg + " paw." + side, len(toes.points)))
     toes.finish("Paws", bpy.data.materials.new("Claws"))
     obj = bpy.data.objects["Paws"]
+    fur_uv(obj.data)
     first = 0
     for name, end in weights:
         obj.vertex_groups.new(name=name).add(list(range(first, end)), 1.0, "REPLACE")
@@ -347,9 +411,12 @@ def build(cache):
         p = vertex.co
         if p.y < -2.8:
             # Fill out the masseter and draw the cheek down into the hinge.
-            cheek = exp(-((p.y + 3.19) ** 2 * 5 + (p.z - 3.24) ** 2 * 7))
-            p.x *= 1.0 + 0.19 * cheek
-            p.z -= 0.116 * cheek
+            cheek = exp(-((p.y + 3.08) ** 2 * 6 + (p.z - 3.24) ** 2 * 7))
+            p.x *= 1.0 + 0.27 * cheek
+            p.z -= 0.17 * cheek
+            if p.y < -3.68:
+                p.z += 0.057 * exp(-((p.z - 3.42) ** 2 * 36))
+                p.x *= 1.0 + 0.14 * exp(-((p.z - 3.24) ** 2 * 34))
             p.y -= 0.156 * exp(
                 -(
                     (abs(p.x) - 0.25) ** 2 * 43
@@ -358,16 +425,21 @@ def build(cache):
                 )
             )
         if p.z < 1.87:
-            p += vertex.normal * 0.049 * min(1.0, p.z * 2.0)
+            p += (
+                vertex.normal
+                * (0.024 + 0.048 * exp(-((p.z - 1.57) ** 2 * 7)))
+                * min(1.0, p.z * 2.0)
+            )
+        elif -2.8 < p.y < -0.65:
+            ruff_factor = exp(-((p.y + 1.92) ** 2 * 2))
+            p.x *= 1.0 + 0.22 * ruff_factor
+            p.z += 0.21 * ruff_factor * (p.z - 2.73)
     body.data.update()
     body.data.materials.clear()
     body.data.materials.append(bpy.data.materials.new("Pelt"))
     body.data.validate()
     paint(body, [coat(v.co) for v in body.data.vertices])
-    uv = body.data.uv_layers.new()
-    for loop in body.data.loops:
-        p = body.data.vertices[loop.vertex_index].co
-        uv.data[loop.index].uv = (p.y * 0.49 + p.x * 0.18, p.z * 0.56 + abs(p.x) * 0.29)
+    fur_uv(body.data)
     bind(body, rig)
     ruff(body, rig)
     features(rig, body)
