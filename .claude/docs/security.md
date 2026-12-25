@@ -4,7 +4,7 @@
 
 - Chaves, senhas e tokens ficam somente em `/etc/toph/toph.env` (root:toph,
   modo 640) e nos secrets do GitHub/Gitea; nunca no repositório, em logs, em
-  chat ou em variáveis `NEXT_PUBLIC_*` (exceto a site key pública do
+  chat ou em variáveis públicas `NEXT_PUBLIC_*`/`TOPH_TURNSTILE_SITE_KEY` (exceto a site key pública do
   Turnstile).
 - Em produção, os serviços recusam:
   - `SURREALDB_ENDPOINT=memory`;

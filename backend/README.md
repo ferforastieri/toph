@@ -66,8 +66,8 @@ posição e proxy de download com `Range`.
 
 ## Integração com o cliente 3D
 
-Todas as exportações do [cliente Godot 4](../apps/game/README.md) usarão os
-[mesmos contratos](../.claude/docs/api-contracts.md). A API emite o ticket
+As exportações do [cliente Bevy/WASM](../apps/game/README.md) usam os
+[mesmos contratos](../.claude/docs/api-contracts.md). O portal emite o ticket
 de uso único. O servidor Rust autentica a conexão WebSocket e simula o mundo
 a 20 Hz por padrão. Hoje o movimento usa dois eixos. Para voo livre, versionar
 mensagens e persistência, validar altitude e colisões no servidor e testar

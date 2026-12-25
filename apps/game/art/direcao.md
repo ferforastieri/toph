@@ -56,7 +56,7 @@ translação usada para exibir os objetos lado a lado antes de exportar.
 | `toldo_jade`, `toldo_cobre` | ±2,64, 2,42, 3,62 | Par de 2,36 m de largura. A opção `sem` retira os dois. |
 | `rosacea` | ±5,67, 12,68, ±2,11 na arcada | Gire o verso em 180° em Y. Mantenha a face decorada para fora. |
 
-O piso e os obstáculos permanecem na [planta](../client/solmar/layout.txt).
+O piso e os obstáculos permanecem na [planta](../client/assets/solmar/layout.txt).
 Se uma peça mudar a projeção da base, ajuste as meias extensões globais e
 recompile o servidor. As arcadas têm apoios na planta e colisão de câmera
 no [conjunto](../client/solmar/arcada.tscn). A passagem inferior é livre.

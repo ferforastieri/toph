@@ -89,30 +89,22 @@ jobs:
           while [ "$SECONDS" -lt "$deadline" ]; do
             body=$(curl -fsS --max-time 15 "${headers[@]}" "$url" 2>/dev/null || true)
             if [ -n "$body" ]; then
-              result=$(printf '%s' "$body" | node -e '
-                let raw = "";
-                process.stdin.on("data", (chunk) => (raw += chunk));
-                process.stdin.on("end", () => {
-                  const data = JSON.parse(raw);
-                  const runs = data.check_runs || [];
-                  if (runs.length === 0) {
-                    console.log("pending");
-                    return;
-                  }
-                  const named = runs.filter((run) => run.name === process.env.CI_JOB);
-                  const candidates = named.length > 0 ? named : runs;
-                  if (candidates.some((run) => run.status !== "completed")) {
-                    console.log("pending");
-                    return;
-                  }
-                  if (candidates.some((run) => run.conclusion === "success")) {
-                    console.log("success");
-                    return;
-                  }
-                  const conclusions = [...new Set(candidates.map((run) => run.conclusion))].join(",");
-                  console.log("failed:" + conclusions);
-                });
-              ')
+              CI_JOB="$CI_JOB" result=$(printf '%s' "$body" | python3 -c '
+          import json, os, sys
+          data = json.load(sys.stdin)
+          runs = data.get("check_runs", [])
+          if not runs:
+              print("pending")
+          else:
+              named = [run for run in runs if run.get("name") == os.environ.get("CI_JOB")]
+              candidates = named or runs
+              if any(run.get("status") != "completed" for run in candidates):
+                  print("pending")
+              elif any(run.get("conclusion") == "success" for run in candidates):
+                  print("success")
+              else:
+                  print("failed:" + ",".join(sorted({str(run.get("conclusion")) for run in candidates})))
+          ')
 
               case "$result" in
                 success)
@@ -148,7 +140,7 @@ jobs:
             source "$HOME/.cargo/env"
           fi
 
-          for bin in git git-lfs cargo rustc node npm curl unzip sha512sum systemctl; do
+          for bin in git git-lfs cargo rustc python3 curl tar unzip sha512sum systemctl; do
             if ! command -v "$bin" >/dev/null 2>&1; then
               echo "Comando obrigatório ausente no servidor: $bin"
               exit 1
@@ -157,8 +149,7 @@ jobs:
 
           cargo --version
           rustc --version
-          node --version
-          npm --version
+          python3 --version
 
           for service in $SERVICES; do
             if ! systemctl cat "$service.service" >/dev/null 2>&1; then
@@ -318,31 +309,47 @@ jobs:
           install -d -m 0755 "$APP_DIR/bin"
           install -m 0755 target/release/toph-api target/release/toph-game target/release/toph-download "$APP_DIR/bin/"
 
-          cd "$APP_DIR/apps/portal/web"
-          if [ -f /etc/toph/build.env ]; then
-            set -a
-            # shellcheck disable=SC1091
-            . /etc/toph/build.env
-            set +a
+          if command -v rustup >/dev/null 2>&1; then
+            rustup target add wasm32-unknown-unknown >/dev/null 2>&1 || true
           fi
-          export TOPH_STANDALONE_BUILD=true
-          rm -rf .next node_modules
-          bash ../../game/install-web-tools.sh
-          GODOT_BIN="${XDG_CACHE_HOME:-$HOME/.cache}/toph/godot-4.5.1/godot" npm run game:export
-          npm ci --include=dev --no-audit --no-fund
-          node -e "console.log('tailwind-postcss:', require.resolve('@tailwindcss/postcss'))"
-          export NODE_ENV=production
-          npm run build
+          export PATH="$HOME/.cargo/bin:$PATH"
+          if ! command -v trunk >/dev/null 2>&1; then
+            mkdir -p "$HOME/.cargo/bin"
+            curl -fsSL --retry 3 "https://github.com/trunk-rs/trunk/releases/download/v0.22.3/trunk-x86_64-unknown-linux-gnu.tar.gz" \
+              | tar -xz -C "$HOME/.cargo/bin" trunk
+          fi
+          trunk --version
+
+          cd "$APP_DIR/apps/portal"
+          cargo build --release --locked
+          install -m 0755 target/release/toph-portal "$APP_DIR/bin/toph-portal"
+
+          cd "$APP_DIR"
+          bash apps/game/build-web.sh
+          bash apps/launcher/build.sh
 
           rm -rf "$APP_DIR/portal.new" "$APP_DIR/portal.old"
-          cp -a .next/standalone "$APP_DIR/portal.new"
-          rm -rf "$APP_DIR/portal.new/.next/static" "$APP_DIR/portal.new/public"
-          mkdir -p "$APP_DIR/portal.new/.next"
-          cp -a .next/static "$APP_DIR/portal.new/.next/static"
-          cp -a public "$APP_DIR/portal.new/public"
+          mkdir -p "$APP_DIR/portal.new/public"
+          cp -a "$APP_DIR/apps/portal/public/." "$APP_DIR/portal.new/public/"
           if [ -d "$APP_DIR/portal" ]; then mv "$APP_DIR/portal" "$APP_DIR/portal.old"; fi
           mv "$APP_DIR/portal.new" "$APP_DIR/portal"
           rm -rf "$APP_DIR/portal.old"
+
+      - name: Sync portal systemd unit
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_unit="$APP_DIR/backend/infra/systemd/toph-web.service"
+          target=/etc/systemd/system/toph-web.service
+          if [ -f "$source_unit" ] && ! cmp -s "$source_unit" "$target"; then
+            if [ "$(id -u)" -eq 0 ]; then
+              install -m 0644 "$source_unit" "$target" && systemctl daemon-reload
+            elif sudo -n install -m 0644 "$source_unit" "$target" && sudo -n systemctl daemon-reload; then
+              echo "toph-web.service atualizado."
+            else
+              echo "Aviso: não foi possível atualizar toph-web.service automaticamente; instale a unit Rust antes do restart." >&2
+            fi
+          fi
 
       - name: Restart and health check
         shell: bash
@@ -474,29 +481,34 @@ jobs:
             exit 1
           fi
 
-          cd "$APP_DIR/apps/portal/web"
-          if [ -f /etc/toph/build.env ]; then
-            set -a
-            # shellcheck disable=SC1091
-            . /etc/toph/build.env
-            set +a
+          if command -v rustup >/dev/null 2>&1; then
+            rustup target add wasm32-unknown-unknown >/dev/null 2>&1 || true
           fi
-          export TOPH_STANDALONE_BUILD=true
-          rm -rf .next node_modules
-          if [ -f ../../game/export-web.sh ]; then
-            bash ../../game/install-web-tools.sh
-            GODOT_BIN="${XDG_CACHE_HOME:-$HOME/.cache}/toph/godot-4.5.1/godot" npm run game:export
+          export PATH="$HOME/.cargo/bin:$PATH"
+          if ! command -v trunk >/dev/null 2>&1; then
+            mkdir -p "$HOME/.cargo/bin"
+            curl -fsSL --retry 3 "https://github.com/trunk-rs/trunk/releases/download/v0.22.3/trunk-x86_64-unknown-linux-gnu.tar.gz" \
+              | tar -xz -C "$HOME/.cargo/bin" trunk
           fi
-          if ! npm ci --include=dev --no-audit --no-fund || ! NODE_ENV=production npm run build; then
-            echo "Falha no build do portal no rollback. Intervenção manual necessária."
+
+          cd "$APP_DIR/apps/portal"
+          if ! cargo build --release --locked || ! install -m 0755 target/release/toph-portal "$APP_DIR/bin/toph-portal"; then
+            echo "Falha no build do portal Rust no rollback. Intervenção manual necessária."
+            exit 1
+          fi
+
+          cd "$APP_DIR"
+          if ! bash apps/game/build-web.sh; then
+            echo "Falha no build do jogo no rollback. Intervenção manual necessária."
+            exit 1
+          fi
+          if ! bash apps/launcher/build.sh; then
+            echo "Falha no build do launcher no rollback. Intervenção manual necessária."
             exit 1
           fi
           rm -rf "$APP_DIR/portal.new" "$APP_DIR/portal.old"
-          cp -a .next/standalone "$APP_DIR/portal.new"
-          rm -rf "$APP_DIR/portal.new/.next/static" "$APP_DIR/portal.new/public"
-          mkdir -p "$APP_DIR/portal.new/.next"
-          cp -a .next/static "$APP_DIR/portal.new/.next/static"
-          cp -a public "$APP_DIR/portal.new/public"
+          mkdir -p "$APP_DIR/portal.new/public"
+          cp -a "$APP_DIR/apps/portal/public/." "$APP_DIR/portal.new/public/"
           if [ -d "$APP_DIR/portal" ]; then mv "$APP_DIR/portal" "$APP_DIR/portal.old"; fi
           mv "$APP_DIR/portal.new" "$APP_DIR/portal"
           rm -rf "$APP_DIR/portal.old"

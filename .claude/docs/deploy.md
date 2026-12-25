@@ -4,13 +4,13 @@ O Toph roda no CT **100** (`toph`, `192.168.15.40`) no host Proxmox `vicio`,
 com Ubuntu 24.04, 4 vCPU, 4 GB de RAM, 1 GB de swap, 40 GB de disco, IP fixo,
 systemd, SurrealDB em Docker e um runner do Gitea Actions (`toph-ct100`, label
 `toph`). O CI oficial fica no GitHub; o deploy é feito pelo espelho Gitea. Não
-há Cloudflare Workers nem Lightsail.
+há Cloudflare Workers nem Lightsail, nem Node.js/Next.js ou Godot no build.
 
 ## Topologia
 
 | Endereço | Destino no CT | Função |
 |---|---|---|
-| `https://toph.vira.ia.br` | `127.0.0.1:3000` | portal Next.js standalone + BFF |
+| `https://toph.vira.ia.br` | `127.0.0.1:3000` | portal Rust (Leptos SSR + Axum) + BFF + jogo WASM |
 | `https://toph-api.vira.ia.br` | `127.0.0.1:8080` | API Rust |
 | `wss://toph-game.vira.ia.br/ws` | `127.0.0.1:8081` | game server WebSocket |
 | `https://toph-downloads.vira.ia.br` | `127.0.0.1:8082` | download de releases |
@@ -31,25 +31,22 @@ API R2 usa credenciais S3 próprias.
 | `toph-api` | systemd, `/opt/toph/bin/toph-api` | `127.0.0.1:8080` |
 | `toph-game` | systemd, `/opt/toph/bin/toph-game` | `127.0.0.1:8081` |
 | `toph-download` | systemd, `/opt/toph/bin/toph-download` | `127.0.0.1:8082` |
-| `toph-web` | systemd, Node em `/opt/toph/portal/server.js` (`HOSTNAME=localhost` + `NODE_OPTIONS=--dns-result-order=ipv4first`) | `127.0.0.1:3000` |
+| `toph-web` | systemd, `/opt/toph/bin/toph-portal` (portal Rust) | `127.0.0.1:3000` |
 
 Arquivos e permissões:
 
-- app: `/opt/toph` (checkout do espelho Gitea + `bin/` + build do portal em
-  `/opt/toph/portal`);
+- app: `/opt/toph` (checkout do espelho Gitea + `bin/` + estáticos do portal em
+  `/opt/toph/portal/public`, incluindo `game/` gerado pelo build);
 - usuário do app: `toph` (home `/var/lib/toph`, UID 107);
 - ambiente: `/etc/toph/toph.env` (`root:toph`, modo 640);
-- build do portal: `/etc/toph/build.env` legível pelo runner com
-  `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_SITE_URL` e
-  `TOPH_STANDALONE_BUILD=true`;
-- `toph-web` usa `HOSTNAME=localhost` e `NODE_OPTIONS=--dns-result-order=ipv4first`:
-  o Next standalone usa `HOSTNAME` como origem das rewrites internas e
-  `localhost` no `request.url`; com `HOSTNAME=127.0.0.1` as rotas localizadas
-  (`/en/sign-in`, `/es/iniciar-sesion`, `/pt/sem-conexao`) viram rewrite
-  externa para `https://localhost:3000` e retornam 500. O `NODE_OPTIONS`
-  mantém o bind em `127.0.0.1` para o túnel e o health check;
 - units systemd de referência em `backend/infra/systemd/` (instaladas no CT
   como `toph-api`, `toph-game`, `toph-download` e `toph-web`);
+- a unit `toph-web.service` do portal Rust usa
+  `Environment=TOPH_BIND_ADDR=127.0.0.1:3000`,
+  `Environment=TOPH_PORTAL_PUBLIC_DIR=/opt/toph/portal/public` e
+  `ExecStart=/opt/toph/bin/toph-portal`. **Antes do primeiro deploy da migração
+  Rust, instale a nova unit no CT** e rode `systemctl daemon-reload`; o
+  workflow tenta sincronizá-la, mas pode não ter permissão de `sudo install`;
 - runner `act_runner` (`toph-ct100`) com label `toph`; o usuário `toph` pode
   rodar `/usr/local/sbin/toph-deploy`, que reinicia as quatro units e espera os
   endpoints de saúde, ou reiniciar os serviços via `sudo`;
@@ -67,7 +64,8 @@ em `/etc/toph/toph.env` (nunca no repositório, chat ou logs):
   `SURREALDB_DATABASE=toph`, `SURREALDB_USERNAME`, `SURREALDB_PASSWORD`
 - `GAME_TICKET_SIGNING_KEY` (mínimo 32 caracteres), `DOWNLOAD_AUTHORIZATION_SIGNING_KEY`
   (base64 de 32 bytes)
-- `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+- `TURNSTILE_SECRET_KEY`, `TOPH_TURNSTILE_SITE_KEY` (ou o nome legado
+  `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, aceito pelo portal)
 - `ALLOWED_ORIGINS=https://toph.vira.ia.br`
 - `CLIENT_RELEASE_CHANNEL_URL=http://127.0.0.1:8082/channels/alpha.json`
 - `GAME_SERVER_ID=toph-alpha`, `GAME_SERVER_NAME=Toph Alpha`,
@@ -75,33 +73,37 @@ em `/etc/toph/toph.env` (nunca no repositório, chat ou logs):
   `GAME_SERVER_LOGIN_ENDPOINT=wss://toph-game.vira.ia.br/ws`
 - `R2_ENDPOINT`, `R2_BUCKET=toph-releases`, `R2_REGION=auto`,
   `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
-- `TOPH_API_INTERNAL_URL=http://127.0.0.1:8080`, `NEXT_PUBLIC_SITE_URL=https://toph.vira.ia.br`
+- `TOPH_API_INTERNAL_URL=http://127.0.0.1:8080`, `TOPH_SITE_URL=https://toph.vira.ia.br`
 
 Os binds (`TOPH_BIND_ADDR`) são definidos por unit (`Environment=`), não no
 arquivo compartilhado.
 
 ## Fluxo de deploy
 
-O runner precisa de `git-lfs`, `sha512sum` e `unzip` para exportar Solmar.
-O espelho deve servir os objetos LFS em `apps/game/client/`. O script
-`apps/game/install-web-tools.sh` baixa Godot 4.5.1 e os templates Web para o
-usuário do runner, com verificação de SHA-512. `npm run game:export` gera a
-distribuição em `public/game/` antes de empacotar o portal. A primeira execução
-precisa de acesso às releases do Godot no GitHub. Use `WORLD_ID=solmar` ou
-omita a variável para aplicar o novo padrão. Antes de migrar de outro mundo,
-faça backup das posições: ao entrar em Solmar a posição anterior é substituída
-no próximo snapshot do personagem. Remova limites antigos de 128 m:
-os padrões `WORLD_HALF_WIDTH=5400` e `WORLD_HALF_HEIGHT=3000` cobrem as
-15 cidades. Publique jogo e portal com a mesma versão das duas plantas.
+O runner precisa de `git-lfs`, `cargo`, `rustc`, `python3`, `tar`, `unzip`,
+`sha512sum` e `curl`. O alvo `wasm32-unknown-unknown` e o Trunk 0.22.3 são
+verados/instalados no próprio workflow quando ausentes. `apps/game/build-web.sh`
+compila o cliente Bevy e copia o pacote Web para `apps/portal/public/game/`
+(fora do Git); `apps/launcher/build.sh` gera o `TophLauncher.exe` no mesmo
+destino. O portal Rust é compilado em release (`toph-portal`) e publicado em
+`/opt/toph/bin/`, com os estáticos em `/opt/toph/portal/public/`. O espelho
+Gitea deve servir os objetos LFS em `apps/game/client/`.
+
+Use `WORLD_ID=solmar` ou omita a variável para aplicar o padrão. Antes de migrar
+de outro mundo, faça backup das posições: ao entrar em Solmar a posição anterior
+é substituída no próximo snapshot do personagem. Os padrões
+`WORLD_HALF_WIDTH=5400` e `WORLD_HALF_HEIGHT=3000` cobrem as 15 cidades.
+Publique jogo e portal com a mesma versão das duas plantas.
 
 1. Um push/merge em `main` dispara o CI no GitHub (`.github/workflows/ci.yml`).
 2. O espelho Gitea `fernando/toph` sincroniza e dispara
    `.gitea/workflows/deploy.yml` no runner `toph`.
 3. O workflow atualiza `/opt/toph`, espera o check-run `validate` do mesmo SHA
-   ficar verde, compila os três binários Rust em release, instala em
-   `/opt/toph/bin/`, gera o portal standalone, publica em `/opt/toph/portal`
-   (troca atômica de diretório), chama `/usr/local/sbin/toph-deploy` para
-   reiniciar as quatro units e confere os health checks locais.
+   ficar verde, compila `toph-api`, `toph-game`, `toph-download` e
+   `toph-portal` em release, instala os binários em `/opt/toph/bin/`, gera o
+   pacote Web do jogo e o launcher, troca `/opt/toph/portal` (diretório com
+   `public/`), sincroniza `toph-web.service`, chama `/usr/local/sbin/toph-deploy`
+   e confere os health checks locais.
 4. Se o health check falhar, o workflow volta ao SHA anterior, recompila,
    reinstala binários e portal e reinicia (rollback automático).
 

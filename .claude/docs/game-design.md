@@ -142,7 +142,15 @@ e [notas de atualização](https://forum.mir4global.com/post/2028).
 
 ## Cliente 3D
 
-O projeto Godot 4 em GDScript começa no navegador com a praça, as ruas e
-a orla de Solmar. Windows e Linux via Steam, Android e iOS continuam previstos.
-O [guia de produção](../../apps/game/README.md) define a integração com Rust,
-arte modular, música e licenças.
+O cliente atual é um app **Rust + Bevy 0.20** em `apps/game/client/`, compilado
+para **WebAssembly/WebGL 2** e servido pelo portal em `/{locale}/jogar`. A
+primeira fatia cobre Solmar: montagem da praça a partir de `layout.txt`,
+personagens em GLB com animações Idle/Walk, câmera orbital, movimentação WASD
+validada pelo servidor e conexão WebSocket por ticket de uso único. O guia está
+em `apps/game/README.md`.
+
+Ainda não portados para o cliente Bevy (próximas tasks sobre a mesma base):
+combate PvE e coleta, outras classes/equipamentos visuais além do GLB da
+classe, as 15 regiões e estradas, minimapa, configurações gráficas/áudio,
+controles por toque e executáveis nativos/Steam/mobile. A arte modular em GLB e
+fontes Blender continua preservada em `apps/game/art/` e nos assets do cliente.

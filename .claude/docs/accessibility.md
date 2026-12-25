@@ -22,6 +22,6 @@ Meta: **WCAG 2.2 AA** no portal.
 ## Como validar
 
 - Navegação completa por teclado nas telas alteradas.
-- `npm run lint` e `npm run build` verdes.
+- Build do portal (`cargo build --release`), lint, testes e build Web do cliente verdes.
 - Revisão manual de contraste e labels; testes automatizados de
   acessibilidade podem ser adicionados sem substituir a revisão manual.

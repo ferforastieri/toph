@@ -1,6 +1,6 @@
 # Tokens visuais e identidade
 
-Os tokens ficam em `apps/portal/web/src/app/globals.css` (`@theme`). Tokens
+Os tokens ficam em `apps/portal/styles/site.css` (bloco `@theme`, fonte em `styles/base.css`) e no CSS compilado `public/site.css`. Tokens
 novos entram lá; não use valores mágicos quando existir token semântico.
 
 ## Paleta
@@ -73,12 +73,13 @@ As fontes editáveis são SVGs ou vetores nos próprios componentes.
   O texto numérico continua disponível ao leitor de tela.
 - `hud/`: `CharacterHud` na conta; na sessão Web, `PlayerHud` e `FieldTools`
   usam desenho próprio. Bússola e mapas ficam em `apps/game/client/atlas/`.
-- `landing/`: fundos exclusivamente de capturas do jogo no Godot, sem HUD.
+- `landing/`: fundos exclusivamente de capturas do próprio jogo, sem HUD.
   A página define a cena com `data-scene`; o rodapé deixa a imagem aparecer
   através de um degradê para contraste. As capas de notícias usam as mesmas vistas.
   Atualize-os a partir das cenas 3D com [estas câmeras](../../apps/game/art/portal.gd).
   Preserve enquadramento, profundidade e identidade de cada região.
-- `npm run assets:export` deriva os PNGs de compatibilidade do monograma
+- Os PNGs de compatibilidade do monograma e a imagem social são assets versionados
+  em `apps/portal/public/` (sem etapa Node no build); regenerações pontuais são feitas
   e `social/solmar.jpg` da captura de Solmar e do logotipo. Veja o
   [fluxo de arte](../../apps/game/art/README.md).
 

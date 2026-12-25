@@ -54,7 +54,8 @@ Quando houver chave de tarefa, use `<tipo>/<TASK-KEY>-<assunto>`.
 - [ ] `cargo fmt --all -- --check`
 - [ ] `cargo clippy --workspace --all-targets --locked -- -D warnings`
 - [ ] `cargo test --workspace --locked`
-- [ ] `npm run lint`, `npm run typecheck` e `npm run build` em `apps/portal/web`
+- [ ] fmt, clippy, testes e build em `apps/portal` (Leptos SSR/Axum)
+- [ ] fmt, clippy wasm, testes e `bash apps/game/build-web.sh` em `apps/game/client`
 - [ ] docs normativas atualizadas se a regra mudou
 - [ ] nenhum segredo, `.env` ou artefato gerado no diff
 

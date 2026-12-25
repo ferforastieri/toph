@@ -17,8 +17,8 @@ nem toda ferramenta lê o `CLAUDE.md` nem resolve os `@imports` dele.
    `.github/pull_request_template.md`, sempre com: Issue relacionada
    (`Closes #N`), o que mudou, como foi validado, riscos, limitações e próximos
    passos.
-5. **Esteira verde**: fmt, clippy, testes e build do portal verdes antes do
-   merge. Exceção só quando o Fernando autorizar explicitamente trabalho direto
+5. **Esteira verde**: fmt, clippy, testes e build do backend, do portal e do
+   cliente verdes antes do merge. Exceção só quando o Fernando autorizar explicitamente trabalho direto
    na `main`; ainda assim, rode os mesmos checks.
 
 ## Leia antes de mexer — são regras, não sugestões
@@ -42,8 +42,8 @@ nem toda ferramenta lê o `CLAUDE.md` nem resolve os `@imports` dele.
 
 ## Direção de arte
 
-Os fundos do portal vêm de capturas do
-próprio jogo no Godot. Para toda arte de interface do portal e do jogo, siga
+Os fundos do portal vêm de capturas do próprio jogo. Para toda arte de
+interface do portal e do jogo, siga
 os SVGs aprovados `toph.svg` e `seal.svg`. Reutilize os mesmos símbolos de
 classe e prestígio nas duas interfaces. Veja `.claude/docs/design-tokens.md`.
 
@@ -53,8 +53,9 @@ classe e prestígio nas duas interfaces. Veja `.claude/docs/design-tokens.md`.
    lugar (portal, backend, docs, URLs, imagens e buckets R2).
 2. **Colocar segredo no repo ou no chat.** Chaves fortes vivem só em
    `/etc/toph/toph.env` (e `/etc/toph/build.env` para a site key pública) no CT.
-3. **Mexer em `backend/Cargo.lock` ou `apps/portal/web/package-lock.json` à mão.**
-   Rode Cargo/npm para atualizar e mantenha `--locked`/`npm ci` funcionando.
+3. **Mexer em `backend/Cargo.lock`, `apps/portal/Cargo.lock` ou
+   `apps/game/client/Cargo.lock` à mão.** Rode Cargo para atualizar e mantenha
+   `--locked` funcionando.
 4. **Depender de PostgreSQL, Redis, Cloudflare Workers ou Lightsail.** Foram
    removidos de propósito: SurrealDB é o único banco; o portal roda no CT.
 5. **Inventar lore ou mecânicas.** O que ainda não está definido vive como

@@ -1,5 +1,11 @@
 # Arte do Toph · 21/12/2026
 
+> Nota da migração Rust (2026-12): o cliente atual é Bevy 0.20/WASM
+> (`apps/game/README.md`). As capturas de revisão e os scripts Godot citados
+> abaixo são registros históricos da fase anterior; os assets GLB, fontes
+> `.blend` e créditos continuam preservados nesta pasta.
+
+
 [Praça](review/praca.jpg) · [Panorama](review/panorama.jpg) · [Feira](review/feira.jpg) · [Orla](review/orla.jpg) · [Arcadas](review/casas.jpg).
 Capturas da cena no Godot 4.5.1, renderizador Compatibility, modo local de revisão.
 Veja também [a chegada pelo portal](review/navegador.jpg), capturada no Chromium

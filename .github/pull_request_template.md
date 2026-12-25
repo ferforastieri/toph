@@ -11,7 +11,8 @@ Closes #
 - [ ] `cargo fmt --all -- --check`
 - [ ] `cargo clippy --workspace --all-targets --locked -- -D warnings`
 - [ ] `cargo test --workspace --locked`
-- [ ] `npm run lint` · `npm run typecheck` · `npm run build` (portal)
+- [ ] fmt, clippy, testes e build em `apps/portal`
+- [ ] fmt, clippy wasm, testes e `bash apps/game/build-web.sh` em `apps/game/client`
 - [ ] validação manual/screenshot quando mexe em UI
 
 ## Riscos e limitações
