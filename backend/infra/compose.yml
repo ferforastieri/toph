@@ -64,6 +64,7 @@ services:
     environment:
       TOPH_ENVIRONMENT: ${TOPH_ENVIRONMENT:-development}
       TOPH_BIND_ADDR: 0.0.0.0:8081
+      GAME_WS_BIND_ADDR: 127.0.0.1:8085
       SURREALDB_ENDPOINT: ws://surrealdb:8000
       SURREALDB_NAMESPACE: toph
       SURREALDB_DATABASE: toph
@@ -72,7 +73,7 @@ services:
       GAME_TICKET_SIGNING_KEY: ${GAME_TICKET_SIGNING_KEY:?Set GAME_TICKET_SIGNING_KEY in backend/infra/.env}
       GAME_SERVER_ID: toph-alpha
       WORLD_ID: ${WORLD_ID:-solmar}
-      TICK_RATE_HZ: ${TICK_RATE_HZ:-20}
+      TICK_RATE_HZ: ${TICK_RATE_HZ:-60}
     depends_on:
       - surrealdb
     ports:

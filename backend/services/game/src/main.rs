@@ -3,36 +3,48 @@ use std::sync::Arc;
 use anyhow::Context;
 use tokio::net::TcpListener;
 use toph_game::config::GameConfig;
-use toph_game::runner::SimulationHandle;
-use toph_game::state::GameState;
-use toph_game::{build_app, spawn_persistence_worker};
+use toph_game::game::build_app;
+use toph_game::http;
+use toph_game::persist::spawn_persistence_worker;
 use toph_persistence::Store;
 use tracing_subscriber::EnvFilter;
 
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
+fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
             EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
         )
         .init();
-    let config = GameConfig::from_env().map_err(|message| anyhow::anyhow!(message))?;
-    let store = Store::connect(&config.surreal)
-        .await
-        .context("failed to connect to SurrealDB")?;
-    store
-        .apply_schema()
-        .await
-        .context("failed to apply SurrealDB schema")?;
-    let (persistence_tx, persistence_rx) = tokio::sync::mpsc::unbounded_channel();
-    spawn_persistence_worker(store.clone(), persistence_rx);
-    let simulation = SimulationHandle::spawn(&config, persistence_tx);
-    let state = GameState::new(Arc::new(config.clone()), store, simulation).await?;
-    let app = build_app(state);
-    let listener = TcpListener::bind(&config.bind_addr)
-        .await
-        .with_context(|| format!("failed to bind {}", config.bind_addr))?;
-    tracing::info!(address = %config.bind_addr, server_id = %config.server_id, world_id = %config.world_id, "toph-game listening");
-    axum::serve(listener, app).await?;
+    let config = Arc::new(GameConfig::from_env().map_err(anyhow::Error::msg)?);
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .context("failed to build tokio runtime")?;
+    let handle = runtime.handle().clone();
+    let (store, persistence_tx) = runtime.block_on(async {
+        let store = Store::connect(&config.surreal)
+            .await
+            .context("failed to connect to SurrealDB")?;
+        store
+            .apply_schema()
+            .await
+            .context("failed to apply SurrealDB schema")?;
+        let (persistence_tx, persistence_rx) = tokio::sync::mpsc::unbounded_channel();
+        spawn_persistence_worker(store.clone(), persistence_rx);
+        let listener = TcpListener::bind(&config.bind_addr)
+            .await
+            .with_context(|| format!("failed to bind {}", config.bind_addr))?;
+        let router = http::router(store.clone(), &config.ws_bind_addr);
+        let address = listener.local_addr()?;
+        handle.spawn(async move {
+            if let Err(error) = axum::serve(listener, router).await {
+                tracing::error!(%error, "toph-game http server stopped");
+            }
+        });
+        tracing::info!(%address, "toph-game http listening");
+        Ok::<_, anyhow::Error>((store, persistence_tx))
+    })?;
+    let mut app = build_app(config, store, persistence_tx, handle).map_err(anyhow::Error::msg)?;
+    app.run();
     Ok(())
 }

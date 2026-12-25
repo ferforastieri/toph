@@ -1,7 +1,6 @@
 # Backend Toph
 
-Workspace Cargo do backend do Toph: três serviços Axum (`api`, `game` e
-`download`), bibliotecas de domínio e SurrealDB como único banco persistente.
+Workspace Cargo do backend do Toph: serviços `api` (Axum), `game` (Bevy headless + Lightyear) e `download` (Axum), bibliotecas de domínio e SurrealDB como único banco persistente.
 Substitui a base anterior em .NET e o Worker Node de download sem camada de
 compatibilidade.
 
@@ -13,14 +12,15 @@ backend/
 ├── Cargo.lock
 ├── crates/
 │   ├── domain/          contas, personagens e regras puras
-│   ├── protocol/        contratos HTTP e mensagens WebSocket
+│   ├── protocol/        contratos HTTP e DTOs do portal
 │   ├── security/        Argon2, tokens opacos, JWT HS256, Turnstile e rate limit
 │   ├── releases/        canal de release e tokens de download
 │   ├── persistence/     schema e repositórios SurrealDB
-│   └── simulation/      componentes, sistemas e tick do Bevy ECS + Rayon
+│   ├── simulation/      mundo JSON, colisão e movimento determinístico (compartilhado com o cliente)
+│   └── game-protocol/   mensagens, input e componentes Lightyear compartilhados
 └── services/
     ├── api/             HTTP: contas, auth, personagens, servidores, tickets, releases e admin
-    ├── game/            WebSocket + simulação Bevy ECS + persistência de snapshots
+    ├── game/            Bevy headless + Lightyear 60 Hz, health/proxy /ws e persistência
     └── download/        Axum para releases no R2 com Range e token curto
 ```
 
@@ -66,9 +66,9 @@ posição e proxy de download com `Range`.
 
 ## Integração com o cliente 3D
 
-As exportações do [cliente Bevy/WASM](../apps/game/README.md) usam os
-[mesmos contratos](../.claude/docs/api-contracts.md). O portal emite o ticket
-de uso único. O servidor Rust autentica a conexão WebSocket e simula o mundo
-a 20 Hz por padrão. Hoje o movimento usa dois eixos. Para voo livre, versionar
-mensagens e persistência, validar altitude e colisões no servidor e testar
-reconexão e compatibilidade antes de habilitar a mecânica.
+O [cliente Bevy/WASM](../apps/game/README.md) usa o mesmo protocolo Lightyear
+descrito em [api-contracts.md](../.claude/docs/api-contracts.md). O portal emite
+o ticket HS256 de uso único; o servidor autentica via `AuthRequest`, simula o
+mundo a 60 Hz e replica jogadores, criaturas, nós de coleta e loot com
+`toph-simulation` + `toph-game-protocol`. HTTP health e `/ws` continuam na porta
+8081; o WebSocket Lightyear fica interno em `GAME_WS_BIND_ADDR` (8085).
