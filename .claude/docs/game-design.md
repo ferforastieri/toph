@@ -142,15 +142,19 @@ e [notas de atualização](https://forum.mir4global.com/post/2028).
 
 ## Cliente 3D
 
-O cliente atual é um app **Rust + Bevy 0.20** em `apps/game/client/`, compilado
-para **WebAssembly/WebGL 2** e servido pelo portal em `/{locale}/jogar`. A
-primeira fatia cobre Solmar: montagem da praça a partir de `layout.txt`,
-personagens em GLB com animações Idle/Walk, câmera orbital, movimentação WASD
-validada pelo servidor e conexão WebSocket por ticket de uso único. O guia está
-em `apps/game/README.md`.
+O cliente é um workspace **Rust + Bevy 0.20.1** em `apps/game/client/`, compilado
+para **WebAssembly/WebGL 2** e servido pelo portal em `/{locale}/jogar`. O
+primeiro marco de produção cobre a região piloto **Solmar** definida em JSON no
+`toph-simulation`: personagem guerreira com animações (Idle, Walk, Run, ataque,
+habilidade, dano, morte, coleta, poção e nível), câmera orbital/primeira pessoa,
+movimentação WASD/toque predita e validada pelo servidor, combate PvE, coleta,
+loot, XP/nível, poções, HUD, minimapa, mapa, menu/configurações, áudio e
+controles de toque em Bevy UI. A rede é Lightyear 0.31 sobre WebSocket a 60 Hz,
+com ticket HS256 de uso único. O guia está em `apps/game/README.md` e o plano
+completo em `.claude/docs/game-implementation-plan.md`.
 
-Ainda não portados para o cliente Bevy (próximas tasks sobre a mesma base):
-combate PvE e coleta, outras classes/equipamentos visuais além do GLB da
-classe, as 15 regiões e estradas, minimapa, configurações gráficas/áudio,
-controles por toque e executáveis nativos/Steam/mobile. A arte modular em GLB e
-fontes Blender continua preservada em `apps/game/art/` e nos assets do cliente.
+Ainda fora do primeiro marco: as 15 regiões antigas, PvP, guildas, crafting,
+montarias e apps nativos/Steam/mobile. A arte de produção será gerada no PC do
+Fernando (TRELLIS.2/ComfyUI/Blender) e entra pelo pipeline de assets sem
+reescrever o código; o cliente usa assets livres de teste (KayKit CC0, fontes
+DejaVu e áudio procedural) até lá.

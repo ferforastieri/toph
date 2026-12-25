@@ -71,17 +71,15 @@ As fontes editáveis são SVGs ou vetores nos próprios componentes.
   brasão e sob o número. Centralize pela largura dos algarismos e pelo eixo
   da placa (82% da altura; 86,9% nas miniaturas com a placa ampliada).
   O texto numérico continua disponível ao leitor de tela.
-- `hud/`: `CharacterHud` na conta; na sessão Web, `PlayerHud` e `FieldTools`
-  usam desenho próprio. Bússola e mapas ficam em `apps/game/client/atlas/`.
-- `landing/`: fundos exclusivamente de capturas do próprio jogo, sem HUD.
-  A página define a cena com `data-scene`; o rodapé deixa a imagem aparecer
-  através de um degradê para contraste. As capas de notícias usam as mesmas vistas.
-  Atualize-os a partir das cenas 3D com [estas câmeras](../../apps/game/art/portal.gd).
-  Preserve enquadramento, profundidade e identidade de cada região.
+- `hud/`: `CharacterHud` na conta do portal. No jogo, HUD, minimapa, mapa e
+  menus são desenhados em Bevy UI (`apps/game/client/crates/game-ui`), sem HUD
+  HTML.
+- `landing/`: fundos e capas de notícias do portal continuam em
+  `apps/portal/public/media/`. Novas capturas do jogo para o site saem do
+  cliente Bevy real; a direção visual e o pipeline de arte estão em
+  `.claude/docs/game-implementation-plan.md`.
 - Os PNGs de compatibilidade do monograma e a imagem social são assets versionados
-  em `apps/portal/public/` (sem etapa Node no build); regenerações pontuais são feitas
-  e `social/solmar.jpg` da captura de Solmar e do logotipo. Veja o
-  [fluxo de arte](../../apps/game/art/README.md).
+  em `apps/portal/public/` (sem etapa Node no build).
 
 ## Regras
 

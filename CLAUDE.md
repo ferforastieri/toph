@@ -65,7 +65,7 @@ cargo build --release --locked
 cd apps/game/client
 cargo fmt --all -- --check
 cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings
-cargo test --locked
+cargo test -p toph-game-core --locked
 bash ../build-web.sh
 
 # pilha local

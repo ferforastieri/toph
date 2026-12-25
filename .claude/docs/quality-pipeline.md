@@ -10,13 +10,13 @@ acontece depois do CI verde para o mesmo commit.
 |---|---|
 | Rust backend | `cargo fmt --all -- --check` · `cargo clippy --workspace --all-targets --locked -- -D warnings` · `cargo test --workspace --locked` |
 | Portal Rust | `cargo fmt --all -- --check` · `cargo clippy --workspace --all-targets --locked -- -D warnings` · `cargo test --workspace --locked` · `cargo build --release --locked` |
-| Cliente Bevy WASM | `cargo fmt --all -- --check` · `cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings` · `cargo test --locked` · `bash ../build-web.sh` (Trunk 0.22.3, alvo wasm32) |
+| Cliente Bevy WASM | `cargo fmt --all -- --check` · `cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings` · `cargo test -p toph-game-core --locked` · `bash ../build-web.sh` (Trunk 0.22.3, alvo wasm32) |
 | validate | job agregador que só passa com `rust`, `portal` e `game` verdes; é o nome que o deploy espera |
 
 Os testes Rust do backend usam o motor em memória do SurrealDB (`kv-mem` nas
 dependências de desenvolvimento): não precisam de banco, Docker ou rede. O
-cliente 3D exige Git LFS (GLBs e texturas) e o alvo `wasm32-unknown-unknown`;
-o job baixa o Trunk 0.22.3 oficial. O portal não usa Node: o CSS compilado
+cliente 3D exige o alvo `wasm32-unknown-unknown` e não usa mais Git LFS; o job
+baixa o Trunk 0.22.3 oficial. O portal não usa Node: o CSS compilado
 (`apps/portal/public/site.css`) é versionado.
 
 Mudança em `main` dispara CI e, em seguida, o espelho Gitea sincroniza e inicia
@@ -45,16 +45,19 @@ cargo build --release --locked
 cd apps/game/client
 cargo fmt --all -- --check
 cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings
-cargo test --locked
+cargo test -p toph-game-core --locked
 bash ../build-web.sh
 ```
 
 O build Web do cliente exige `trunk` 0.22.3 e o alvo `wasm32-unknown-unknown`;
-ele gera `apps/portal/public/game/` (fora do Git) consumido pelo portal. O
-checkout deve incluir as mídias do Git LFS (`git lfs pull`). Para testar o site
-e o jogo no navegador localmente, use o SurrealDB real apontado pela API e pelo
-game server (eles precisam compartilhar o banco para validar tickets) e
-`uv run --with playwright python apps/portal/tests/e2e.py`.
+ele gera `apps/portal/public/game/` (fora do Git) consumido pelo portal. Para
+testar o site e o jogo no navegador localmente, use o SurrealDB real apontado
+pela API e pelo game server (eles precisam compartilhar o banco para validar
+tickets) e `uv run --with playwright python apps/portal/tests/e2e.py`. No
+Chromium do CI sem GPU (SwiftShader), 1280x800 gira em ~1 FPS; o e2e faz as
+capturas visuais de desktop nesse tamanho e os testes funcionais de teclado e
+toque em viewports menores (480x300 e 390x460), onde o cliente mantém o passo
+de 60 Hz dentro da janela de input do Lightyear.
 
 ## Deploy (Gitea Actions)
 

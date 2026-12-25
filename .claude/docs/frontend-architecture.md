@@ -71,14 +71,20 @@ anterior (`/en/account`, `/es/jugar`, `/es/clases/guerrero` etc.);
 `/jogar?character=...&server=...` exige sessão, valida o personagem e emite o
 ticket no servidor. A página entrega:
 
-- `<canvas id="toph-game">` e overlay de carregamento/erro;
-- `window.__TOPH_BOOT__` com endpoint, ticket, personagem, idioma e textos;
+- `<canvas id="toph-game">` e overlay HTML de carregamento/erro (fallback até o
+  WASM carregar; o cliente esconde o overlay via DOM ao autenticar ou falhar);
+- `window.__TOPH_BOOT__` com endpoint, ticket, personagem, idioma, URL de saída
+  e textos de erro;
 - o módulo `/game/toph-game.js` + `/game/toph-game_bg.wasm` (gerados por
-  `bash apps/game/build-web.sh` em `public/game`, fora do Git);
-- um HUD HTML (`#toph-game-hud`) atualizado pelo cliente Bevy via DOM.
+  `bash apps/game/build-web.sh` em `public/game`, fora do Git).
 
-O cliente Bevy lê `window.__TOPH_BOOT__`, abre o WebSocket, envia
-`authenticate`/`enter_world`/`move` e desenha Solmar. Veja `apps/game/README.md`.
+O cliente novo é um workspace modular em `apps/game/client` (`game-core`,
+`game-assets`, `game-net`, `game-world`, `game-render`, `game-character`,
+`game-ui`, `game-audio`). Ele lê `window.__TOPH_BOOT__`, conecta no servidor de
+jogo via Lightyear/WebSocket, autentica e desenha Solmar com HUD, minimapa,
+menu, configurações e controles de toque em **Bevy UI**. Não existe mais HUD
+HTML do jogo; login, conta e administração continuam no portal. Veja
+`apps/game/README.md`.
 
 ## SEO, PWA e estáticos
 
