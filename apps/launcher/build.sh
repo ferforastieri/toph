@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-dest="../portal/web/public/game"
+dest="../portal/public/game"
 mkdir -p "$dest"
 if command -v x86_64-w64-mingw32-gcc >/dev/null; then
   cc=(x86_64-w64-mingw32-gcc)

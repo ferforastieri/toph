@@ -55,21 +55,10 @@ Thumbs.db
 **/.ninja_log
 **/build.ninja
 
-# Node.js and Next.js outputs
-**/node_modules/
-**/.next/
-**/out/
-**/.turbo/
-**/coverage/
-*.tsbuildinfo
+# Generated web bundles
+/apps/portal/public/game/
+/apps/game/client/dist/
 
-# Godot import cache and generated web distribution
-/apps/game/client/.godot/
+# Local tooling caches
 /apps/game/art/__pycache__/
 /apps/game/art/*.blend[0-9]*
-/apps/portal/web/public/game/
-# Godot extracts these embedded textures from the GLBs on import
-/apps/game/client/*_Texture.png*
-/apps/game/client/Manto_embroidery.jpg*
-/apps/game/client/solmar/*_*.png*
-/apps/game/client/solmar/*_*.jpg*

@@ -1,38 +1,48 @@
 # Stack do portal
 
-Versões em `apps/portal/web/package.json` e `package-lock.json`. Requer
-**Node.js 24** e npm.
+O portal em `apps/portal/` é uma aplicação **Rust 1.100.1** compilada para um
+binário único (`toph-portal`). Não há Node.js, Next.js, React ou TypeScript no
+runtime nem no build.
 
 | Pacote | Versão | Papel |
 |---|---|---|
-| Next.js | 16.3.1 | App Router, rotas BFF e SSR estático |
-| React / React DOM | 19.2.8 | UI |
-| TypeScript | 6.0.3 | tipagem (`tsc --noEmit` no typecheck) |
-| Tailwind CSS | 4.3.3 | CSS-first, tokens em `src/app/globals.css` |
-| next-intl | 4.13.7 | locales pt/en/es e mensagens |
-| TanStack Query | 5.101.4 | cache e hooks de dados no cliente |
-| sharp | 0.35.3 | exportação de ícones e imagem de compartilhamento |
-| ESLint | 9.39.5 | `eslint-config-next` 16.3.1 |
+| Rust | 1.100.1 | linguagem e build |
+| Leptos | 0.8.23 (`ssr`) | componentes e renderização HTML no servidor |
+| Axum | 0.8.9 | servidor HTTP, rotas, formulários e estáticos |
+| Tokio | 1.54.2 | runtime assíncrono |
+| reqwest | 0.13.5 (`rustls`) | cliente HTTP para a API Rust |
+| Serde / serde_json | 1 | contratos `camelCase` e catálogos de mensagens |
+| Chrono | 0.4 | datas localizadas e expiração de cookies |
+| tower-http | 0.6 (`fs`) | arquivos estáticos (`public/`) |
+| Catálogos pt/en/es | `messages/*.json` | textos reaproveitados do portal anterior |
 
-## Scripts
+O CSS é gerado localmente com o Tailwind CSS standalone 4 a partir de
+`styles/site.css` e o resultado (`public/site.css`) é versionado; o build do
+portal não depende de Node.
+
+## Comandos
 
 | Comando | O que faz |
 |---|---|
-| `npm run dev` | servidor de desenvolvimento em `:3000` |
-| `npm run build` | build de produção (`TOPH_STANDALONE_BUILD=true` gera standalone) |
-| `npm run start` | inicia o build Next |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run assets:export` | gera os ícones PNG e o JPEG de compartilhamento |
-| `npm run assets:check` | verifica SVGs, camadas de prestígio, capturas e dimensões |
+| `cargo run` | sobe o portal em `TOPH_BIND_ADDR` (padrão `0.0.0.0:3000`) |
+| `cargo fmt --all -- --check` | confere formatação |
+| `cargo clippy --workspace --all-targets --locked -- -D warnings` | lint |
+| `cargo test --workspace --locked` | testes unitários do portal |
+| `cargo build --release --locked` | build de produção (`target/release/toph-portal`) |
+| `tailwindcss -i styles/site.css -o public/site.css --minify` | regenera o CSS versionado |
 
 ## Decisões
 
-- **Sem Cloudflare Workers/OpenNext.** O portal é buildado como standalone e
-  servido pelo Node em `127.0.0.1:3000` no CT.
-- **Sem `localStorage` para sessão.** Cookies `HttpOnly` definidos pelo BFF.
+- **SSR sem hidratação.** As telas são HTML renderizado por Leptos e formulários
+  HTML nativos; o único JS é `public/site.js` (menu mobile, cursor jade,
+  Turnstile, auto-submit do slider e confirmações).
+- **Sem armazenamento de sessão no cliente.** Cookies `HttpOnly` definidos pelo
+  portal; `localStorage` nunca guarda sessão.
+- **Sem Cloudflare Workers/OpenNext.** O binário roda por systemd no CT na
+  porta `127.0.0.1:3000`.
 - **Fontes e marca locais.** Cinzel e Crimson Pro em `public/fonts/`; assets em
-  `public/media/branding/` e `public/media/social/`.
-- **Datas e textos localizados** em `src/i18n/messages/{pt,en,es}.json`.
-- Dependências são travadas em `package-lock.json`; use `npm ci` no CI/deploy.
-- Design tokens e classes visuais em `design-tokens.md`.
+  `public/media/` e `public/icons/`.
+- **Dependências travadas em `Cargo.lock`.** Use `--locked` no CI/deploy.
+- **Identidade visual preservada.** Tokens, classes visuais e componentes
+  (brasões, prestígio, HUD, cartões jade) seguem `design-tokens.md` e a base
+  CSS portada do portal anterior (`styles/base.css`).

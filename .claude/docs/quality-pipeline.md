@@ -9,13 +9,15 @@ acontece depois do CI verde para o mesmo commit.
 | Job | Comandos |
 |---|---|
 | Rust backend | `cargo fmt --all -- --check` · `cargo clippy --workspace --all-targets --locked -- -D warnings` · `cargo test --workspace --locked` |
-| Portal | `npm ci` · `npm run assets:check` · `npm run game:export` · `npm run lint` · `npm run typecheck` · `npm run build` (com `TOPH_STANDALONE_BUILD=true`) |
-| validate | job agregador que só passa com `rust` e `portal` verdes; é o nome que o deploy espera |
+| Portal Rust | `cargo fmt --all -- --check` · `cargo clippy --workspace --all-targets --locked -- -D warnings` · `cargo test --workspace --locked` · `cargo build --release --locked` |
+| Cliente Bevy WASM | `cargo fmt --all -- --check` · `cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings` · `cargo test --locked` · `bash ../build-web.sh` (Trunk 0.22.3, alvo wasm32) |
+| validate | job agregador que só passa com `rust`, `portal` e `game` verdes; é o nome que o deploy espera |
 
-Os testes Rust usam o motor em memória do SurrealDB (`kv-mem` nas dependências
-de desenvolvimento): não precisam de banco, Docker ou rede. O build do portal é
-feito com a site key pública do Turnstile quando configurada em
-`vars.TOPH_TURNSTILE_SITE_KEY` (pode ficar vazia no CI).
+Os testes Rust do backend usam o motor em memória do SurrealDB (`kv-mem` nas
+dependências de desenvolvimento): não precisam de banco, Docker ou rede. O
+cliente 3D exige Git LFS (GLBs e texturas) e o alvo `wasm32-unknown-unknown`;
+o job baixa o Trunk 0.22.3 oficial. O portal não usa Node: o CSS compilado
+(`apps/portal/public/site.css`) é versionado.
 
 Mudança em `main` dispara CI e, em seguida, o espelho Gitea sincroniza e inicia
 o `Deploy`. O workflow do Gitea espera o check-run `validate` concluir com
@@ -33,17 +35,26 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 
 # portal
-cd apps/portal/web
-npm ci
-npm run assets:check
-npm run game:export
-npm run lint
-npm run typecheck
-npm run build
+cd apps/portal
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo build --release --locked
+
+# cliente 3D (WASM/WebGL2)
+cd apps/game/client
+cargo fmt --all -- --check
+cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings
+cargo test --locked
+bash ../build-web.sh
 ```
 
-A exportação usa `godot` ou `GODOT_BIN` e templates Web 4.5.1, conforme
-`apps/game/README.md`. O checkout deve incluir as mídias do Git LFS.
+O build Web do cliente exige `trunk` 0.22.3 e o alvo `wasm32-unknown-unknown`;
+ele gera `apps/portal/public/game/` (fora do Git) consumido pelo portal. O
+checkout deve incluir as mídias do Git LFS (`git lfs pull`). Para testar o site
+e o jogo no navegador localmente, use o SurrealDB real apontado pela API e pelo
+game server (eles precisam compartilhar o banco para validar tickets) e
+`uv run --with playwright python apps/portal/tests/e2e.py`.
 
 ## Deploy (Gitea Actions)
 
@@ -52,18 +63,21 @@ O workflow `.gitea/workflows/deploy.yml` roda no runner com label `toph`:
 1. atualiza `/opt/toph` a partir do espelho Gitea e guarda o SHA anterior;
 2. espera o check-run `validate` do SHA atual no GitHub ficar verde;
 3. faz preflight de ferramentas, units systemd e `sudo` sem senha;
-4. compila `toph-api`, `toph-game` e `toph-download` em release, instala em
-   `/opt/toph/bin/` e gera o portal standalone;
-5. reinicia `toph-api`, `toph-game`, `toph-download` e `toph-web`;
+4. compila `toph-api`, `toph-game`, `toph-download` e `toph-portal` em release,
+   instala os binários em `/opt/toph/bin/`, gera o pacote Web do cliente Bevy
+   (`apps/game/build-web.sh`) e o launcher, e publica os estáticos em
+   `/opt/toph/portal/public/`;
+5. garante a unit `toph-web.service` (portal Rust) e reinicia `toph-api`,
+   `toph-game`, `toph-download` e `toph-web`;
 6. roda health checks locais; se falhar, volta ao SHA anterior, recompila e
    reinicia.
 
 Variáveis relevantes: `CI_GITHUB_TOKEN` (opcional, evita limite anônimo da API
-do GitHub), `CARGO_BUILD_JOBS` (padrão `2` no CT para limitar memória) e
-`/etc/toph/build.env` legível pelo runner.
+do GitHub) e `CARGO_BUILD_JOBS` (padrão `2` no CT para limitar memória).
 
 ## Revisão
 
 - PR sem Issue ou sem validação declarada não é revisado.
-- Não pule `--locked`/`npm ci`: lockfiles fazem parte da esteira.
-- Nunca commite `.env`, chaves, tokens ou artefatos de `target/`/`.next/`.
+- Não pule `--locked`: lockfiles fazem parte da esteira.
+- Nunca commite `.env`, chaves, tokens ou artefatos de `target/`,
+  `apps/game/client/dist/` ou `apps/portal/public/game/`.

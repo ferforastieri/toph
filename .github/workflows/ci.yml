@@ -29,36 +29,63 @@ jobs:
       - run: cargo test --workspace --locked
 
   portal:
-    name: Portal
+    name: Portal Rust
     runs-on: ubuntu-24.04
     defaults:
       run:
-        working-directory: apps/portal/web
+        working-directory: apps/portal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/portal
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - run: cargo build --release --locked
+
+  game:
+    name: Game Bevy WASM
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/game/client
     steps:
       - uses: actions/checkout@v4
         with:
           lfs: true
-      - uses: actions/setup-node@v4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: apps/portal/web/package-lock.json
-      - run: npm ci
-      - run: npm run assets:check
-      - name: Export Solmar for WebGL
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/game/client
+      - name: Install Trunk
         run: |
-          bash ../../game/install-web-tools.sh
-          GODOT_BIN="${XDG_CACHE_HOME:-$HOME/.cache}/toph/godot-4.5.1/godot" npm run game:export
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run build
-        env:
-          TOPH_STANDALONE_BUILD: "true"
-          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TOPH_TURNSTILE_SITE_KEY }}
+          mkdir -p "$HOME/.cargo/bin"
+          curl -fsSL https://github.com/trunk-rs/trunk/releases/download/v0.22.3/trunk-x86_64-unknown-linux-gnu.tar.gz \
+            | tar -xz -C "$HOME/.cargo/bin" trunk
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/trunk" --version
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings
+      - run: cargo test --locked
+      - run: bash ../build-web.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toph-game-web
+          path: apps/portal/public/game
+          retention-days: 7
 
   validate:
     name: validate
-    needs: [rust, portal]
+    needs: [rust, portal, game]
     runs-on: ubuntu-24.04
     steps:
       - run: echo "CI verde para deploy"

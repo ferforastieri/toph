@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toph · Solmar</title>
+<link data-trunk rel="rust" data-bin="toph-game" data-wasm-opt-params="--enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int" />
+<link data-trunk rel="copy-dir" href="assets" />
+<style>html,body{margin:0;height:100%;background:#041d19;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style>
+</head>
+<body>
+<canvas id="toph-game"></canvas>
+<script>
+window.__TOPH_BOOT__ = {
+  endpoint: new URLSearchParams(location.search).get("endpoint") || "ws://127.0.0.1:8081/ws",
+  ticket: new URLSearchParams(location.search).get("ticket") || "",
+  character: {
+    id: new URLSearchParams(location.search).get("character") || "local",
+    name: "Viajante",
+    archetype: new URLSearchParams(location.search).get("archetype") || "warrior",
+    level: 1,
+    hpPercent: 100,
+    manaPercent: 100
+  },
+  serverId: "toph-alpha",
+  serverName: "Toph Alpha",
+  locale: "pt",
+  exitUrl: "/pt/conta",
+  labels: { unsupported: "WebGL 2 indisponível.", error: "Não foi possível manter a conexão com o jogo.", retry: "Tentar novamente", exit: "Voltar à conta" }
+};
+</script>
+<script type="module">
+import init from '/game/toph-game.js';
+try {
+  await init({ module_or_path: '/game/toph-game_bg.wasm' });
+} catch (error) {
+  console.error(error);
+  const status = document.getElementById('toph-game-status');
+  if (status) status.textContent = window.__TOPH_BOOT__.labels.error;
+}
+</script>
+</body>
+</html>

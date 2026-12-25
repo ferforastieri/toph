@@ -8,7 +8,7 @@ Lightsail.
 
 | Endereço | Destino | Função |
 |---|---|---|
-| `https://toph.vira.ia.br` | `127.0.0.1:3000` | portal Next.js standalone + BFF |
+| `https://toph.vira.ia.br` | `127.0.0.1:3000` | portal Rust (Leptos SSR + Axum) + BFF |
 | `https://toph-api.vira.ia.br` | `127.0.0.1:8080` | API HTTP |
 | `wss://toph-game.vira.ia.br/ws` | `127.0.0.1:8081` | game server WebSocket |
 | `https://toph-downloads.vira.ia.br` | `127.0.0.1:8082` | entrega de releases pelo R2 privado |
@@ -64,24 +64,23 @@ SurrealDB.
 
 O deploy é automático: CI no GitHub e `.gitea/workflows/deploy.yml` no espelho
 Gitea, rodando no runner `toph` e instalando em `/opt/toph`. As units systemd
-executam os binários de `/opt/toph/bin/` e o portal standalone em
+executam os binários de `/opt/toph/bin/` (incluindo `toph-portal`) e servem os
+estáticos do portal em `/opt/toph/portal/public` (`toph-web.service`). O cliente
+Bevy/WASM é publicado em `/opt/toph/portal/public/game/`.
 
-```
-/opt/toph/portal/server.js
-```
-
-O ambiente fica em `/etc/toph/toph.env` (`root:toph`, 640) e a site key pública
-do Turnstile em `/etc/toph/build.env`, legível pelo runner.
+O ambiente fica em `/etc/toph/toph.env` (`root:toph`, 640). A site key pública
+do Turnstile pode ser definida como `TOPH_TURNSTILE_SITE_KEY` (ou o nome legado
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, aceito pelo portal).
 
 Passo a passo, variáveis, bucket R2, túnel, administrador e rollback estão em
 [`.claude/docs/deploy.md`](../../.claude/docs/deploy.md).
 
-## Distribuição planejada do cliente
+## Distribuição do cliente
 
-O deploy atual publica os serviços Rust e o portal. As exportações do
-[cliente Godot 4](../../apps/game/README.md) exigirão uma esteira própria.
-O R2 privado já atende releases. Antes de usá-lo para regiões do jogo,
-definir manifesto versionado, validação de integridade, cache por versão,
-acesso temporário e recuperação de downloads interrompidos. Separar os
-executáveis Windows e Linux na Steam e manter credenciais de assinatura e
-publicação fora dos pacotes e do repositório.
+O deploy publica os serviços Rust, o portal e o pacote Web do
+[cliente Bevy/WASM](../../apps/game/README.md) em `/opt/toph/portal/public/game/`.
+O R2 privado já atende releases. Antes de usá-lo para regiões do jogo, definir
+manifesto versionado, validação de integridade, cache por versão, acesso
+temporário e recuperação de downloads interrompidos. Separar os executáveis
+Windows e Linux na Steam e manter credenciais de assinatura e publicação fora
+dos pacotes e do repositório.

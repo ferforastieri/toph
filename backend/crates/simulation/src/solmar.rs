@@ -2,7 +2,7 @@ use super::Position;
 use bevy_ecs::prelude::Resource;
 use std::collections::HashMap;
 
-const LAYOUT: &str = include_str!("../../../../apps/game/client/solmar/layout.txt");
+const LAYOUT: &str = include_str!("../../../../apps/game/client/assets/solmar/layout.txt");
 const ATLAS: &str = include_str!("../../../../apps/game/client/atlas/world.txt");
 const RADIUS: f32 = 0.36;
 

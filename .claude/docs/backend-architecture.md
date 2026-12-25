@@ -51,7 +51,7 @@ backend/
 - Valida posse do personagem, carrega a posição persistida e cria a entidade no
   mundo Bevy ECS em uma thread dedicada.
 - Tick fixo de **20 Hz** (`TICK_RATE_HZ`), com `move` atualizando velocidade.
-- O mundo padrão `solmar` incorpora `apps/game/client/solmar/layout.txt` e
+- O mundo padrão `solmar` incorpora `apps/game/client/assets/solmar/layout.txt` e
   `apps/game/client/atlas/world.txt` em `toph-simulation`. As 15 cidades e
   as estradas usam as mesmas coordenadas persistentes. O servidor indexa
   os obstáculos e trechos em células de 64 m. Posições fora da área jogável,

@@ -10,6 +10,7 @@ inspiration
 .claude
 .gitea
 .github
-apps/game
-!apps/game/client/solmar/layout.txt
-!apps/game/client/atlas/world.txt
+apps/portal/public/game
+apps/game/art
+apps/game/client/atlas
+apps/game/client/dist

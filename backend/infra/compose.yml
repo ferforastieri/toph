@@ -114,19 +114,19 @@ services:
     image: toph-portal:${TOPH_IMAGE_TAG:?Set TOPH_IMAGE_TAG in backend/infra/.env}
     build:
       context: ../..
-      dockerfile: apps/portal/web/Dockerfile
-      args:
-        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      dockerfile: apps/portal/Dockerfile
     restart: unless-stopped
     depends_on:
       api:
         condition: service_healthy
     environment:
       TOPH_API_INTERNAL_URL: http://api:8080
+      TOPH_SITE_URL: ${TOPH_SITE_URL:-http://localhost:3000}
+      TOPH_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
       interval: 10s
       timeout: 5s
       retries: 5
