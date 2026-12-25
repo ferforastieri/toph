@@ -178,7 +178,7 @@ jobs:
             local lfs_url="https://github.com/${GITHUB_REPO}.git/info/lfs"
             local exclude_csv=""
             local path file size cleric_pointer expected_cleric_size
-            local cleric_found=no
+            local cleric_found=no cleric_path=""
             local -a tracked_files=() expected_glbs=()
 
             git -C "$repo" lfs install --local
@@ -223,9 +223,12 @@ jobs:
                 echo "Asset LFS ainda é ponteiro: $path" >&2
                 return 1
               fi
-              if [ "$path" = "apps/game/client/Cleric.glb" ]; then
-                cleric_found=yes
-              fi
+              case "$path" in
+                Cleric.glb|*/Cleric.glb)
+                  cleric_found=yes
+                  cleric_path="$path"
+                  ;;
+              esac
             done
 
             if [ "$cleric_found" != "yes" ]; then
@@ -234,7 +237,7 @@ jobs:
             fi
 
             # O tamanho esperado vem do ponteiro LFS do commit, sem constante fixa.
-            cleric_pointer=$(git -C "$repo" cat-file blob "HEAD:apps/game/client/Cleric.glb" 2>/dev/null) || {
+            cleric_pointer=$(git -C "$repo" cat-file blob "HEAD:$cleric_path" 2>/dev/null) || {
               echo "Ponteiro LFS de Cleric.glb ausente no commit." >&2
               return 1
             }
@@ -248,14 +251,14 @@ jobs:
               return 1
             fi
 
-            file="$repo/apps/game/client/Cleric.glb"
+            file="$repo/$cleric_path"
             size=$(wc -c < "$file")
             if [ "$size" -ne "$expected_cleric_size" ]; then
               echo "Cleric.glb com $size bytes; esperado $expected_cleric_size (ponteiro do commit)." >&2
               return 1
             fi
 
-            echo "LFS OK: ${#expected_glbs[@]} .glb reais em apps/game/client (Cleric.glb: $size bytes)."
+            echo "LFS OK: ${#expected_glbs[@]} .glb reais em apps/game/client ($cleric_path: $size bytes)."
           }
           BASH
           echo "TOPH_LFS_HELPER=$helper" >> "$GITHUB_ENV"
