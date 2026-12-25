@@ -28,6 +28,7 @@ nem toda ferramenta lê o `CLAUDE.md` nem resolve os `@imports` dele.
 | fluxo Issue → PR | `.claude/docs/workflow.md` |
 | esteira de qualidade e runner | `.claude/docs/quality-pipeline.md` |
 | visão do jogo, classes, progressão e lacunas | `.claude/docs/game-design.md` |
+| plano do novo jogo em Bevy + Lightyear (backend único, GPU depois) | `.claude/docs/game-implementation-plan.md` |
 | arquitetura do backend | `.claude/docs/backend-architecture.md` |
 | versões travadas do backend | `.claude/docs/backend-stack.md` |
 | contratos HTTP e protocolo WebSocket | `.claude/docs/api-contracts.md` |
