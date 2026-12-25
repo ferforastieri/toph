@@ -1,0 +1,12 @@
+[package]
+name = "toph-game-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+bevy.workspace = true
+lightyear.workspace = true
+serde.workspace = true
+toph-game-protocol.workspace = true
+toph-simulation.workspace = true

@@ -65,7 +65,7 @@ cargo build --release --locked
 cd apps/game/client
 cargo fmt --all -- --check
 cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings
-cargo test --locked
+cargo test -p toph-game-core --locked
 bash ../build-web.sh
 
 # pilha local
@@ -74,7 +74,7 @@ docker compose --env-file backend/infra/.env -f backend/infra/compose.yml up --b
 
 ## Documentação normativa do jogo e do backend
 
-Consulte [o guia do cliente 3D](apps/game/README.md) antes de alterar o jogo, os assets, o áudio ou os contratos compartilhados.
+Consulte [o guia do cliente 3D](apps/game/README.md) antes de alterar o jogo, os assets, o áudio ou os contratos compartilhados. O plano do novo jogo em Bevy + Lightyear, com backend único e a etapa de GPU separada, está em `.claude/docs/game-implementation-plan.md`.
 Os fundos do portal são capturas do próprio jogo. A arte de interface do
 portal e do jogo segue o padrão vetorial das marcas aprovadas de Solmar,
 com símbolos de classe e prestígio compartilhados. Consulte os

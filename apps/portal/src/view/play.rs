@@ -2,7 +2,7 @@ use leptos::prelude::*;
 use serde::Serialize;
 
 use crate::api::{Account, Character, GameTicket};
-use crate::i18n::{Page, class_id_or_warrior};
+use crate::i18n::Page;
 use crate::view::{ViewCtx, button_class};
 
 #[derive(Serialize)]
@@ -65,30 +65,11 @@ pub fn play_boot(ctx: &ViewCtx, ticket: &GameTicket, character: &Character) -> P
 }
 
 pub fn play_page(ctx: &ViewCtx, boot: &PlayBoot, _account: &Account) -> AnyView {
-    let locale = ctx.locale;
-    let class_name = crate::MESSAGES.t(
-        locale,
-        &format!(
-            "Classes.items.{}.name",
-            class_id_or_warrior(&boot.character.archetype)
-        ),
-    );
-    let level_label = ctx.tf(
-        "Classes.level",
-        &[("level", &boot.character.level.to_string())],
-    );
     let boot_json = serde_json::to_string(boot).unwrap_or_else(|_| "{}".into());
     let boot_js = boot_json.replace("</", "<\\/");
     let loading = ctx.t("Play.joining");
     let retry = ctx.t("Play.retry");
-    let exit_label = ctx.t("Play.exit");
-    let exit_url = boot.exit_url.clone();
     let canvas_label = ctx.t("Play.canvas");
-    let crest = format!(
-        "/media/classes/{}.svg",
-        class_id_or_author(&boot.character.archetype)
-    );
-    let hero_name = boot.character.name.clone();
     let script = format!(
         "window.__TOPH_BOOT__ = {boot_js};\n\
          (function(){{ const status=document.getElementById('toph-game-status'); const retry=document.getElementById('toph-game-retry'); if(retry) retry.addEventListener('click',()=>location.reload()); \
@@ -103,28 +84,10 @@ pub fn play_page(ctx: &ViewCtx, boot: &PlayBoot, _account: &Account) -> AnyView 
                 <progress class="w-56 accent-jade" aria-label=ctx.t("Play.loading")></progress>
                 <button class=button_class("primary", false) type="button" id="toph-game-retry" hidden="hidden">{retry}</button>
             </section>
-            <aside class="game-hud" id="toph-game-hud" hidden="hidden" aria-live="polite">
-                <div style="display:flex;align-items:center;gap:10px">
-                    <img src=crest alt="" width="48" height="48" style="width:48px;height:48px;object-fit:contain" />
-                    <div>
-                        <strong>{hero_name}</strong>
-                        <span>{format!("{class_name} · {level_label}")}</span>
-                    </div>
-                </div>
-                <span id="toph-hud-status"></span>
-                <span id="toph-hud-position"></span>
-            </aside>
-            <div class="game-exit">
-                <a class=button_class("secondary", false) href=exit_url.clone()>{exit_label}</a>
-            </div>
             <script type="module" inner_html=script></script>
         </main>
     }
     .into_any()
-}
-
-fn class_id_or_author(id: &str) -> &'static str {
-    class_id_or_warrior(id)
 }
 
 pub fn play_error_page(ctx: &ViewCtx, message: String) -> AnyView {

@@ -4,7 +4,21 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 
-[dependencies]
+[workspace]
+members = [
+    "crates/game-core",
+    "crates/game-assets",
+    "crates/game-net",
+    "crates/game-render",
+    "crates/game-world",
+    "crates/game-character",
+    "crates/game-ui",
+    "crates/game-audio",
+]
+resolver = "2"
+default-members = ["."]
+
+[workspace.dependencies]
 bevy = { version = "0.20.1", default-features = false, features = [
     "std",
     "multi_threaded",
@@ -13,28 +27,48 @@ bevy = { version = "0.20.1", default-features = false, features = [
     "bevy_winit",
     "default_app",
     "3d_bevy_render",
+    "ui_bevy_render",
+    "bevy_ui_widgets",
+    "picking",
     "scene",
     "jpeg",
     "webp",
+    "touch",
+] }
+bevy_kira_audio = { version = "0.27.1", default-features = false, features = ["wav"] }
+lightyear = { version = "0.31.0", default-features = false, features = [
+    "std",
+    "client",
+    "replication",
+    "prediction",
+    "interpolation",
+    "input_native",
+    "raw_connection",
+    "websocket",
 ] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+toph-simulation = { path = "../../../backend/crates/simulation" }
+toph-game-protocol = { path = "../../../backend/crates/game-protocol" }
+toph-game-core = { path = "crates/game-core" }
+toph-game-assets = { path = "crates/game-assets" }
+toph-game-net = { path = "crates/game-net" }
+toph-game-render = { path = "crates/game-render" }
+toph-game-world = { path = "crates/game-world" }
+toph-game-character = { path = "crates/game-character" }
+toph-game-ui = { path = "crates/game-ui" }
+toph-game-audio = { path = "crates/game-audio" }
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-js-sys = "0.3"
-wasm-bindgen = "0.2"
-web-sys = { version = "0.3", features = [
-    "Window",
-    "Document",
-    "Element",
-    "HtmlElement",
-    "WebSocket",
-    "MessageEvent",
-    "Event",
-    "EventTarget",
-    "CloseEvent",
-    "ErrorEvent",
-] }
+[dependencies]
+bevy.workspace = true
+toph-game-assets.workspace = true
+toph-game-core.workspace = true
+toph-game-net.workspace = true
+toph-game-render.workspace = true
+toph-game-world.workspace = true
+toph-game-character.workspace = true
+toph-game-ui.workspace = true
+toph-game-audio.workspace = true
 
 [profile.release]
 opt-level = "z"
@@ -42,3 +76,8 @@ lto = "thin"
 codegen-units = 1
 panic = "abort"
 strip = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+js-sys = "=0.3.107"
+web-sys = "=0.3.107"

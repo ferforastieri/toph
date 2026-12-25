@@ -58,7 +58,3 @@ Thumbs.db
 # Generated web bundles
 /apps/portal/public/game/
 /apps/game/client/dist/
-
-# Local tooling caches
-/apps/game/art/__pycache__/
-/apps/game/art/*.blend[0-9]*

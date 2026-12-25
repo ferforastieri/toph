@@ -14,7 +14,7 @@ toph/
 │   ├── portal/            portal Rust — Leptos (SSR) + Axum, Axum e assets estáticos
 │   └── game/              cliente 3D Rust — Bevy 0.20 compilado para WASM/WebGL2
 ├── backend/
-│   ├── crates/            domain, protocol, security, releases, persistence, simulation
+│   ├── crates/            domain, protocol, game-protocol, security, releases, persistence, simulation
 │   ├── services/          api, game e download (binários Axum)
 │   └── infra/             Compose local, units systemd e scripts de administração
 ├── .claude/docs/          documentação normativa (jogo, backend, portal, deploy)
@@ -27,7 +27,8 @@ toph/
 - Rust 1.100.1 (`rustfmt`, `clippy` e alvo `wasm32-unknown-unknown`);
 - Trunk 0.22.3 para gerar o pacote Web do cliente;
 - Docker Engine com Docker Compose v2 (SurrealDB e pilha local);
-- Git LFS para os assets versionados.
+- Nenhum Git LFS: os assets atuais do jogo são leves (GLB/fontes/áudio) e
+  versionados direto no Git.
 
 ## Rodar localmente
 
@@ -76,8 +77,8 @@ cargo run -p toph-download
 |---|---|
 | `cargo fmt --all -- --check` | confere formatação Rust (backend, portal ou cliente) |
 | `cargo clippy --workspace --all-targets --locked -- -D warnings` | lint Rust com warnings como erro |
-| `cargo test --workspace --locked` | testes de crates, API, WebSocket e download |
-| `cargo test --locked` · `cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings` | testes e lint do cliente Bevy |
+| `cargo test --workspace --locked` | testes de crates, API, jogo multiplayer, download |
+| `cargo test -p toph-game-core --locked` · `cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings` | testes e lint do cliente Bevy |
 | `cargo build --release --locked` | gera o binário `toph-portal` |
 | `bash apps/game/build-web.sh` | compila o cliente Bevy para WebGL2/WASM em `apps/portal/public/game` |
 | `docker compose --env-file backend/infra/.env -f backend/infra/compose.yml up --build -d` | sobe a pilha local completa |
@@ -88,10 +89,10 @@ cargo run -p toph-download
 
 | Área | Tecnologias |
 |---|---|
-| Backend | Rust 1.100.1, Tokio, Axum, Bevy ECS, Rayon, SurrealDB 4.1.1 |
+| Backend | Rust 1.100.1, Tokio, Axum, Bevy 0.20.1, Lightyear 0.31, SurrealDB 4.1.1 |
 | Dados | SurrealDB 4.1.1 (`surrealkv`), bucket privado `toph-releases` no Cloudflare R2 |
 | Portal | Rust 1.100.1, Leptos 0.8 (SSR), Axum 0.8, HTML/CSS server-side, catálogos pt/en/es |
-| [Cliente 3D](apps/game/README.md) | Rust 1.100.1, Bevy 0.20, WebAssembly, WebGL 2, WGSL/glTF (GLB), animações esqueléticas |
+| [Cliente 3D](apps/game/README.md) | Rust 1.100.1, Bevy 0.20.1, Lightyear 0.31, Avian 0.8, WebAssembly/WebGL 2, glTF (GLB), Bevy UI, Kira |
 | Deploy | CT Linux com systemd, Gitea Actions (runner `toph`), GitHub Actions (CI), Cloudflare Tunnel |
 | Administração | scripts Bash, CLI `toph-api admin`, Docker para o SurrealDB local |
 
@@ -114,12 +115,14 @@ flowchart LR
 - **Portal:** páginas server-side com formulários nativos, autenticação em
   cookies `HttpOnly`, área do jogador, painel administrativo e rotas BFF. Tokens
   ficam em cookies `HttpOnly`; o jogo recebe um ticket de uso único.
-- **Cliente 3D:** cena de Solmar, personagem com animação, câmera, movimentação
-  e WebSocket JSON contra o game server. O WebSocket usa `web_sys::WebSocket`.
+- **Cliente 3D:** Bevy WASM com cena de Solmar, personagem animado, câmera
+  orbital/primeira pessoa, HUD/menus em Bevy UI, áudio e Lightyear a 60 Hz com
+  predição/reconciliação sobre WebSocket (WebTransport preparado para depois).
 - **API:** autoridade de escrita para contas, sessões, personagens, tickets de
   jogo, releases, administração, auditoria e memória da IA.
-- **Game server:** WebSocket JSON em tick fixo de 20 Hz, entidades no Bevy ECS,
-  cálculo de visibilidade com Rayon e snapshots periódicos no SurrealDB.
+- **Game server:** Bevy headless + Lightyear em tick fixo de 60 Hz, com
+  autoridade sobre movimento/combate/coleta, simulação compartilhada e
+  persistência em lote no mesmo SurrealDB.
 - **Download:** entrega de releases pelo R2 privado com SigV4, token curto,
   `Range`, cache e proteção de caminho.
 

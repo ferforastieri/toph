@@ -1,0 +1,10 @@
+[package]
+name = "toph-game-character"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+bevy.workspace = true
+toph-game-assets.workspace = true
+toph-game-core.workspace = true

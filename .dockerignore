@@ -11,6 +11,4 @@ inspiration
 .gitea
 .github
 apps/portal/public/game
-apps/game/art
-apps/game/client/atlas
 apps/game/client/dist

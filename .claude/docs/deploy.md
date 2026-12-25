@@ -80,20 +80,18 @@ arquivo compartilhado.
 
 ## Fluxo de deploy
 
-O runner precisa de `git-lfs`, `cargo`, `rustc`, `python3`, `tar`, `unzip`,
-`sha512sum` e `curl`. O alvo `wasm32-unknown-unknown` e o Trunk 0.22.3 são
+O runner precisa de `cargo`, `rustc`, `python3`, `tar`, `unzip`, `sha512sum` e
+`curl` (não há mais Git LFS no jogo). O alvo `wasm32-unknown-unknown` e o Trunk 0.22.3 são
 verados/instalados no próprio workflow quando ausentes. `apps/game/build-web.sh`
 compila o cliente Bevy e copia o pacote Web para `apps/portal/public/game/`
 (fora do Git); `apps/launcher/build.sh` gera o `TophLauncher.exe` no mesmo
 destino. O portal Rust é compilado em release (`toph-portal`) e publicado em
-`/opt/toph/bin/`, com os estáticos em `/opt/toph/portal/public/`. O espelho
-Gitea deve servir os objetos LFS em `apps/game/client/`.
+`/opt/toph/bin/`, com os estáticos em `/opt/toph/portal/public/`.
 
-Use `WORLD_ID=solmar` ou omita a variável para aplicar o padrão. Antes de migrar
-de outro mundo, faça backup das posições: ao entrar em Solmar a posição anterior
-é substituída no próximo snapshot do personagem. Os padrões
-`WORLD_HALF_WIDTH=5400` e `WORLD_HALF_HEIGHT=3000` cobrem as 15 cidades.
-Publique jogo e portal com a mesma versão das duas plantas.
+Use `WORLD_ID=solmar` ou omita a variável para aplicar o padrão. O mundo piloto
+é definido em `backend/crates/simulation/assets/worlds/solmar.json` e
+compartilhado pelo servidor e pelo cliente; publique jogo e portal com a mesma
+versão do mundo.
 
 1. Um push/merge em `main` dispara o CI no GitHub (`.github/workflows/ci.yml`).
 2. O espelho Gitea `fernando/toph` sincroniza e dispara

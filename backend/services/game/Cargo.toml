@@ -13,6 +13,7 @@ anyhow.workspace = true
 axum.workspace = true
 tokio.workspace = true
 futures-util.workspace = true
+tokio-tungstenite.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tracing.workspace = true
@@ -23,8 +24,20 @@ toph-protocol.workspace = true
 toph-security.workspace = true
 toph-persistence.workspace = true
 toph-simulation.workspace = true
+toph-game-protocol.workspace = true
+bevy.workspace = true
+lightyear = { workspace = true, features = [
+    "std",
+    "client",
+    "server",
+    "replication",
+    "prediction",
+    "interpolation",
+    "input_native",
+    "raw_connection",
+    "websocket",
+] }
 
 [dev-dependencies]
 toph-domain.workspace = true
-tokio-tungstenite.workspace = true
 surrealdb = { workspace = true, features = ["kv-mem"] }

@@ -42,7 +42,7 @@ Conta: `userName` com 3 a 32 letras/números; senha com 10 a 200 caracteres.
 Até 4 personagens por conta.
 
 `CharacterResponse` inclui `hpPercent` e `manaPercent` (inteiros de 0 a 100)
-na API e na lista `characters` de `authenticated`. Os registros antigos sem
+na API e no `AuthSuccess` do servidor de jogo. Os registros antigos sem
 esses campos retornam 100; zero é válido. Só o servidor fornece os valores.
 Os snapshots públicos continuam sem os indicadores privados.
 
@@ -94,41 +94,49 @@ Não há notícias semeadas nem tradução automática.
 | GET | `/v1/admin/ai-memories` | lista memórias da IA |
 | POST | `/v1/admin/ai-memories` | `{ entityId, content, importance?, tags? }` |
 
-## Game server WebSocket (`toph-game`, porta 8081)
+## Game server (`toph-game`, porta 8081)
 
-Endpoint: `ws://host:8081/ws` (produção: `wss://toph-game.vira.ia.br/ws`).
-Mensagens são JSON com `type` em `snake_case` e campos em `camelCase`.
+Endpoint público: `ws://host:8081/ws` (produção: `wss://toph-game.vira.ia.br/ws`).
+O HTTP na mesma porta atende `GET /health/live` e `GET /health/ready`; `/ws` é
+proxied para o servidor Lightyear interno (`GAME_WS_BIND_ADDR`, padrão
+`127.0.0.1:8085`).
 
-### Cliente → servidor
+O tempo real usa **Lightyear 0.31** com serialização binária `postcard` em
+canais confiáveis/ordenados e inputs nativos preditos. Não há JSON no tráfego de
+jogo. O tick é fixo em **60 Hz** (`TICK_RATE_HZ`, 60 a 120).
 
-| `type` | Campos | Efeito |
+### Mensagens da aplicação (canal confiável `GameChannel`)
+
+| Direção | Mensagem | Campos | Efeito |
+|---|---|---|---|
+| cliente → servidor | `AuthRequest` | `ticket`, `character_id` | valida ticket HS256 de uso único, reino, manutenção e personagem |
+| servidor → cliente | `AuthResult::Ok(AuthSuccess)` | `characterId`, `name`, `archetype`, `worldId`, `worldName`, `serverTimeTick`, `tickRateHz`, `position { x, z }`, `level`, `hp`, `maxHp`, `mana`, `maxMana`, `xp`, `xpNext`, `crystals`, `potions` | entrada no mundo |
+| servidor → cliente | `AuthResult::Error { code }` | `invalid_game_ticket`, `ticket_already_used`, `account_unavailable`, `character_not_found`, `character_pending_deletion`, `server_unavailable`, `already_playing`, `internal_error` | rejeita e encerra |
+| servidor → cliente | `GameEvent::Notice { text, tone }` | `tone`: `info`, `loot`, `combat`, `error` | avisos e feedback de combate/coleta |
+
+### Input (`PlayerInput`, nativo do Lightyear)
+
+| Campo | Tipo | Uso |
 |---|---|---|
-| `authenticate` | `ticket` | valida o ticket e responde com conta e personagens |
-| `enter_world` | `characterId` | valida posse, carrega posição e cria a entidade no ECS |
-| `move` | `dx`, `dy` | atualiza a velocidade do personagem |
-| `attack` | `target` (ID numérico), `skill` (booleano) | valida criatura do reino, alcance, obstáculos, intervalo e mana |
-| `collect` | `dropId` (UUID) | coleta uma recompensa privada a até 3 m |
-| `drink` | — | usa uma poção se houver vida a recuperar |
-| `leave_world` | — | remove o personagem do mundo |
-| `ping` | — | solicita `pong` |
+| `x`, `z` | `i8` em {-1, 0, 1} | direção em espaço de mundo, quantizada em 8 eixos a partir da câmera |
+| `sprint` | `bool` | correr |
+| `attack`, `skill`, `interact`, `drink` | `bool` | ações de um tick, validadas no servidor |
 
-### Servidor → cliente
+### Componentes replicados
 
-| `type` | Campos |
-|---|---|
-| `authenticated` | `accountId`, `userName`, `characters` |
-| `entered_world` | `serverId`, `worldId`, `characterId`, `tickRateHz`, `position`, `players` |
-| `snapshot` | `tick`, `players` (cada jogador com `characterId`, `name`, `archetype`, `level`, `x`, `y`, `action`, `actionTick`) e `combat` privado |
-| `pong` | `serverTime` |
-| `error` | `code` |
+| Componente | Campos principais | Replicação |
+|---|---|---|
+| `Position` | `x`, `z` | predito para o jogador local, interpolado para os demais |
+| `PlayerIdentity` | `characterId`, `name`, `archetype` | todos os clientes |
+| `PlayerVitals` | `level`, `hp`, `maxHp`, `mana`, `maxMana`, `xp`, `xpNext`, `crystals`, `potions`, `alive` | todos os clientes |
+| `PlayerAction` | `kind` (`None`, `Attack`, `Skill`, `Hit`, `Die`, `Collect`, `Drink`, `LevelUp`), `seq` | todos os clientes |
+| `MobInfo` / `MobHealth` | tipo (`Sombra`), nível, `hp`, `maxHp`, `alive` | criaturas da região |
+| `NodeInfo` / `NodeReady` | índice, tipo (`Crystal`, `Herb`), disponível | nós de coleta |
+| `LootInfo` | `xp`, `crystals`, `potions` | recompensas no chão |
 
-O tick roda a 20 Hz por padrão (`TICK_RATE_HZ`). Posições e snapshots são
-gravados periodicamente no SurrealDB (`PERSIST_EVERY_TICKS`).
-`combat` inclui `hp`, `mana`, `stats`, `level`, `xp`, `nextXp`, `crystals`,
-`potions`, `feedback`, `feedbackTick`, `mobs` e `drops`. Criaturas usam
-`id`, `x`, `y`, `hp`, `maxHp`, `casting`, `strikeTick`; recompensas usam
-`id`, `x`, `y`, `xp`, `crystals`, `potions`. O cliente envia só a intenção.
-Uma segunda entrada simultânea do personagem retorna `already_playing`.
+Posições e progresso são gravados no SurrealDB a cada `PERSIST_EVERY_TICKS`
+(padrão 60 ticks). O servidor é autoritativo para movimento, combate, coleta e
+recompensas; o cliente só envia intenção.
 
 ## Download (`toph-download`, porta 8082)
 

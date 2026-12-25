@@ -1,27 +1,48 @@
-mod boot;
-mod dom;
-mod game;
-mod net;
+use std::sync::Arc;
+use std::time::Duration;
 
-use bevy::{asset::AssetMetaCheck, prelude::*};
-use game::GamePlugin;
+use bevy::asset::AssetMetaCheck;
+use bevy::prelude::*;
+use toph_game_assets::{GameAssetsPlugin, load_boot};
+use toph_game_audio::GameAudioPlugin;
+use toph_game_character::GameCharacterPlugin;
+use toph_game_core::{
+    CameraOrbit, GameSettings, GameTouchInput, GameWorldMap, NetStats, NoticeFeed, SessionState,
+    SfxQueue, WorldMap,
+};
+use toph_game_net::GameNetPlugin;
+use toph_game_render::GameRenderPlugin;
+use toph_game_ui::GameUiPlugin;
+use toph_game_world::GameWorldPlugin;
 
 fn main() {
-    let Some(boot) = boot::load_boot() else {
-        dom::show_error("Não foi possível carregar os dados da sessão.");
+    let Some(boot) = load_boot() else {
+        eprintln!(
+            "Toph: window.__TOPH_BOOT__ não encontrado. Abra o jogo pelo portal ou defina TOPH_BOOT_ENDPOINT e TOPH_BOOT_TICKET."
+        );
         return;
     };
-    App::new()
-        .insert_resource(ClearColor(Color::srgb(0.34, 0.56, 0.67)))
-        .insert_resource(GlobalAmbientLight {
-            color: Color::srgb(0.72, 0.82, 0.95),
-            brightness: 700.0,
+    let world = Arc::new(WorldMap::solmar());
+    let mut app = App::new();
+    app.insert_resource(ClearColor(Color::srgb(0.36, 0.58, 0.68)))
+        .init_resource::<CameraOrbit>()
+        .init_resource::<GameSettings>()
+        .init_resource::<NetStats>()
+        .init_resource::<NoticeFeed>()
+        .init_resource::<SfxQueue>()
+        .init_resource::<GameTouchInput>()
+        .insert_resource(GameWorldMap(world))
+        .insert_resource(SessionState {
+            locale: boot.locale.clone(),
+            server_name: boot.server_name.clone(),
             ..default()
         })
+        .insert_resource(boot)
         .add_plugins(
             DefaultPlugins
                 .set(WindowPlugin {
                     primary_window: Some(Window {
+                        title: "Toph · Solmar".into(),
                         canvas: Some("#toph-game".into()),
                         fit_canvas_to_parent: true,
                         prevent_default_event_handling: false,
@@ -36,7 +57,22 @@ fn main() {
                     ..default()
                 }),
         )
-        .add_plugins(GamePlugin)
-        .insert_resource(boot)
-        .run();
+        .add_systems(PreStartup, allow_slow_frame_catch_up)
+        .add_plugins((
+            GameAssetsPlugin,
+            GameNetPlugin,
+            GameRenderPlugin,
+            GameWorldPlugin,
+            GameCharacterPlugin,
+            GameUiPlugin,
+            GameAudioPlugin,
+        ));
+    app.run();
+}
+
+/// Lets the fixed 60 Hz simulation catch up after long frames (software
+/// renderers or throttled tabs) instead of losing wall-clock time and
+/// drifting away from the server timeline.
+fn allow_slow_frame_catch_up(mut virtual_time: ResMut<Time<Virtual>>) {
+    virtual_time.set_max_delta(Duration::from_secs(2));
 }
