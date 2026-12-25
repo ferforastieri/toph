@@ -1,33 +1,38 @@
-# Cliente 3D do Toph
+# Cliente e servidor de jogo do Toph
 
-O cliente é um app **Rust + Bevy 0.20** em `apps/game/client/`, compilado para
-**WebAssembly/WebGL 2** e servido pelo portal do Toph na rota
-`/{locale}/jogar` (`/pt/jogar`, `/en/play`, `/es/jugar`).
+O jogo é um app **Rust + Bevy 0.20.1** em `apps/game/client/`, compilado para
+**WebAssembly/WebGL 2** e servido pelo portal em `/{locale}/jogar`
+(`/pt/jogar`, `/en/play`, `/es/jugar`). O tempo real usa **Lightyear 0.31**
+sobre WebSocket a **60 Hz** contra o servidor headless em `backend/services/game`,
+com o mesmo SurrealDB e o mesmo ticket HS256 de uso único da API.
 
-## O que a fatia atual cobre
+O plano completo, a stack, o objetivo e a separação da produção de arte/GPU
+estão em [`.claude/docs/game-implementation-plan.md`](../../.claude/docs/game-implementation-plan.md).
 
-- Montagem da praça de **Solmar** a partir de `assets/solmar/layout.txt` e dos
-  módulos GLB (fonte `solmar/*.glb`, casas com fachada, telhado, toldo, sacada,
-  portal e chaminé), com piso, água ao redor e iluminação direcional.
-- Personagem do jogador em GLB (`assets/characters/*.glb`) com animações
-  esqueléticas **Idle/Walk**, câmera orbital e movimentação **WASD/setas**.
-- Conexão WebSocket com o game server Rust usando o ticket emitido pelo portal:
-  `authenticate` → `enter_world` → snapshots a 20 Hz → `move` enviado só quando
-  a direção muda (validação de movimento e colisão continuam no servidor).
-- HUD HTML atualizado pelo cliente (status de conexão e posição vinda dos
-  snapshots), overlay de carregamento/erro e botão de retorno à conta.
+## O que o primeiro marco cobre
 
-Ainda não portados (próximas tasks): combate PvE/coleta, equipamentos visuais
-além do GLB da classe, as outras 14 regiões/estradas, minimapa, configurações
-de áudio/gráficos, controles por toque e alvos nativos (Windows/Linux/Steam,
-Android, iOS). As fontes de arte continuam em `apps/game/art/`; o atlas das
-regiões em `apps/game/client/atlas/` fica fora do pacote Web por enquanto.
+- Região piloto **Solmar** definida em
+  `backend/crates/simulation/assets/worlds/solmar.json`: terreno, praça, água,
+  props, colisão, criaturas e nós de coleta.
+- Classe heroína **guerreira** com `Knight.glb` (KayKit, CC0) e animações de
+  Idle, Walk, Run, ataque, habilidade, dano, morte, coleta, poção e nível.
+- Movimento a 60 Hz com predição/reconciliação no cliente e autoridade no
+  servidor; outros jogadores interpolados; Lightyear replicando entidades.
+- Combate PvE (criaturas `Sombra`), coleta de cristal/erva, loot no chão,
+  poções, XP, níveis e persistência no SurrealDB.
+- HUD em **Bevy UI**: painel de vida/mana/XP/cristais/poções, barra de ações,
+  minimapa, mapa expandido, menu/configurações (volumes, qualidade, sair),
+  avisos, tela de conexão/erro e controles de toque (D-pad e botões de ação).
+- Áudio com `bevy_kira_audio` + Kira (música ambiente e efeitos) no build web.
+- HUD e menus não usam mais HTML; o portal só entrega canvas, `window.__TOPH_BOOT__`
+  e o overlay de carregamento até o WASM assumir.
 
 ## Requisitos
 
-- Rust 1.100.1 com o alvo `wasm32-unknown-unknown`;
+- Rust 1.100.1 com o alvo `wasm32-unknown-unknown` e `wasm-bindgen` 0.2.130
+  (fixado no `Cargo.lock` por compatibilidade com o web-sys/wasm-bindgen atual);
 - Trunk 0.22.3;
-- Git LFS (`git lfs pull`) para os GLBs e texturas.
+- Node não é necessário no build.
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -41,19 +46,56 @@ curl -fsSL https://github.com/trunk-rs/trunk/releases/download/v0.22.3/trunk-x86
 # na raiz do repo: gera apps/portal/public/game (fora do Git)
 bash apps/game/build-web.sh
 
-# portal em http://127.0.0.1:3000
+# portal em http://127.0.0.1:3000 (precisa da API em :8080 e do jogo em :8081)
 cd apps/portal && cargo run
 ```
 
-O portal emite o ticket e serve a página do jogo; o cliente carrega
-`/game/toph-game.js` e `/game/toph-game_bg.wasm` (nomes estáveis,
-`filehash = false`) e os assets em `/game/assets/` (`AssetPlugin.file_path`).
-O pacote deve ser recompilado após qualquer mudança no cliente.
+O servidor de jogo fica em `backend/services/game`:
 
-Controles: **WASD/setas** movem; **Q/E** ou arrastar com o botão esquerdo giram
-a câmera; a roda ajusta a distância; **Esc** sai do reino pelo link de retorno
-à conta. No toque, apenas o carregamento e o HUD foram verificados nesta
-entrega; controles de toque ficam para a próxima task.
+```bash
+cd backend
+cargo run -p toph-game
+```
+
+Variáveis principais do servidor: `TOPH_BIND_ADDR` (HTTP health + proxy `/ws`,
+padrão `0.0.0.0:8081`), `GAME_WS_BIND_ADDR` (Lightyear interno, padrão
+`127.0.0.1:8085`), `SURREALDB_*`, `GAME_TICKET_SIGNING_KEY`,
+`GAME_SERVER_ID`, `WORLD_ID` (`solmar`) e `TICK_RATE_HZ` (60 a 120, padrão 60).
+
+## Controles
+
+- **WASD/setas**: mover; **Shift**: correr.
+- **Espaço**: atacar; **F**: habilidade; **E**: coletar/pegar loot; **R**: poção.
+- **Q/E**: girar câmera; **-/+**: zoom; **V**: alternar primeira pessoa.
+- **M**: mapa; **Esc**: menu/configurações.
+- No celular: D-pad, correr, atacar, habilidade, coletar, poção, câmera e menu
+  aparecem como botões em Bevy UI.
+
+## Estrutura
+
+```text
+apps/game/client/
+├── Cargo.toml · Cargo.lock · Trunk.toml · index.html
+├── src/main.rs                     monta o App Bevy e os plugins
+├── crates/
+│   ├── game-core/                  recursos do cliente + reexporta simulação/protocolo
+│   ├── game-assets/                boot, DOM, fontes e cena GLB
+│   ├── game-net/                   Lightyear, auth, input, predição e métricas
+│   ├── game-world/                 terreno, praça, props e câmera
+│   ├── game-render/                água, luz, partículas e qualidade
+│   ├── game-character/             personagem, animações, criaturas, nós e loot
+│   ├── game-ui/                    HUD, minimapa, mapa, menu, toque e overlays
+│   └── game-audio/                 música e efeitos com Kira (build web)
+└── assets/
+    ├── characters/knight.glb       asset de teste (KayKit Adventurers, CC0)
+    ├── fonts/                      DejaVu Sans/Serif (licença permissiva)
+    ├── audio/                      música/efeitos procedurais (CC0)
+    └── LICENSES/                   licenças e origem dos assets
+```
+
+O protocolo está documentado em
+[`.claude/docs/api-contracts.md`](../../.claude/docs/api-contracts.md) e o
+registro único fica em `backend/crates/game-protocol`.
 
 ## Validar
 
@@ -61,32 +103,21 @@ entrega; controles de toque ficam para a próxima task.
 cd apps/game/client
 cargo fmt --all -- --check
 cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings
-cargo test --locked
+cargo test -p toph-game-core --locked
 bash ../build-web.sh
 ```
 
-O `wasm-opt` do Trunk precisa das opções
-`--enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int`
-(configuradas em `index.html` via `data-wasm-opt-params`) com o Rust 1.100.1;
-o WASM otimizado fica em torno de 23 MB.
+Teste real no navegador (portal + API + jogo + SurrealDB): veja
+`apps/portal/tests/e2e.py`.
 
-## Estrutura
+## Assets de teste
 
-```text
-apps/game/client/
-├── Cargo.toml · Cargo.lock · Trunk.toml · index.html
-├── src/
-│   ├── main.rs     plugins, janela/canvas e AssetPlugin
-│   ├── boot.rs     leitura de window.__TOPH_BOOT__ e parser de layout.txt
-│   ├── game.rs     cena de Solmar, personagens, animações, câmera, input e protocolo
-│   ├── net.rs      WebSocket via web_sys (wasm) + stub nativo
-│   └── dom.rs      overlay e HUD HTML (wasm) + stub nativo
-└── assets/
-    ├── characters/ GLBs das classes e texturas do cliente
-    └── solmar/     módulos da praça, materiais e layout.txt
-```
+- `knight.glb`: Character Pack Adventures 1.0, Kay Lousberg, CC0 1.0
+  (`assets/LICENSES/KayKit-Adventurers-CC0.txt`).
+- Fontes DejaVu Sans/Serif: licença Bitstream Vera/DejaVu
+  (`assets/LICENSES/DejaVu.txt`).
+- `assets/audio/*.wav`: síntese procedural própria, CC0
+  (`assets/LICENSES/generated-audio-CC0.txt`).
 
-O protocolo segue [`.claude/docs/api-contracts.md`](../../.claude/docs/api-contracts.md):
-mensagens JSON com `type` em `snake_case` e campos em `camelCase`. O ticket de
-120 s nunca é gravado em armazenamento do navegador; vive só em memória na
-página e no `window.__TOPH_BOOT__` do carregamento.
+Esses assets são temporários até a arte de produção gerada no PC do Fernando
+entrar pelo pipeline real (GLB/KTX2/OGG), sem mudança de código.

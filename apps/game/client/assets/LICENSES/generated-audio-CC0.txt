@@ -1,0 +1,3 @@
+Procedural test audio generated for Toph engineering on 2026-12-25.
+Ambient loop and sound effects are synthesized from sine waves and white noise
+by a local Python script with no third-party samples. Released as CC0 1.0.

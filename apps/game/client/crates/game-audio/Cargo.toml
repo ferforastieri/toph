@@ -1,0 +1,13 @@
+[package]
+name = "toph-game-audio"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+bevy.workspace = true
+toph-game-assets.workspace = true
+toph-game-core.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+bevy_kira_audio.workspace = true

@@ -12,5 +12,6 @@ rm -rf "$dest/index.html" "$dest/.trunk-lock" "$dest/.stage"
 
 test -f "$dest/toph-game.js"
 test -f "$dest/toph-game_bg.wasm"
-test -f "$dest/assets/solmar/layout.txt"
+test -f "$dest/assets/characters/knight.glb"
+test -f "$dest/assets/audio/ambient_solmar.wav"
 echo "game web build: $dest ($(du -sh "$dest" | awk '{print $1}'))"
