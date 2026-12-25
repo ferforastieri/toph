@@ -12,7 +12,7 @@ Closes #
 - [ ] `cargo clippy --workspace --all-targets --locked -- -D warnings`
 - [ ] `cargo test --workspace --locked`
 - [ ] fmt, clippy, testes e build em `apps/portal`
-- [ ] fmt, clippy wasm, testes e `bash apps/game/build-web.sh` em `apps/game/client`
+- [ ] fmt, clippy wasm, `cargo test -p toph-game-core --locked` e `bash apps/game/build-web.sh` em `apps/game/client`
 - [ ] validação manual/screenshot quando mexe em UI
 
 ## Riscos e limitações

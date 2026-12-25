@@ -140,7 +140,7 @@ jobs:
             source "$HOME/.cargo/env"
           fi
 
-          for bin in git git-lfs cargo rustc python3 curl tar unzip sha512sum systemctl; do
+          for bin in git cargo rustc python3 curl tar unzip sha512sum systemctl; do
             if ! command -v "$bin" >/dev/null 2>&1; then
               echo "Comando obrigatório ausente no servidor: $bin"
               exit 1
@@ -163,120 +163,12 @@ jobs:
             exit 1
           fi
 
-      - name: Prepare LFS helper
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          helper="$(mktemp "${RUNNER_TEMP:-/tmp}/toph-lfs-helper.XXXXXX")"
-          cat > "$helper" <<'BASH'
-          # shellcheck shell=bash
-          # O deploy baixa apenas apps/game/client/** direto do GitHub público.
-          # O batch e o download acontecem no mesmo pull; a URL assinada expira em 1h.
-          pull_game_lfs() {
-            local repo="${1:-$APP_DIR}"
-            local lfs_url="https://github.com/${GITHUB_REPO}.git/info/lfs"
-            local exclude_csv=""
-            local path file size cleric_pointer expected_cleric_size
-            local cleric_found=no cleric_path=""
-            local -a tracked_files=() expected_glbs=()
-
-            git -C "$repo" lfs install --local
-            git -C "$repo" config --local lfs.url "$lfs_url"
-            git -C "$repo" lfs pull --include="apps/game/client/**"
-
-            # O fsck cobre todo o HEAD; exclui apenas os ponteiros fora do
-            # recorte baixado para validar os objetos LFS de apps/game/client.
-            while IFS= read -r path; do
-              case "$path" in
-                apps/game/client/*) continue ;;
-              esac
-              exclude_csv="${exclude_csv:+$exclude_csv,}$path"
-            done < <(git -C "$repo" lfs ls-files -n)
-
-            if [ -n "$exclude_csv" ]; then
-              git -C "$repo" -c "lfs.fetchexclude=$exclude_csv" lfs fsck
-            else
-              git -C "$repo" lfs fsck
-            fi
-
-            # O conjunto esperado vem do índice do commit, sem quantidade fixa.
-            mapfile -d '' -t tracked_files < <(git -C "$repo" ls-files -z -- "apps/game/client")
-            for path in "${tracked_files[@]}"; do
-              case "$path" in
-                *.glb) expected_glbs+=("$path") ;;
-              esac
-            done
-
-            if [ "${#expected_glbs[@]}" -eq 0 ]; then
-              echo "Nenhum arquivo .glb rastreado em apps/game/client." >&2
-              return 1
-            fi
-
-            for path in "${expected_glbs[@]}"; do
-              file="$repo/$path"
-              if [ ! -f "$file" ] || [ -L "$file" ]; then
-                echo "Asset LFS ausente ou inválido no checkout: $path" >&2
-                return 1
-              fi
-              if git -C "$repo" lfs pointer --check --file="$file" >/dev/null 2>&1; then
-                echo "Asset LFS ainda é ponteiro: $path" >&2
-                return 1
-              fi
-              case "$path" in
-                Cleric.glb|*/Cleric.glb)
-                  cleric_found=yes
-                  cleric_path="$path"
-                  ;;
-              esac
-            done
-
-            if [ "$cleric_found" != "yes" ]; then
-              echo "Cleric.glb ausente do conjunto de .glb em apps/game/client." >&2
-              return 1
-            fi
-
-            # O tamanho esperado vem do ponteiro LFS do commit, sem constante fixa.
-            cleric_pointer=$(git -C "$repo" cat-file blob "HEAD:$cleric_path" 2>/dev/null) || {
-              echo "Ponteiro LFS de Cleric.glb ausente no commit." >&2
-              return 1
-            }
-            expected_cleric_size=$(printf '%s\n' "$cleric_pointer" | awk '
-              $1 == "version" && $2 == "https://git-lfs.github.com/spec/v1" { pointer = 1 }
-              $1 == "size" && $2 ~ /^[0-9]+$/ && pointer { size = $2 }
-              END { if (size != "") print size }
-            ')
-            if [ -z "$expected_cleric_size" ]; then
-              echo "Ponteiro LFS de Cleric.glb inválido no commit." >&2
-              return 1
-            fi
-
-            file="$repo/$cleric_path"
-            size=$(wc -c < "$file")
-            if [ "$size" -ne "$expected_cleric_size" ]; then
-              echo "Cleric.glb com $size bytes; esperado $expected_cleric_size (ponteiro do commit)." >&2
-              return 1
-            fi
-
-            echo "LFS OK: ${#expected_glbs[@]} .glb reais em apps/game/client ($cleric_path: $size bytes)."
-          }
-          BASH
-          echo "TOPH_LFS_HELPER=$helper" >> "$GITHUB_ENV"
-
       - name: Build
         shell: bash
         run: |
           set -euo pipefail
 
           echo "DEPLOY_STARTED=yes" >> "$GITHUB_ENV"
-
-          if [ -z "${TOPH_LFS_HELPER:-}" ] || [ ! -f "$TOPH_LFS_HELPER" ]; then
-            echo "Helper de LFS ausente no Build."
-            exit 1
-          fi
-          # shellcheck source=/dev/null
-          source "$TOPH_LFS_HELPER"
-          pull_game_lfs "$APP_DIR"
 
           cd "$APP_DIR/backend"
 
@@ -431,20 +323,6 @@ jobs:
             exit 1
           fi
           git -C "$APP_DIR" clean -fd -e /bin -e /portal
-
-          if [ -z "${TOPH_LFS_HELPER:-}" ] || [ ! -f "$TOPH_LFS_HELPER" ]; then
-            echo "Helper de LFS ausente no rollback. Intervenção manual necessária."
-            exit 1
-          fi
-          # shellcheck source=/dev/null
-          source "$TOPH_LFS_HELPER" || {
-            echo "Falha ao carregar helper de LFS no rollback. Intervenção manual necessária."
-            exit 1
-          }
-          if ! pull_game_lfs "$APP_DIR"; then
-            echo "Falha ao puxar ou validar assets LFS no rollback. Intervenção manual necessária."
-            exit 1
-          fi
 
           cd "$APP_DIR/backend"
           if [ -f /opt/cargo/env ]; then
