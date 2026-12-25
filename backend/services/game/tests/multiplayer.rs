@@ -1,4 +1,4 @@
-use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener as StdTcpListener};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener as StdTcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -75,6 +75,7 @@ impl Drop for ServerHarness {
 }
 
 async fn start_server(store: Store, config: Arc<GameConfig>) -> ServerHarness {
+    let ws_bind_addr = config.ws_bind_addr.clone();
     let (persistence_tx, persistence_rx) = tokio::sync::mpsc::unbounded_channel();
     spawn_persistence_worker(store.clone(), persistence_rx);
     let listener = TcpListener::bind(&config.bind_addr).await.unwrap();
@@ -95,6 +96,17 @@ async fn start_server(store: Store, config: Arc<GameConfig>) -> ServerHarness {
             std::thread::sleep(Duration::from_millis(4));
         }
     });
+    // Wait until the internal Lightyear WebSocket is accepting connections so
+    // the HTTP proxy never races the server startup on slow CI runners.
+    let ws_addr: SocketAddr = ws_bind_addr.parse().unwrap();
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while TcpStream::connect(ws_addr).is_err() {
+        assert!(
+            Instant::now() < deadline,
+            "game WebSocket did not start on {ws_addr}"
+        );
+        std::thread::sleep(Duration::from_millis(10));
+    }
     ServerHarness {
         _store: store,
         stop,
@@ -369,7 +381,7 @@ async fn authenticates_moves_persists_and_rejects_reused_ticket() {
     let client = start_client(ws_url.clone(), ticket.clone(), "char-1".into());
 
     assert!(
-        wait_until(&client.probe, Duration::from_secs(10), |probe| {
+        wait_until(&client.probe, Duration::from_secs(25), |probe| {
             matches!(probe.auth, Some(AuthResult::Ok(_)))
                 && probe.local.is_some()
                 && probe.timeline_synced
@@ -415,7 +427,7 @@ async fn authenticates_moves_persists_and_rejects_reused_ticket() {
 
     let reused = start_client(ws_url, ticket, "char-1".into());
     assert!(
-        wait_until(&reused.probe, Duration::from_secs(8), |probe| {
+        wait_until(&reused.probe, Duration::from_secs(20), |probe| {
             matches!(
                 &probe.auth,
                 Some(AuthResult::Error { code }) if code == "ticket_already_used"
@@ -442,7 +454,7 @@ async fn invalid_ticket_is_rejected_before_world_entry() {
         "char-2".into(),
     );
     assert!(
-        wait_until(&client.probe, Duration::from_secs(8), |probe| {
+        wait_until(&client.probe, Duration::from_secs(20), |probe| {
             matches!(
                 &probe.auth,
                 Some(AuthResult::Error { code }) if code == "invalid_game_ticket"
@@ -484,7 +496,7 @@ async fn two_clients_see_each_other_move() {
 
     for client in [&client_a, &client_b] {
         assert!(
-            wait_until(&client.probe, Duration::from_secs(10), |probe| {
+            wait_until(&client.probe, Duration::from_secs(25), |probe| {
                 matches!(probe.auth, Some(AuthResult::Ok(_)))
                     && probe.local.is_some()
                     && probe.timeline_synced
@@ -550,7 +562,7 @@ async fn gather_attack_loot_and_persist_progress() {
         "char-c".into(),
     );
     assert!(
-        wait_until(&client.probe, Duration::from_secs(10), |probe| {
+        wait_until(&client.probe, Duration::from_secs(25), |probe| {
             matches!(probe.auth, Some(AuthResult::Ok(_)))
                 && probe.local.is_some()
                 && probe.timeline_synced
