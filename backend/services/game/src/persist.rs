@@ -1,4 +1,10 @@
+mod journal;
+use journal::Journal;
 use std::collections::HashMap;
+use std::time::Duration;
+use tokio::time::timeout;
+
+const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 
 use serde_json::json;
 use tokio::sync::{mpsc as tokio_mpsc, oneshot};
@@ -7,6 +13,8 @@ use toph_persistence::models::Progress;
 
 #[derive(Debug, Clone)]
 pub struct PersistPlayer {
+    pub lease: String,
+    pub logout: bool,
     pub character_id: String,
     pub x: f32,
     pub z: f32,
@@ -23,12 +31,20 @@ pub struct PersistSnapshot {
     pub players: Vec<PersistPlayer>,
 }
 
-pub fn spawn_persistence_worker(store: Store, mut rx: tokio_mpsc::Receiver<PersistSnapshot>) {
-    tokio::spawn(async move {
+pub async fn spawn_persistence_worker(
+    store: Store,
+    mut rx: tokio_mpsc::Receiver<PersistSnapshot>,
+    config: &crate::config::GameConfig,
+) -> anyhow::Result<tokio::task::JoinHandle<()>> {
+    let mut journal = match &config.journal {
+        Some(dir) => Some(Journal::open(dir, &config.worker_id, &store).await?),
+        None => None,
+    };
+    Ok(tokio::spawn(async move {
         while let Some(snapshot) = rx.recv().await {
-            persist_snapshot(&store, snapshot).await;
+            persist_snapshot(&store, snapshot, journal.as_mut()).await;
         }
-    });
+    }))
 }
 
 pub fn scoped(realm: &str, key: &str) -> String {
@@ -44,7 +60,11 @@ pub fn now_rfc3339() -> String {
     Utc::now().to_rfc3339_opts(SecondsFormat::Secs, true)
 }
 
-async fn persist_snapshot(store: &Store, snapshot: PersistSnapshot) {
+async fn persist_snapshot(
+    store: &Store,
+    snapshot: PersistSnapshot,
+    mut journal: Option<&mut Journal>,
+) {
     let mut failed = Vec::new();
     let mut changes = snapshot.changes;
     let mut batch = Vec::new();
@@ -64,7 +84,10 @@ async fn persist_snapshot(store: &Store, snapshot: PersistSnapshot) {
             continue;
         };
         batch.push(toph_persistence::models::PlayerCheckpoint {
+            sequence: (snapshot.tick * 2) as i64,
             actor: player.character_id.clone(),
+            lease: player.lease.clone(),
+            logout: player.logout,
             progress,
             location: toph_persistence::models::CharacterPositionRecord {
                 character_id: scoped(&snapshot.realm, &player.character_id),
@@ -77,10 +100,30 @@ async fn persist_snapshot(store: &Store, snapshot: PersistSnapshot) {
         });
     }
     failed.extend(changes.into_keys());
+    if let Some(log) = journal.as_mut()
+        && let Err(error) = log.record(&batch, true).await
+    {
+        tracing::error!(%error, "cannot stage game journal");
+        failed.extend(batch.into_iter().map(|row| row.actor));
+        let _ = snapshot.confirmed.send(failed);
+        return;
+    }
     for chunk in batch.chunks(32) {
-        if let Err(error) = store.save_checkpoints(chunk.to_vec()).await {
-            tracing::warn!(%error, "failed to persist checkpoint batch");
+        if let result @ (Err(_) | Ok(Err(_))) =
+            timeout(WRITE_TIMEOUT, store.save_checkpoints(chunk.to_vec())).await
+        {
+            tracing::warn!(?result, "failed to persist checkpoint batch");
             failed.extend(chunk.iter().map(|row| row.actor.clone()));
+        }
+    }
+    if let Some(log) = journal {
+        let errors: std::collections::HashSet<_> = failed.iter().cloned().collect();
+        batch.retain(|row| !errors.contains(&row.actor));
+        if !batch.is_empty()
+            && let Err(error) = log.record(&batch, false).await
+        {
+            tracing::error!(%error,"game journal retirement failed");
+            failed.extend(batch.into_iter().map(|row| row.actor));
         }
     }
     if !failed.is_empty() {
@@ -88,16 +131,18 @@ async fn persist_snapshot(store: &Store, snapshot: PersistSnapshot) {
         return;
     }
     let positions_json = serde_json::to_string(&positions).unwrap_or_else(|_| "[]".into());
-    if let Err(error) = store
-        .save_world_snapshot(
+    let _ = snapshot.confirmed.send(failed);
+    if let result @ (Err(_) | Ok(Err(_))) = timeout(
+        WRITE_TIMEOUT,
+        store.save_world_snapshot(
             &scoped(&snapshot.realm, &snapshot.world_id),
             snapshot.tick as i64,
             &positions_json,
             &updated_at,
-        )
-        .await
+        ),
+    )
+    .await
     {
-        tracing::warn!(%error, "failed to persist world snapshot");
+        tracing::warn!(?result, "failed to persist world snapshot");
     }
-    let _ = snapshot.confirmed.send(failed);
 }

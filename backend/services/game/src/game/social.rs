@@ -10,7 +10,7 @@ pub(super) struct Parties {
 
 struct Invitation {
     source: Entity,
-    clan: bool,
+    clan: Option<String>,
     expires: u64,
 }
 
@@ -24,7 +24,13 @@ pub(super) struct Member {
 }
 
 impl Parties {
-    pub fn invite(&mut self, source: Entity, target: Entity, clan: bool, tick: u64) -> bool {
+    pub fn invite(
+        &mut self,
+        source: Entity,
+        target: Entity,
+        clan: Option<String>,
+        tick: u64,
+    ) -> bool {
         if source == target || self.invitations.contains_key(&target) {
             return false;
         }
@@ -51,8 +57,8 @@ impl Parties {
         if from.realm != to.realm {
             return None;
         }
-        if invite.clan {
-            if !from.clan.is_empty() && to.clan.is_empty() {
+        if let Some(clan) = invite.clan {
+            if !clan.is_empty() && from.clan == clan && to.clan.is_empty() {
                 return Some((from.id.clone(), from.clan.clone()));
             }
         } else if !self.membership.contains_key(&target) {
@@ -84,7 +90,11 @@ impl Parties {
         self.membership
             .retain(|id, leader| members.contains_key(id) && members.contains_key(leader));
         self.invitations.retain(|id, i| {
-            members.contains_key(id) && members.contains_key(&i.source) && tick < i.expires
+            members.contains_key(id)
+                && members
+                    .get(&i.source)
+                    .is_some_and(|m| i.clan.as_ref().is_none_or(|clan| clan == &m.clan))
+                && tick < i.expires
         });
         if !self.changed && before == self.membership.len() + self.invitations.len() {
             return;
@@ -109,7 +119,7 @@ impl Parties {
                     format!(
                         "{} • {}",
                         members[&i.source].name,
-                        if i.clan { "clã" } else { "grupo" }
+                        if i.clan.is_some() { "clã" } else { "grupo" }
                     )
                 })
                 .unwrap_or_default();
@@ -151,5 +161,37 @@ impl Parties {
                 .membership
                 .get(&a)
                 .is_some_and(|party| Some(party) == self.membership.get(&b))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn clan_invite_cannot_follow_the_inviter_to_a_different_clan() {
+        let mut parties = Parties::default();
+        let mut world = World::new();
+        let source = world.spawn_empty().id();
+        let target = world.spawn_empty().id();
+        let member = |client, clan: &str| Member {
+            client,
+            name: String::new(),
+            id: format!("{client:?}"),
+            realm: "solmar".into(),
+            clan: clan.into(),
+            position: Position::default(),
+        };
+        let members = HashMap::from([
+            (source, member(source, "new")),
+            (target, member(target, "")),
+        ]);
+        assert!(parties.invite(source, target, Some("old".into()), 1));
+        assert!(parties.accept(target, &members).is_none());
+        assert!(!parties.allies(source, target));
+        assert!(parties.invite(source, target, Some("new".into()), 2));
+        assert_eq!(
+            parties.accept(target, &members),
+            Some((members[&source].id.clone(), "new".into()))
+        );
     }
 }

@@ -4,7 +4,14 @@ pub(super) async fn servers(state: &AppState) -> Result<Vec<GameServerResponse>,
     let primary = &state.config.game_server;
     let states = state.store.maintenance_states().await?;
     let status = |server: &crate::config::GameServerConfig| {
-        server_response(server, states.iter().find(|m| m.server_id == server.id))
+        let mut response =
+            server_response(server, states.iter().find(|m| m.server_id == server.id));
+        response.login_endpoint = state
+            .config
+            .routes
+            .endpoint(&server.id, &primary.login_endpoint)
+            .to_owned();
+        response
     };
     let mut list = vec![status(primary)];
     for realm in state.store.realms().await? {

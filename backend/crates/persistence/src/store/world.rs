@@ -166,7 +166,12 @@ mod checkpoint_tests {
         let store = Store::connect(&SurrealConfig::memory()).await.unwrap();
         store.apply_schema().await.unwrap();
         store.db.query("CREATE character SET character_id='first', normalized_name='one', account_id=7, level=1").await.unwrap().check().unwrap();
+        assert!(store.claim_character(7, "first", "a", "one").await.unwrap());
+        assert!(!store.claim_character(7, "first", "b", "two").await.unwrap());
         let row = |id: &str| PlayerCheckpoint {
+            lease: "a".into(),
+            logout: false,
+            sequence: 1,
             actor: id.into(),
             progress: Progress {
                 xp: 1,
@@ -209,5 +214,20 @@ mod checkpoint_tests {
             7.
         );
         assert_eq!(store.wallet("first").await.unwrap().crystals, 5);
+        let mut final_save = row("first");
+        final_save.progress.crystals = 23;
+        final_save.sequence = 2;
+        final_save.logout = true;
+        store.save_checkpoints(vec![final_save]).await.unwrap();
+        assert!(store.claim_character(7, "first", "b", "two").await.unwrap());
+        store.save_checkpoints(vec![row("first")]).await.unwrap();
+        store.release_worker("one").await.unwrap();
+        assert!(
+            !store
+                .claim_character(7, "first", "c", "three")
+                .await
+                .unwrap()
+        );
+        assert_eq!(store.wallet("first").await.unwrap().crystals, 23);
     }
 }

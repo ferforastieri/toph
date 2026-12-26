@@ -5,6 +5,7 @@ mod characters;
 pub mod exchange;
 mod memories;
 mod news;
+mod presence;
 mod realms;
 mod sessions;
 mod world;

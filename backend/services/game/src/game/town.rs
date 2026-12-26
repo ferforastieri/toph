@@ -82,6 +82,7 @@ impl Orders {
                         let _ = tx.send(reply);
                         break;
                     }
+                    Err(toph_persistence::StoreError::NotFound) => break,
                     Err(error) => {
                         tracing::warn!(%error,"exchange pending confirmation");
                         if tx.is_closed() {
@@ -121,6 +122,10 @@ pub(super) fn process(
     if !orders.pending.is_empty() {
         for (_, mut session, _, _, hp, mut bag) in &mut players {
             let id = &session.character_id;
+            if orders.pending.get(id).is_some_and(|rx| rx.is_terminated()) {
+                orders.pending.remove(id);
+                continue;
+            }
             if let Some(rx) = orders.pending.get_mut(id)
                 && let Ok((wallet, mut view)) = rx.try_recv()
             {
@@ -205,6 +210,8 @@ pub(super) fn process(
         }
         session.next_request = tick + 12;
         let mut op = Order {
+            lease: session.lease.clone(),
+            sequence: (tick * 2 + 1) as i64,
             nonce: uuid::Uuid::new_v4().to_string(),
             ..default()
         };
@@ -224,7 +231,7 @@ pub(super) fn process(
                 op.offer = id;
                 "cancel"
             }
-            TownRequest::List { price, recipient } => {
+            TownRequest::List { price, recipient } if (1..=1_000_000).contains(&price) => {
                 op.price = price;
                 if let Some(id) = recipient {
                     if !members.values().any(|m| {
@@ -269,7 +276,7 @@ pub(super) fn process(
                         && me.realm == m.realm
                         && (!clan || (!me.clan.is_empty() && m.clan.is_empty()))
                         && me.position.distance(m.position) <= 15.
-                        && parties.invite(entity, *id, clan, tick)
+                        && parties.invite(entity, *id, clan.then(|| me.clan.clone()), tick)
                 });
                 notify(
                     &mut senders,

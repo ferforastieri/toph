@@ -27,6 +27,15 @@ impl AuthRead {
     }
 }
 
+fn release_unclaimed(resources: &ServerResources, loaded: LoadedCharacter) {
+    let store = resources.store.clone();
+    resources.runtime.spawn(async move {
+        let _ = store
+            .release_character(&loaded.character_id, &loaded.lease)
+            .await;
+    });
+}
+
 pub(super) fn handle_new_links(
     mut commands: Commands,
     timeline: Res<LocalTimeline>,
@@ -106,6 +115,9 @@ pub(super) fn process_auth_outcomes(
     let mut joining = HashSet::new();
     for outcome in outcomes {
         let Ok((mut link, remote_id)) = links.get_mut(outcome.client) else {
+            if let Ok(loaded) = outcome.result {
+                release_unclaimed(&resources, loaded);
+            }
             continue;
         };
         match outcome.result {
@@ -117,6 +129,7 @@ pub(super) fn process_auth_outcomes(
             }
             Ok(loaded) => {
                 if !link.auth_read.finish(&loaded.character_id)
+                    || loaded.leased_at.elapsed() >= Duration::from_secs(10)
                     || saves.closing(&loaded.character_id)
                     || players
                         .iter()
@@ -128,6 +141,7 @@ pub(super) fn process_auth_outcomes(
                             code: "already_playing".into(),
                         });
                     }
+                    release_unclaimed(&resources, loaded);
                     link.rejected_tick = Some(tick);
                     continue;
                 }
@@ -142,6 +156,7 @@ pub(super) fn process_auth_outcomes(
                             code: "server_unavailable".into(),
                         });
                     }
+                    release_unclaimed(&resources, loaded);
                     link.rejected_tick = Some(tick);
                     continue;
                 };

@@ -40,6 +40,7 @@ pub struct Config {
     pub turnstile_verify_url: Option<String>,
     pub release_channel_url: Option<String>,
     pub game_server: GameServerConfig,
+    pub routes: toph_protocol::play::RealmRoutes,
     pub rate_limit_per_minute: u32,
     pub allowed_origins: Vec<String>,
 }
@@ -73,6 +74,10 @@ impl Config {
 
         let config = Self {
             bind_addr: env_or("TOPH_BIND_ADDR", "0.0.0.0:8080"),
+            routes: toph_protocol::play::RealmRoutes::parse(
+                &env_or("GAME_REALM_ROUTES", ""),
+                environment.eq_ignore_ascii_case("production"),
+            )?,
             environment,
             surreal,
             game_ticket_signing_key,
@@ -106,6 +111,7 @@ impl Config {
             turnstile_verify_url: None,
             release_channel_url: None,
             game_server: GameServerConfig::default(),
+            routes: Default::default(),
             rate_limit_per_minute: 10_000,
             allowed_origins: vec!["https://toph.vira.ia.br".into()],
         }

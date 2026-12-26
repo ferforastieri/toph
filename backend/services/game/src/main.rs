@@ -34,7 +34,7 @@ fn main() -> anyhow::Result<()> {
             .await
             .context("failed to apply SurrealDB schema")?;
         let (persistence_tx, persistence_rx) = tokio::sync::mpsc::channel(32);
-        spawn_persistence_worker(store.clone(), persistence_rx);
+        let _worker = spawn_persistence_worker(store.clone(), persistence_rx, &config).await?;
         let listener = TcpListener::bind(&config.bind_addr)
             .await
             .with_context(|| format!("failed to bind {}", config.bind_addr))?;

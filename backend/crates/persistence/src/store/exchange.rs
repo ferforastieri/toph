@@ -23,6 +23,8 @@ pub struct Wallet {
 
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct Order {
+    pub lease: String,
+    pub sequence: i64,
     pub nonce: String,
     pub kind: String,
     pub price: i64,
@@ -96,7 +98,10 @@ mod tests {
     use super::*;
 
     fn order(kind: &str, nonce: &str) -> Order {
+        static NEXT: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(1);
         Order {
+            lease: "session".into(),
+            sequence: NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             kind: kind.into(),
             nonce: nonce.into(),
             now: 1000,
@@ -116,6 +121,18 @@ mod tests {
         let store = Store::connect(&SurrealConfig::memory()).await.unwrap();
         store.apply_schema().await.unwrap();
         store.db.query("CREATE character SET character_id='a', account_id=1, normalized_name='anna'; CREATE character SET character_id='b',account_id=2, normalized_name='bella';").await.unwrap().check().unwrap();
+        assert!(
+            store
+                .claim_character(1, "a", "session", "east")
+                .await
+                .unwrap()
+        );
+        assert!(
+            store
+                .claim_character(2, "b", "session", "west")
+                .await
+                .unwrap()
+        );
         let mut state = Progress {
             level: 1,
             hp_percent: 100,
@@ -216,6 +233,12 @@ mod tests {
         assert_eq!(store.offers("b", "gold", 0).await.unwrap().len(), 1);
         store.db.query("CREATE character SET character_id='c',account_id=3,normalized_name='clara',clan='gold'").await.unwrap().check().unwrap();
         assert!(store.offers("c", "gold", 0).await.unwrap().is_empty());
+        assert!(
+            store
+                .claim_character(3, "c", "session", "west")
+                .await
+                .unwrap()
+        );
         let intercept = Order {
             offer: "private".into(),
             ..order("buy", "intercept")
@@ -229,8 +252,89 @@ mod tests {
             3
         );
         assert_eq!(buy("changed", Some((12, 18))).await.unwrap().potions, 3);
+        store
+            .db
+            .query("CREATE potion_sale SET sold_at=999, price=30, offer_id='external'")
+            .await
+            .unwrap()
+            .check()
+            .unwrap();
+        assert_eq!(buy("stale_quote", band).await.unwrap().potions, 3);
+        store
+            .db
+            .query("DELETE potion_sale WHERE offer_id='external'")
+            .await
+            .unwrap()
+            .check()
+            .unwrap();
         assert_eq!(buy("yes", band).await.unwrap().potions, 4);
         assert_eq!(store.prices(0, 1000).await.unwrap(), vec![10]);
+        assert_eq!(store.wallet("a").await.unwrap().earned, 10);
+    }
+
+    #[tokio::test]
+    async fn simultaneous_buyers_only_settle_once_and_expired_sessions_cannot_spend() {
+        let store = Store::connect(&SurrealConfig::memory()).await.unwrap();
+        store.apply_schema().await.unwrap();
+        for (n, id) in ["a", "b", "c"].into_iter().enumerate() {
+            store
+                .db
+                .query("CREATE character SET character_id=$id,account_id=$n,normalized_name=$id")
+                .bind(("id", id.to_owned()))
+                .bind(("n", n as i64))
+                .await
+                .unwrap()
+                .check()
+                .unwrap();
+            assert!(
+                store
+                    .claim_character(n as i64, id, "session", id)
+                    .await
+                    .unwrap()
+            );
+        }
+        let state = Progress {
+            level: 1,
+            hp_percent: 100,
+            mana_percent: 100,
+            xp: 0,
+            crystals: 30,
+            potions: 1,
+        };
+        store
+            .exchange("a", state.clone(), order("list", "public"), None)
+            .await
+            .unwrap();
+        let buy = |id: &'static str| store.exchange(id, state.clone(), order("buy", id), None);
+        let (left, right) = tokio::join!(buy("b"), buy("c"));
+        // Conflicts retry the same nonce, as in the server.
+        let left = match left {
+            Ok(w) => w,
+            Err(_) => buy("b").await.unwrap(),
+        };
+        let right = match right {
+            Ok(w) => w,
+            Err(_) => buy("c").await.unwrap(),
+        };
+        assert_eq!(
+            (left.potions + right.potions, left.crystals + right.crystals),
+            (3, 50)
+        );
+        assert_eq!(store.wallet("a").await.unwrap().earned, 10);
+        assert_eq!(store.prices(0, 1000).await.unwrap(), vec![10]);
+        store.release_character("a", "session").await.unwrap();
+        assert!(
+            store
+                .claim_character(0, "a", "replacement", "new")
+                .await
+                .unwrap()
+        );
+        assert!(matches!(
+            store
+                .exchange("a", state, order("collect", "late"), None)
+                .await,
+            Err(StoreError::NotFound)
+        ));
         assert_eq!(store.wallet("a").await.unwrap().earned, 10);
     }
 }

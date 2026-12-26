@@ -103,3 +103,36 @@ manifesto versionado, validação de integridade, cache por versão, acesso
 temporário e recuperação de downloads interrompidos. Separar os executáveis
 Windows e Linux na Steam e manter credenciais de assinatura e publicação fora
 dos pacotes e do repositório.
+
+## Distribuição de reinos e recuperação
+
+Cada reino tem um único processo responsável. API e jogo usam o mesmo SurrealDB,
+a mesma chave de ingressos, o mesmo `GAME_SERVER_ID` original e o mesmo mapa
+`GAME_REALM_ROUTES`. Exemplo com IDs de reinos já cadastrados no painel
+
+```dotenv
+GAME_SERVER_LOGIN_ENDPOINT=https://principal.example.invalid
+GAME_REALM_ROUTES="beta=https://oeste.example.invalid;gama=https://leste.example.invalid"
+GAME_WORKER_URL=https://oeste.example.invalid
+GAME_JOURNAL_DIR=/var/lib/toph-game
+```
+
+Defina `GAME_WORKER_URL` por processo. Sem essa variável, o processo atende
+os reinos da URL principal, inclusive os sem rota específica. Compose usa
+`TOPH_PUBLIC_GAME_URL` como URL principal. Cada endereço deve aceitar
+WebTransport com certificado válido sobre HTTP/3 e UDP. Não distribua
+conexões de um mesmo reino entre instâncias independentes.
+
+Use um diretório privado persistente por processo, com permissão 0700.
+O serviço systemd cria o diretório e o Compose reserva o volume game-progress.
+O diário é obrigatório em produção e ao distribuir reinos. O jogo recusa
+iniciar com arquivo ilegível, corrompido ou aberto por outra instância.
+Preserve o volume e recupere o banco antes de reiniciar o processo original.
+A recuperação aplica apenas registros da sessão proprietária que ainda
+não foram superados no banco. Um novo login em outro servidor após a
+expiração pode impedir recuperar o último progresso pendente no anterior.
+
+Para mudar rotas ou reverter, coloque os reinos em manutenção, aguarde as
+gravações, encerre os processos antigos, alinhe a configuração de todos e
+confira a prontidão antes de reabrir. Nunca misture versões com e sem
+controle de sessão. O Compose fornecido inicia uma única instância.

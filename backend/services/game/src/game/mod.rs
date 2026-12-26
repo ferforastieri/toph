@@ -89,6 +89,8 @@ struct LinkSession {
 
 #[derive(Component)]
 struct PlayerSession {
+    lease: String,
+    leased_at: std::time::Instant,
     peer_id: PeerId,
     client: Entity,
     realm: String,
@@ -143,6 +145,7 @@ impl Plugin for ServerGamePlugin {
             .add_systems(
                 FixedUpdate,
                 (
+                    enforce_leases,
                     move_players,
                     update_interest,
                     pvp::track,

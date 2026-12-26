@@ -73,6 +73,7 @@ struct ServerHarness {
     stop: Arc<AtomicBool>,
     thread: Option<JoinHandle<()>>,
     http_task: tokio::task::JoinHandle<()>,
+    worker: Option<tokio::task::JoinHandle<()>>,
 }
 
 impl Drop for ServerHarness {
@@ -97,7 +98,9 @@ async fn start_server(store: Store, config: Arc<GameConfig>) -> ServerHarness {
         ),
     };
     let (persistence_tx, persistence_rx) = tokio::sync::mpsc::channel(32);
-    spawn_persistence_worker(store.clone(), persistence_rx);
+    let worker = spawn_persistence_worker(store.clone(), persistence_rx, &config)
+        .await
+        .unwrap();
     let listener = TcpListener::bind(&config.bind_addr).await.unwrap();
     let router = http::router(store.clone(), ready.clone());
     let http_task = tokio::spawn(async move {
@@ -127,6 +130,7 @@ async fn start_server(store: Store, config: Arc<GameConfig>) -> ServerHarness {
         stop,
         thread: Some(thread),
         http_task,
+        worker: Some(worker),
     }
 }
 
@@ -811,8 +815,10 @@ async fn simultaneous_gather_is_independent_across_realms() {
             .await
             .unwrap();
     }
-    let config = test_config(surreal);
-    let server = start_server(store.clone(), config.clone()).await;
+    let dir = std::env::temp_dir().join(format!("toph-{}-restart", uuid::Uuid::new_v4()));
+    let mut config = test_config(surreal);
+    Arc::make_mut(&mut config).journal = Some(dir.clone());
+    let mut server = start_server(store.clone(), config.clone()).await;
     let join = |realm: &str, id: &str| {
         let (ticket, _) = issue_game_ticket(DEV_GAME_TICKET_KEY, 782, realm, 120).unwrap();
         start_client(server.boot.clone(), ticket, id.into())
@@ -868,8 +874,12 @@ async fn simultaneous_gather_is_independent_across_realms() {
     }
     drop(a);
     drop(b);
+    let worker = server.worker.take().unwrap();
     drop(server);
-    let restarted = start_server(store.clone(), test_config(SurrealConfig::memory())).await;
+    worker.await.unwrap();
+    let mut next = test_config(SurrealConfig::memory());
+    Arc::make_mut(&mut next).journal = Some(dir.clone());
+    let mut restarted = start_server(store.clone(), next).await;
     let (fresh, _) = issue_game_ticket(DEV_GAME_TICKET_KEY, 782, "beta", 120).unwrap();
     let moved = start_client(restarted.boot.clone(), fresh, "char-d".into());
     assert!(
@@ -880,6 +890,11 @@ async fn simultaneous_gather_is_independent_across_realms() {
         "realm-specific position and shared XP after restart: {:?}",
         moved.probe.lock().unwrap()
     );
+    drop(moved);
+    let worker = restarted.worker.take().unwrap();
+    drop(restarted);
+    worker.await.unwrap();
+    std::fs::remove_dir_all(dir).unwrap();
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1255,4 +1270,90 @@ async fn peaceful_flyer_can_only_retaliate_after_hostile_action() {
     assert!(wait_until(&a.probe, timeout, |p| p.dealt).await);
     a.input.lock().unwrap().pvp = false;
     assert!(wait_until(&b.probe, timeout, |p| p.dealt).await);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 3)]
+async fn independent_servers_route_tickets_and_share_character_ownership() {
+    use toph_persistence::models::{AuditRecord, RealmRecord};
+    let store = Store::connect(&SurrealConfig::memory()).await.unwrap();
+    store.apply_schema().await.unwrap();
+    store
+        .create_realm(
+            RealmRecord {
+                server_id: "beta".into(),
+                name: "Beta".into(),
+                normalized_name: "beta".into(),
+                region: "BR".into(),
+            },
+            AuditRecord {
+                audit_id: 1,
+                administrator_account_id: 1,
+                action: "test".into(),
+                target: "beta".into(),
+                details: "test".into(),
+                created_at: toph_game::persist::now_rfc3339(),
+            },
+        )
+        .await
+        .unwrap();
+    seed_account(
+        &store,
+        900,
+        "Islands",
+        &[
+            ("traveler", "Travel", "archer"),
+            ("second", "Other", "warrior"),
+        ],
+    )
+    .await;
+    let node = |url: &str| {
+        let mut cfg = test_config(SurrealConfig::memory());
+        let c = Arc::make_mut(&mut cfg);
+        c.routes =
+            toph_protocol::play::RealmRoutes::parse("beta=https://beta.example", true).unwrap();
+        c.primary_url = "https://main.example".into();
+        c.worker_url = url.into();
+        cfg
+    };
+    let primary = start_server(store.clone(), node("https://main.example")).await;
+    let beta = start_server(store.clone(), node("https://beta.example")).await;
+    let ticket = |realm| {
+        issue_game_ticket(DEV_GAME_TICKET_KEY, 900, realm, 120)
+            .unwrap()
+            .0
+    };
+    let t = ticket("beta");
+    let wrong = start_client(primary.boot.clone(), t.clone(), "traveler".into());
+    assert!(
+        wait_until(
+            &wrong.probe,
+            Duration::from_secs(12),
+            |p| matches!(&p.auth,Some(AuthResult::Error{code}) if code=="server_unavailable")
+                && p.local.is_none()
+        )
+        .await
+    );
+    let first = start_client(beta.boot.clone(), t, "traveler".into());
+    assert!(wait_until(&first.probe, Duration::from_secs(12), |p| p.local.is_some()).await);
+    let second = start_client(
+        primary.boot.clone(),
+        ticket("toph-alpha"),
+        "traveler".into(),
+    );
+    assert!(
+        wait_until(
+            &second.probe,
+            Duration::from_secs(12),
+            |p| matches!(&p.auth,Some(AuthResult::Error{code}) if code=="already_playing")
+                && p.local.is_none()
+        )
+        .await
+    );
+    let other = start_client(primary.boot.clone(), ticket("toph-alpha"), "second".into());
+    assert!(
+        wait_until(&other.probe, Duration::from_secs(12), |p| p.timeline_synced
+            && p.players.len() == 1)
+        .await
+    );
+    assert_eq!(first.probe.lock().unwrap().players.len(), 1);
 }

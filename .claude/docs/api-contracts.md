@@ -77,7 +77,7 @@ Não há notícias semeadas nem tradução automática.
 | Método | Rota | Observação |
 |---|---|---|
 | GET | `/v1/admin/overview` | contagens e release atual |
-| POST | `/v1/admin/game-servers` | `{ name, region }` → `201` reino lógico no mesmo serviço WebTransport. Nome único, 2–40 caracteres; região 2–12. |
+| POST | `/v1/admin/game-servers` | `{ name, region }` → `201` reino lógico com rota WebTransport configurável. Nome único, 2–40 caracteres; região 2–12. |
 | GET | `/v1/admin/balance` | `{ min, max, classes }` com `initial`, `stats` e `revision` por classe. |
 | PUT | `/v1/admin/balance/{class}` | `{ revision, stats, reason }` → `204`; motivo de 3 a 160 caracteres, todos os 26 inteiros nos limites, custo ≤ mana máxima; conflito de revisão → `409`. |
 | POST | `/v1/admin/news` | campos de publicação → `201` com a notícia publicada |
@@ -96,7 +96,7 @@ Não há notícias semeadas nem tradução automática.
 
 ## Game server
 
-`GAME_SERVER_LOGIN_ENDPOINT` é a URL HTTPS do WebTransport. O cliente envia o ingresso somente depois de estabelecer a sessão. O canal HTTP em 8081 serve apenas `GET /health/live` e `GET /health/ready`. A prontidão exige transporte aberto e banco acessível. A entrada em jogo requer um navegador com WebTransport em contexto seguro. O portal em desenvolvimento pode fornecer `certificateDigest` com a impressão SHA-256 do certificado local. Em produção a confiança é do navegador.
+`GAME_SERVER_LOGIN_ENDPOINT` é a URL HTTPS padrão do WebTransport. A API usa a rota específica de `GAME_REALM_ROUTES` quando configurada. O processo de destino confere o reino antes de consumir o ingresso. O cliente envia o ingresso somente depois de estabelecer a sessão. O canal HTTP em 8081 serve apenas `GET /health/live` e `GET /health/ready`. A prontidão exige transporte aberto e banco acessível. A entrada em jogo requer um navegador com WebTransport em contexto seguro. O portal em desenvolvimento pode fornecer `certificateDigest` com a impressão SHA-256 do certificado local. Em produção a confiança é do navegador.
 
 O tempo real usa **Lightyear 0.31** com serialização binária `postcard` em
 canais confiáveis/ordenados e inputs nativos preditos. Não há JSON no tráfego de

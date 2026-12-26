@@ -9,6 +9,7 @@ name = "toph-game"
 path = "src/main.rs"
 
 [dependencies]
+toph-protocol.workspace = true
 toph-game-data.workspace = true
 anyhow.workspace = true
 axum.workspace = true

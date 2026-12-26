@@ -20,6 +20,11 @@ pub struct GameConfig {
     pub surreal: SurrealConfig,
     pub game_ticket_signing_key: String,
     pub server_id: String,
+    pub routes: toph_protocol::play::RealmRoutes,
+    pub primary_url: String,
+    pub worker_url: String,
+    pub worker_id: String,
+    pub journal: Option<std::path::PathBuf>,
     pub world_id: String,
     pub tick_rate_hz: u32,
     pub persist_every_ticks: u64,
@@ -42,7 +47,30 @@ impl GameConfig {
         if identity.certificate_chain().as_ref().is_empty() {
             return Err("empty certificate chain".into());
         }
+        let production =
+            env_or("TOPH_ENVIRONMENT", "development").eq_ignore_ascii_case("production");
+        let routes =
+            toph_protocol::play::RealmRoutes::parse(&env_or("GAME_REALM_ROUTES", ""), production)?;
+        let primary_url = env_or("GAME_SERVER_LOGIN_ENDPOINT", "https://127.0.0.1:4433");
+        let worker_url = env_or("GAME_WORKER_URL", &primary_url);
+        if (routes.configured()
+            && (!toph_protocol::play::valid_endpoint(&primary_url, production) || is_memory))
+            || (primary_url != worker_url && !routes.has_worker(&worker_url))
+        {
+            return Err(
+                "realm routing requires a shared database and a configured worker URL".into(),
+            );
+        }
+        let journal = env_opt("GAME_JOURNAL_DIR").map(std::path::PathBuf::from);
+        if (production || routes.configured()) && journal.is_none() {
+            return Err("GAME_JOURNAL_DIR is required for persistent recovery".into());
+        }
         let config = Self {
+            routes,
+            primary_url,
+            worker_url,
+            journal,
+            worker_id: uuid::Uuid::new_v4().to_string(),
             bind_addr: parse_addr("TOPH_BIND_ADDR", "0.0.0.0:8081")?,
             transport_addr: env_or("GAME_TRANSPORT_ADDR", "127.0.0.1:4433")
                 .parse()
@@ -65,7 +93,7 @@ impl GameConfig {
             persist_every_ticks: env_or("PERSIST_EVERY_TICKS", "60")
                 .parse::<u64>()
                 .unwrap_or(60)
-                .max(1),
+                .clamp(1, 3 * u64::from(TICK_HZ)),
         };
         if (config.game_ticket_signing_key.len() < 32
             || config.game_ticket_signing_key == DEV_GAME_TICKET_KEY)
@@ -85,6 +113,11 @@ impl GameConfig {
             surreal,
             game_ticket_signing_key: DEV_GAME_TICKET_KEY.into(),
             server_id: "toph-alpha".into(),
+            routes: Default::default(),
+            primary_url: String::new(),
+            worker_url: String::new(),
+            journal: None,
+            worker_id: uuid::Uuid::new_v4().to_string(),
             world_id: "solmar".into(),
             tick_rate_hz: TICK_HZ,
             persist_every_ticks: 60,

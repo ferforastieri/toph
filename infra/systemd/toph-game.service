@@ -8,6 +8,9 @@ Type=simple
 User=toph
 Group=toph
 WorkingDirectory=/opt/toph
+StateDirectory=toph-game
+StateDirectoryMode=0700
+Environment=GAME_JOURNAL_DIR=/var/lib/toph-game
 EnvironmentFile=/etc/toph/toph.env
 Environment=TOPH_BIND_ADDR=127.0.0.1:8081
 ExecStart=/opt/toph/bin/toph-game

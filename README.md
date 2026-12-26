@@ -133,3 +133,6 @@ flowchart LR
 Endereços de produção: `https://toph.vira.ia.br` (portal),
 `https://toph-api.vira.ia.br` (API), `GAME_SERVER_LOGIN_ENDPOINT` (jogo, rota pública a definir) e
 `https://toph-downloads.vira.ia.br` (downloads).
+
+Para separar reinos entre processos e proteger as gravações pendentes em disco,
+consulte [Distribuição de reinos e recuperação](infra/README.md#distribuição-de-reinos-e-recuperação).

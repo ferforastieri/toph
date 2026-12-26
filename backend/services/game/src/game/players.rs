@@ -37,6 +37,8 @@ pub(super) fn spawn_player(
     };
     let action = PlayerAction::default();
     let session = PlayerSession {
+        lease: loaded.lease.clone(),
+        leased_at: loaded.leased_at,
         peer_id,
         client,
         realm: loaded.realm.clone(),

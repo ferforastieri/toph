@@ -384,6 +384,11 @@ async fn realms_are_admin_created_and_independently_available() {
         StatusCode::CONFLICT
     );
     let id = realm["id"].as_str().unwrap();
+    let mut config = (*state.config).clone();
+    config.routes =
+        toph_protocol::play::RealmRoutes::parse(&format!("{id}=https://beta.example:4443"), true)
+            .unwrap();
+    let app = build_app(AppState::new(state.store.clone(), config));
     let input = json!({"serverId":id});
     let ticket = request(&app, "POST", "/v1/game-tickets", auth, Some(input.clone()))
         .await
@@ -396,6 +401,10 @@ async fn realms_are_admin_created_and_independently_available() {
         .unwrap()
         .server_id,
         id
+    );
+    assert_eq!(
+        ticket["server"]["loginEndpoint"],
+        "https://beta.example:4443"
     );
     assert_eq!(
         request(

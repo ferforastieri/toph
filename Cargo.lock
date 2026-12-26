@@ -10823,6 +10823,7 @@ dependencies = [
  "toph-game-data",
  "toph-game-protocol",
  "toph-persistence",
+ "toph-protocol",
  "toph-security",
  "toph-simulation",
  "tracing",
@@ -10851,6 +10852,7 @@ dependencies = [
 name = "toph-persistence"
 version = "0.1.0"
 dependencies = [
+ "serde",
  "surrealdb",
  "thiserror 2.0.21",
  "tokio",

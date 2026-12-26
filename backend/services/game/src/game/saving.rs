@@ -3,6 +3,7 @@ use tokio::sync::oneshot;
 
 #[derive(Clone, PartialEq)]
 struct Checkpoint {
+    lease: String,
     realm: String,
     progress: Progress,
     position: Position,
@@ -17,6 +18,7 @@ impl Checkpoint {
     ) -> Self {
         Self {
             realm: session.realm.clone(),
+            lease: session.lease.clone(),
             progress: progress_from(vitals, private),
             position,
         }
@@ -24,6 +26,7 @@ impl Checkpoint {
 }
 
 struct Batch {
+    sent_at: std::time::Instant,
     submitted: HashMap<String, Checkpoint>,
     result: oneshot::Receiver<Vec<String>>,
 }
@@ -32,6 +35,7 @@ struct Batch {
 /// A disconnect overwrites the pending copy, never a write already in flight.
 #[derive(Resource, Default)]
 pub(super) struct Saves {
+    renewed: HashMap<String, (String, std::time::Instant)>,
     pending: HashMap<String, Checkpoint>,
     writing: Vec<Batch>,
     in_flight: std::collections::HashSet<String>,
@@ -68,6 +72,10 @@ impl Saves {
                     self.retry.insert(id.clone(), (tick + delay, delay));
                     self.pending.entry(id).or_insert(saved);
                 } else {
+                    if !self.leaving.contains(&id) {
+                        self.renewed
+                            .insert(id.clone(), (saved.lease, batch.sent_at));
+                    }
                     if !self.pending.contains_key(&id) {
                         self.leaving.remove(&id);
                     }
@@ -100,6 +108,8 @@ impl Saves {
                 let state = self.pending.remove(&id).unwrap();
                 changes.insert(id.clone(), state.progress.clone());
                 players.push(PersistPlayer {
+                    lease: state.lease.clone(),
+                    logout: self.leaving.contains(&id),
                     character_id: id.clone(),
                     x: state.position.x,
                     z: state.position.z,
@@ -117,9 +127,36 @@ impl Saves {
                 tick,
                 players,
             });
-            self.writing.push(Batch { submitted, result });
+            self.writing.push(Batch {
+                submitted,
+                result,
+                sent_at: std::time::Instant::now(),
+            });
         }
     }
+}
+
+// Stop a partitioned session before its 15-second database reservation expires.
+pub(super) fn enforce_leases(
+    mut commands: Commands,
+    mut saves: ResMut<Saves>,
+    mut players: Query<&mut PlayerSession>,
+    links: Query<(), (With<ClientOf>, With<Connected>)>,
+) {
+    for mut session in &mut players {
+        if let Some((lease, at)) = saves.renewed.remove(&session.character_id)
+            && lease == session.lease
+        {
+            session.leased_at = at;
+        }
+        if session.leased_at.elapsed() >= Duration::from_secs(10) && links.contains(session.client)
+        {
+            commands.trigger(Disconnect {
+                entity: session.client,
+            });
+        }
+    }
+    saves.renewed.clear();
 }
 
 pub(super) fn cleanup_disconnected_players(
@@ -191,6 +228,7 @@ mod tests {
     fn checkpoint(xp: i64) -> Checkpoint {
         Checkpoint {
             realm: "alpha".into(),
+            lease: "test".into(),
             position: Position::default(),
             progress: Progress {
                 xp,

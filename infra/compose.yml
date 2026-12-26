@@ -42,6 +42,7 @@ services:
       GAME_SERVER_NAME: Toph Alpha
       GAME_SERVER_REGION: BR
       GAME_SERVER_LOGIN_ENDPOINT: ${TOPH_PUBLIC_GAME_URL:-https://127.0.0.1:4433}
+      GAME_REALM_ROUTES: ${GAME_REALM_ROUTES:-}
       GAME_SERVER_AVAILABLE: "true"
     depends_on:
       - surrealdb
@@ -64,6 +65,10 @@ services:
     environment:
       TOPH_ENVIRONMENT: ${TOPH_ENVIRONMENT:-development}
       TOPH_BIND_ADDR: 0.0.0.0:8081
+      GAME_JOURNAL_DIR: /var/lib/toph-game
+      GAME_REALM_ROUTES: ${GAME_REALM_ROUTES:-}
+      GAME_SERVER_LOGIN_ENDPOINT: ${TOPH_PUBLIC_GAME_URL:-https://127.0.0.1:4433}
+      GAME_WORKER_URL: ${GAME_WORKER_URL:-}
       GAME_TRANSPORT_ADDR: 0.0.0.0:4433
       GAME_TLS_CERT: /run/toph/cert.pem
       GAME_TLS_KEY: /run/toph/key.pem
@@ -82,6 +87,7 @@ services:
       - "${TOPH_BIND_ADDRESS:-127.0.0.1}:8081:8081"
       - "${TOPH_BIND_ADDRESS:-127.0.0.1}:4433:4433/udp"
     volumes:
+      - game-progress:/var/lib/toph-game
       - "${GAME_TLS_CERT:?Set GAME_TLS_CERT}:/run/toph/cert.pem:ro"
       - "${GAME_TLS_KEY:?Set GAME_TLS_KEY}:/run/toph/key.pem:ro"
     healthcheck:
@@ -148,3 +154,4 @@ networks:
 
 volumes:
   surrealdb-data:
+  game-progress:

@@ -76,7 +76,7 @@ backend/
   Ao sair, o personagem fica reservado até a confirmação da gravação final.
   Em `character_position`, os campos `x` e `y` representam X e Z. O campo
   `altitude` guarda a altura sobre o terreno.
-- Reinos criados no painel continuam usando o mesmo processo e banco. O reino
+- Reinos usam o mesmo banco e podem ter processos separados por `GAME_REALM_ROUTES`. O reino
   da configuração usa as chaves antigas; outros reinos usam `realm:chave`.
 - `balance` é lido do SurrealDB no momento da entrada do personagem; mudanças
   de balanceamento valem para novas entradas e o perfil inválido cai em

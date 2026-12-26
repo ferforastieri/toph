@@ -99,8 +99,61 @@ pub fn valid_digest(digest: &str) -> bool {
     digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
+/// Explicit overrides for existing realms. Unassigned realms stay on the primary node.
+#[derive(Clone, Debug, Default)]
+pub struct RealmRoutes(std::collections::BTreeMap<String, String>);
+impl RealmRoutes {
+    pub fn parse(raw: &str, production: bool) -> Result<Self, String> {
+        let mut routes = Self::default();
+        if raw.trim().is_empty() {
+            return Ok(routes);
+        }
+        for pair in raw.split(';') {
+            let (id, url) = pair
+                .split_once('=')
+                .ok_or("expected realm=https://host in GAME_REALM_ROUTES")?;
+            let id = id.trim();
+            let url = url.trim();
+            if id.is_empty()
+                || !id
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
+                || !valid_endpoint(url, production)
+                || routes.0.insert(id.into(), url.into()).is_some()
+            {
+                return Err("invalid or duplicate route in GAME_REALM_ROUTES".into());
+            }
+        }
+        Ok(routes)
+    }
+    pub fn endpoint<'a>(&'a self, realm: &str, primary: &'a str) -> &'a str {
+        self.0.get(realm).map_or(primary, String::as_str)
+    }
+    pub fn configured(&self) -> bool {
+        !self.0.is_empty()
+    }
+    pub fn has_worker(&self, url: &str) -> bool {
+        self.0.values().any(|u| u == url)
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn routes_keep_the_primary_and_reject_invalid_overrides() {
+        let routes = RealmRoutes::parse("beta=https://game.example:4443", true).unwrap();
+        assert_eq!(routes.endpoint("beta", "main"), "https://game.example:4443");
+        assert_eq!(routes.endpoint("other", "main"), "main");
+        for raw in [
+            "beta=http://host",
+            "beta=https://host?q=1",
+            "beta=https://a;beta=https://b",
+            "x=https://localhost",
+            "=https://game.example",
+        ] {
+            assert!(RealmRoutes::parse(raw, true).is_err());
+        }
+    }
     use super::*;
     #[test]
     fn transport_requires_https_and_rejects_embedded_credentials() {
