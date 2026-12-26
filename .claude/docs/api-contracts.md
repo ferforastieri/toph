@@ -107,11 +107,19 @@ jogo. O tick é fixo em **60 Hz** (`TICK_RATE_HZ` deve ser 60).
 | Direção | Mensagem | Campos | Efeito |
 |---|---|---|---|
 | cliente → servidor | `AuthRequest` | `ticket`, `character_id` | valida ticket HS256 de uso único, reino, manutenção e personagem |
-| servidor → cliente | `AuthResult::Ok(AuthSuccess)` | `characterId`, `name`, `archetype`, `worldId`, `worldName`, `serverTimeTick`, `tickRateHz`, `position { x, z }`, `level`, `hp`, `maxHp`, `mana`, `maxMana` | entrada no mundo |
-| servidor → cliente | `AuthResult::Error { code }` | `invalid_game_ticket`, `ticket_already_used`, `account_unavailable`, `character_not_found`, `character_pending_deletion`, `server_unavailable`, `already_playing`, `internal_error` | rejeita e encerra |
+| servidor → cliente | `AuthResult::Ok(AuthSuccess)` | `character_id`, `name`, `archetype`, `world_id`, `world_name`, `server_time_tick`, `tick_rate_hz`, `position { x, z, altitude, mounted }`, `level`, `hp`, `max_hp`, `mana`, `max_mana` | entrada no mundo |
+| servidor → cliente | `AuthResult::Error { code }` | `invalid_game_ticket`, `ticket_already_used`, `account_unavailable`, `character_not_found`, `character_pending_deletion`, `server_unavailable`, `already_playing`, `invalid_class`, `internal_error` | rejeita e encerra |
+| cliente → servidor | `TownRequest` | `Browse`, `List`, `Buy`, `Cancel`, `Collect`, `ToggleCharm`, `FoundClan`, `LeaveClan`, `Invite`, `Accept`, `LeaveParty` | solicita operações de mercado, equipamento, clã e grupo |
+| servidor → cliente | `GameEvent::Town` | `sheet`, `message`, `offers`, `band`, `clan`, `charm`, `earned` | ficha e ofertas permitidas para o solicitante |
+| servidor → cliente | `GameEvent::Party` | `members`, `invitation` | atualiza os nomes do grupo e o convite de cada destinatário |
 | servidor → cliente | `GameEvent::Timing` | `hz`, `peak_us` | frequência medida e maior tempo de simulação na janela de um segundo |
 | servidor → cliente | `GameEvent::Progress` | `character_id`, `progress { xp, xp_next, crystals, potions }` | somente o dono, na entrada e em mudanças |
 | servidor → cliente | `GameEvent::Notice { text, tone }` | `tone`: `info`, `loot`, `combat`, `error` | avisos e feedback de combate/coleta |
+
+A definição binária fica em [messages.rs](../../shared/game-protocol/src/messages.rs).
+Em `List`, o preço é em cristais por poção. Se houver destinatário, o servidor
+confere o clã e a faixa na oferta e na compra. Consulte as
+[regras de Solmar](game-design.md).
 
 ### Input (`PlayerInput`, nativo do Lightyear)
 
@@ -119,17 +127,20 @@ jogo. O tick é fixo em **60 Hz** (`TICK_RATE_HZ` deve ser 60).
 |---|---|---|
 | `x`, `z` | `i8` em {-1, 0, 1} | direção em espaço de mundo, quantizada em 8 eixos a partir da câmera |
 | `sprint` | `bool` | correr |
+| `mount` | `bool` | solicitar montaria a partir do nível 10 |
+| `climb` | `i8` limitado a −1, 0 ou 1 | descer, manter altitude ou subir em montaria a partir do nível 20 |
+| `pvp`, `hostile` | `bool` | atacar jogador e indicar modo hostil. O servidor valida a área protegida e o direito de revidar |
 | `attack`, `skill`, `interact`, `drink` | `bool` | ações de um tick, validadas no servidor |
 
 ### Componentes replicados
 
 | Componente | Campos principais | Replicação |
 |---|---|---|
-| `Position` | `x`, `z` | predito para o jogador local, interpolado para os demais |
-| `PlayerIdentity` | `characterId`, `name`, `archetype` | clientes autenticados |
-| `PlayerVitals` | `level`, `hp`, `maxHp`, `mana`, `maxMana`, `alive` | clientes autenticados |
-| `PlayerAction` | `kind` (`None`, `Attack`, `Skill`, `Hit`, `Die`, `Collect`, `Drink`, `LevelUp`), `seq` | clientes autenticados |
-| `MobInfo` / `MobHealth` | tipo (`Sombra`), nível, `hp`, `maxHp`, `alive` | criaturas da região |
+| `Position` | `x`, `z`, `altitude`, `mounted` | predito para o jogador local, interpolado para os demais |
+| `PlayerIdentity` | `character_id`, `name`, `archetype` | jogadores na área de interesse do mesmo reino |
+| `PlayerVitals` | `level`, `hp`, `max_hp`, `mana`, `max_mana`, `alive` | jogadores na área de interesse do mesmo reino |
+| `PlayerAction` | `kind` (`None`, `Attack`, `Skill`, `Hit`, `Die`, `Collect`, `Drink`, `LevelUp`), `seq` | jogadores na área de interesse do mesmo reino |
+| `MobInfo` / `MobHealth` | tipo (`Sombra`), nível, `hp`, `max_hp`, `alive` | criaturas da região |
 | `NodeInfo` / `NodeReady` | índice, tipo (`Crystal`, `Herb`), disponível | nós de coleta |
 | `LootInfo` | `xp`, `crystals`, `potions` | apenas o dono da recompensa |
 

@@ -534,6 +534,34 @@ async fn authenticates_moves_persists_and_rejects_reused_ticket() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn simultaneous_logins_admit_only_one_session_per_character() {
+    let surreal = SurrealConfig::memory();
+    let store = Store::connect(&surreal).await.unwrap();
+    store.apply_schema().await.unwrap();
+    seed_account(&store, 778, "Twin", &[("twin", "Twin", "warrior")]).await;
+    let config = test_config(surreal);
+    let server = start_server(store, config.clone()).await;
+    let clients = [0, 1].map(|_| {
+        let (ticket, _) =
+            issue_game_ticket(DEV_GAME_TICKET_KEY, 778, &config.server_id, 120).unwrap();
+        start_client(server.boot.clone(), ticket, "twin".into())
+    });
+    let mut admitted = 0;
+    for client in &clients {
+        assert!(wait_until(&client.probe, Duration::from_secs(25), |p| p.auth.is_some()).await);
+        let probe = client.probe.lock().unwrap();
+        match probe.auth.as_ref().unwrap() {
+            AuthResult::Ok(_) => admitted += 1,
+            AuthResult::Error { code } => {
+                assert_eq!(code, "already_playing");
+                assert!(probe.local.is_none() && probe.progress.is_none());
+            }
+        }
+    }
+    assert_eq!(admitted, 1);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn invalid_ticket_is_rejected_before_world_entry() {
     let surreal = SurrealConfig::memory();
     let store = Store::connect(&surreal).await.unwrap();

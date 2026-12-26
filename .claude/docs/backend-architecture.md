@@ -65,24 +65,27 @@ backend/
   predito/reconciliado e os demais são interpolados. Criaturas, nós de coleta e
   recompensas são entidades replicadas após a autenticação. Apenas o dono
   recebe o drop e os eventos de progresso privado.
-- Combate PvE, coleta, loot, poções, XP/nível, mana e vida rodam no
-  `FixedUpdate` a 60 Hz. O cliente envia somente `PlayerInput` (direção em 8
-  eixos, sprint, atacar, habilidade, coletar, poção); o servidor valida alcance,
-  cooldown, mana, morte e recompensas.
-- Persistência: worker assíncrono grava mudanças de progresso e posições
-  (`character_position` e `world_snapshot`) fora do tick crítico. A cada
-  `PERSIST_EVERY_TICKS` (padrão 60 ticks, 1 s) as posições são enviadas; o
-  progresso só é enviado quando muda. Ao desconectar, o servidor envia o estado
-  final do personagem. A tabela existente usa `x` e `y`; no novo mundo `y`
-  guarda a coordenada Z e `world_snapshot` registra `x` e `z`.
+- Combate PvE e PvP, coleta, recompensas, poções, XP, nível, mana e vida rodam
+  a 60 Hz. O servidor valida as intenções de movimento e combate de
+  `PlayerInput`. O canal ordenado recebe `TownRequest` para grupo, clã,
+  equipamento e mercado. O saldo vem da sessão autenticada.
+- A cada `PERSIST_EVERY_TICKS` (padrão de 60 ciclos), o servidor agrupa
+  progresso e posição por reino. Um worker grava os dois juntos por lote
+  fora da simulação. Uma operação de mercado pendente impede que uma
+  gravação periódica sobrescreva a carteira antes da confirmação.
+  Ao sair, o personagem fica reservado até a confirmação da gravação final.
+  Em `character_position`, os campos `x` e `y` representam X e Z. O campo
+  `altitude` guarda a altura sobre o terreno.
 - Reinos criados no painel continuam usando o mesmo processo e banco. O reino
   da configuração usa as chaves antigas; outros reinos usam `realm:chave`.
 - `balance` é lido do SurrealDB no momento da entrada do personagem; mudanças
   de balanceamento valem para novas entradas e o perfil inválido cai em
   `Stats::initial(classe)`.
 - Uma segunda entrada simultânea do mesmo personagem retorna
-  `already_playing`. Tickets inválidos, expirados, reutilizados ou de outro
-  reino/servidor são rejeitados antes de criar qualquer entidade no mundo.
+  `already_playing`. A entrada aceita invalida leituras simultâneas do
+  mesmo personagem, mesmo se a resposta atrasada chegar depois da saída.
+  O servidor recusa ingressos inválidos, expirados, reutilizados ou de
+  reinos desconhecidos antes de criar entidades no mundo.
 
 ## Serviço `download`
 
@@ -99,7 +102,8 @@ backend/
 ## Persistência (SurrealDB)
 
 Tabelas principais: `account`, `session`, `character`, `ticket_use`, `realm`,
-`balance`, `server_state`, `world_snapshot`, `character_position`, `ai_memory`, `news` e `audit`.
+`balance`, `server_state`, `world_snapshot`, `character_position`, `potion_offer`,
+`potion_sale`, `exchange_receipt`, `ai_memory`, `news` e `audit`.
 IDs de negócio são campos explícitos para evitar acoplamento à sintaxe de
 record ID do SurrealDB.
 

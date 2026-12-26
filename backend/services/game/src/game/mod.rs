@@ -82,7 +82,7 @@ pub struct AuthInbox(pub Mutex<tokio_mpsc::UnboundedReceiver<AuthOutcome>>);
 #[derive(Component)]
 struct LinkSession {
     connected_tick: u64,
-    auth_pending: bool,
+    auth_read: AuthRead,
     authenticated: bool,
     rejected_tick: Option<u64>,
 }

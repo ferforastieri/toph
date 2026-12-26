@@ -1,4 +1,31 @@
 use super::*;
+use std::collections::HashSet;
+
+type ActiveClient = (With<ClientOf>, With<Connected>);
+
+/// A concurrent read may finish after the winning session has already
+/// disconnected and saved. Remember the admission even after logout.
+#[derive(Default)]
+pub(super) enum AuthRead {
+    #[default]
+    Idle,
+    Loading(String),
+    Superseded,
+}
+
+impl AuthRead {
+    fn invalidate(&mut self, admitted: &HashSet<String>) {
+        if let Self::Loading(id) = self
+            && admitted.contains(id)
+        {
+            *self = Self::Superseded;
+        }
+    }
+
+    fn finish(&mut self, id: &str) -> bool {
+        matches!(std::mem::take(self), Self::Loading(requested) if requested == id)
+    }
+}
 
 pub(super) fn handle_new_links(
     mut commands: Commands,
@@ -9,7 +36,7 @@ pub(super) fn handle_new_links(
     for entity in &links {
         commands.entity(entity).insert(LinkSession {
             connected_tick: tick,
-            auth_pending: false,
+            auth_read: AuthRead::Idle,
             authenticated: false,
             rejected_tick: None,
         });
@@ -20,14 +47,16 @@ pub(super) fn receive_auth_requests(
     players: Query<&PlayerSession>,
     saves: Res<Saves>,
     resources: Res<ServerResources>,
-    mut links: Query<(Entity, &mut MessageReceiver<AuthRequest>, &mut LinkSession), With<ClientOf>>,
+    mut links: Query<(Entity, &mut MessageReceiver<AuthRequest>, &mut LinkSession), ActiveClient>,
 ) {
     for (client, mut receiver, mut link) in &mut links {
         for request in receiver.receive() {
-            if link.authenticated || link.auth_pending || link.rejected_tick.is_some() {
+            if link.authenticated
+                || !matches!(link.auth_read, AuthRead::Idle)
+                || link.rejected_tick.is_some()
+            {
                 continue;
             }
-            link.auth_pending = true;
             let store = resources.store.clone();
             let config = resources.config.clone();
             let world = resources.world.clone();
@@ -37,16 +66,13 @@ pub(super) fn receive_auth_requests(
                 || players
                     .iter()
                     .any(|s| s.character_id == request.character_id);
+            link.auth_read = if stale {
+                AuthRead::Superseded
+            } else {
+                AuthRead::Loading(request.character_id.clone())
+            };
             resources.runtime.spawn(async move {
-                let result = load_character(&store, &config, &world, &request)
-                    .await
-                    .and_then(|loaded| {
-                        if stale {
-                            Err("already_playing".into())
-                        } else {
-                            Ok(loaded)
-                        }
-                    });
+                let result = load_character(&store, &config, &world, &request).await;
                 let _ = auth_tx.send(AuthOutcome { client, result });
             });
             break;
@@ -61,7 +87,7 @@ pub(super) fn process_auth_outcomes(
     inbox: Res<AuthInbox>,
     timeline: Res<LocalTimeline>,
     mut senders: Query<&mut MessageSender<AuthResult>, With<ClientOf>>,
-    mut links: Query<(&mut LinkSession, &RemoteId), With<ClientOf>>,
+    mut links: Query<(&mut LinkSession, &RemoteId), ActiveClient>,
     players: Query<&PlayerSession>,
     mut regions: ResMut<Regions>,
     mut allocator: ResMut<RoomAllocator>,
@@ -77,12 +103,11 @@ pub(super) fn process_auth_outcomes(
     };
     let tick = now_tick(&timeline);
     // Commands are deferred. Reserve new characters until Bevy applies spawns.
-    let mut joining = std::collections::HashSet::new();
+    let mut joining = HashSet::new();
     for outcome in outcomes {
         let Ok((mut link, remote_id)) = links.get_mut(outcome.client) else {
             continue;
         };
-        link.auth_pending = false;
         match outcome.result {
             Err(code) => {
                 if let Ok(mut sender) = senders.get_mut(outcome.client) {
@@ -91,11 +116,12 @@ pub(super) fn process_auth_outcomes(
                 link.rejected_tick = Some(tick);
             }
             Ok(loaded) => {
-                if saves.closing(&loaded.character_id)
+                if !link.auth_read.finish(&loaded.character_id)
+                    || saves.closing(&loaded.character_id)
                     || players
                         .iter()
                         .any(|session| session.character_id == loaded.character_id)
-                    || !joining.insert(loaded.character_id.clone())
+                    || joining.contains(&loaded.character_id)
                 {
                     if let Ok(mut sender) = senders.get_mut(outcome.client) {
                         sender.send::<GameChannel>(AuthResult::Error {
@@ -131,11 +157,17 @@ pub(super) fn process_auth_outcomes(
                     remote_id.0,
                     tick,
                 );
+                joining.insert(loaded.character_id);
                 link.authenticated = true;
                 if let Ok(mut sender) = senders.get_mut(outcome.client) {
                     sender.send::<GameChannel>(AuthResult::Ok(success));
                 }
             }
+        }
+    }
+    if !joining.is_empty() {
+        for (mut link, _) in &mut links {
+            link.auth_read.invalidate(&joining);
         }
     }
 }
@@ -155,5 +187,25 @@ pub(super) fn enforce_link_timeouts(
         if timed_out {
             commands.trigger(Disconnect { entity });
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn late_read_cannot_replace_a_newer_session_after_logout() {
+        let mut delayed = AuthRead::Loading("alice".into());
+        let mut other = AuthRead::Loading("bruno".into());
+        let admitted = HashSet::from(["alice".into()]);
+        delayed.invalidate(&admitted);
+        other.invalidate(&admitted);
+        // Neither an active player nor a pending save remains by now.
+        delayed.invalidate(&HashSet::new());
+        assert!(!delayed.finish("alice"));
+        assert!(other.finish("bruno"));
+        let mut fresh = AuthRead::Loading("alice".into());
+        assert!(fresh.finish("alice"));
     }
 }
