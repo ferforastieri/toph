@@ -3,9 +3,7 @@ use std::collections::HashMap;
 use chrono::DateTime;
 use serde_json::Value;
 
-pub const CLASS_IDS: [&str; 9] = [
-    "warrior", "guardian", "thief", "priest", "wizard", "archer", "idoll", "magician", "soldier",
-];
+pub use toph_game_data::CLASS_IDS;
 
 pub fn class_id_or_warrior(id: &str) -> &'static str {
     CLASS_IDS

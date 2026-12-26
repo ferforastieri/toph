@@ -1,6 +1,6 @@
-# Contratos HTTP e WebSocket
+# Contratos HTTP e WebTransport
 
-JSON em `camelCase` nos dois sentidos. Erros usam `{ "error": "codigo" }`.
+Nas rotas HTTP, JSON em `camelCase` nos dois sentidos. Erros usam `{ "error": "codigo" }`.
 Corpo máximo de 32 KB. Mutações com `Origin` de outro site são recusadas e há
 rate limit por instância. Tokens de sessão são opacos (`Authorization: Bearer`);
 o portal os guarda em cookies `HttpOnly`.
@@ -38,13 +38,13 @@ Conta: `userName` com 3 a 32 letras/números; senha com 10 a 200 caracteres.
 | POST | `/v1/account/characters/{id}/restore` | cancela a exclusão |
 
 `name`: 3 a 24 letras/números; `archetype` em `warrior`, `guardian`, `thief`,
-`priest`, `wizard`, `archer`, `idoll`, `magician`; `gender` `male`/`female`.
+`priest`, `wizard`, `archer`, `idoll`, `magician`, `soldier`; `gender` `male`/`female`.
 Até 4 personagens por conta.
 
-`CharacterResponse` inclui `hpPercent` e `manaPercent` (inteiros de 0 a 100)
-na API e no `AuthSuccess` do servidor de jogo. Os registros antigos sem
-esses campos retornam 100; zero é válido. Só o servidor fornece os valores.
-Os snapshots públicos continuam sem os indicadores privados.
+A API devolve `hpPercent` e `manaPercent` em `CharacterResponse` (0 a 100).
+O portal repassa os percentuais no objeto de entrada. No jogo, `AuthSuccess`
+e `PlayerVitals` trazem os valores atuais e máximos. XP, cristais e poções
+chegam somente ao dono em `GameEvent::Progress`.
 
 ### Servidores e tickets de jogo
 
@@ -77,7 +77,7 @@ Não há notícias semeadas nem tradução automática.
 | Método | Rota | Observação |
 |---|---|---|
 | GET | `/v1/admin/overview` | contagens e release atual |
-| POST | `/v1/admin/game-servers` | `{ name, region }` → `201` reino lógico no mesmo serviço WebSocket. Nome único, 2–40 caracteres; região 2–12. |
+| POST | `/v1/admin/game-servers` | `{ name, region }` → `201` reino lógico com rota WebTransport configurável. Nome único, 2–40 caracteres; região 2–12. |
 | GET | `/v1/admin/balance` | `{ min, max, classes }` com `initial`, `stats` e `revision` por classe. |
 | PUT | `/v1/admin/balance/{class}` | `{ revision, stats, reason }` → `204`; motivo de 3 a 160 caracteres, todos os 26 inteiros nos limites, custo ≤ mana máxima; conflito de revisão → `409`. |
 | POST | `/v1/admin/news` | campos de publicação → `201` com a notícia publicada |
@@ -94,25 +94,40 @@ Não há notícias semeadas nem tradução automática.
 | GET | `/v1/admin/ai-memories` | lista memórias da IA |
 | POST | `/v1/admin/ai-memories` | `{ entityId, content, importance?, tags? }` |
 
-## Game server (`toph-game`, porta 8081)
+## Game server
 
-Endpoint público: `ws://host:8081/ws` (produção: `wss://toph-game.vira.ia.br/ws`).
-O HTTP na mesma porta atende `GET /health/live` e `GET /health/ready`; `/ws` é
-proxied para o servidor Lightyear interno (`GAME_WS_BIND_ADDR`, padrão
-`127.0.0.1:8085`).
+`GAME_SERVER_LOGIN_ENDPOINT` é a URL HTTPS padrão do WebTransport. A API usa a rota específica de `GAME_REALM_ROUTES` quando configurada. O processo de destino confere o reino antes de consumir o ingresso. O cliente envia o ingresso somente depois de estabelecer a sessão. O canal HTTP em 8081 serve apenas `GET /health/live` e `GET /health/ready`. A prontidão exige transporte aberto e banco acessível. A entrada em jogo requer um navegador com WebTransport em contexto seguro. O portal em desenvolvimento pode fornecer `certificateDigest` com a impressão SHA-256 do certificado local. Em produção a confiança é do navegador.
 
 O tempo real usa **Lightyear 0.31** com serialização binária `postcard` em
 canais confiáveis/ordenados e inputs nativos preditos. Não há JSON no tráfego de
-jogo. O tick é fixo em **60 Hz** (`TICK_RATE_HZ`, 60 a 120).
+jogo. O tick é fixo em **60 Hz** (`TICK_RATE_HZ` deve ser 60).
 
 ### Mensagens da aplicação (canal confiável `GameChannel`)
 
 | Direção | Mensagem | Campos | Efeito |
 |---|---|---|---|
 | cliente → servidor | `AuthRequest` | `ticket`, `character_id` | valida ticket HS256 de uso único, reino, manutenção e personagem |
-| servidor → cliente | `AuthResult::Ok(AuthSuccess)` | `characterId`, `name`, `archetype`, `worldId`, `worldName`, `serverTimeTick`, `tickRateHz`, `position { x, z }`, `level`, `hp`, `maxHp`, `mana`, `maxMana`, `xp`, `xpNext`, `crystals`, `potions` | entrada no mundo |
-| servidor → cliente | `AuthResult::Error { code }` | `invalid_game_ticket`, `ticket_already_used`, `account_unavailable`, `character_not_found`, `character_pending_deletion`, `server_unavailable`, `already_playing`, `internal_error` | rejeita e encerra |
+| servidor → cliente | `AuthResult::Ok(AuthSuccess)` | `character_id`, `name`, `archetype`, `world_id`, `world_name`, `server_time_tick`, `tick_rate_hz`, `position { x, z, altitude, mounted }`, `level`, `hp`, `max_hp`, `mana`, `max_mana` | entrada no mundo |
+| servidor → cliente | `AuthResult::Error { code }` | `invalid_game_ticket`, `ticket_already_used`, `account_unavailable`, `character_not_found`, `character_pending_deletion`, `server_unavailable`, `already_playing`, `invalid_class`, `internal_error` | rejeita e encerra |
+| cliente → servidor | `TownRequest` | `Browse`, `List`, `Buy`, `Cancel`, `Collect`, `ToggleCharm`, `FoundClan`, `LeaveClan`, `Invite`, `Accept`, `LeaveParty`, `ClanPage`, `ManageClan` | solicita operações de mercado, equipamento, clã e grupo |
+| servidor → cliente | `GameEvent::Town` | `sheet`, `message`, `offers`, `band`, `clan`, `rank`, `peers`, `roster_page`, `charm`, `earned` | ficha e ofertas permitidas para o solicitante |
+| servidor → cliente | `GameEvent::Party` | `members`, `invitation` | atualiza os nomes do grupo e o convite de cada destinatário |
+| servidor → cliente | `GameEvent::Timing` | `hz`, `peak_us` | frequência medida e maior tempo de simulação na janela de um segundo |
+| servidor → cliente | `GameEvent::Progress` | `character_id`, `progress { xp, xp_next, crystals, potions }` | somente o dono, na entrada e em mudanças |
 | servidor → cliente | `GameEvent::Notice { text, tone }` | `tone`: `info`, `loot`, `combat`, `error` | avisos e feedback de combate/coleta |
+
+A definição binária fica em [messages.rs](../../shared/game-protocol/src/messages.rs).
+A ficha inclui o efeito da habilidade, cura por poção e defesa concedida pelo
+amuleto. `ClanPage` usa páginas a partir de zero com até cinco outros membros.
+`ManageClan` identifica o clã, o personagem e a ação. O banco verifica o
+cargo atual até no aceite do convite. Promoção, rebaixamento e transferência
+são exclusivos da liderança. A remoção por oficial só vale para membros
+comuns. O servidor responde apenas à conexão solicitante. Distribua cliente e
+servidor juntos, com a versão 5 nas URLs do JavaScript e do WASM.
+
+Em `List`, o preço é em cristais por poção. Se houver destinatário, o servidor
+confere o clã e a faixa na oferta e na compra. Consulte as
+[regras de Solmar](game-design.md).
 
 ### Input (`PlayerInput`, nativo do Lightyear)
 
@@ -120,22 +135,26 @@ jogo. O tick é fixo em **60 Hz** (`TICK_RATE_HZ`, 60 a 120).
 |---|---|---|
 | `x`, `z` | `i8` em {-1, 0, 1} | direção em espaço de mundo, quantizada em 8 eixos a partir da câmera |
 | `sprint` | `bool` | correr |
+| `mount` | `bool` | solicitar montaria a partir do nível 10 |
+| `climb` | `i8` limitado a −1, 0 ou 1 | descer, manter altitude ou subir em montaria a partir do nível 20 |
+| `pvp`, `hostile` | `bool` | atacar jogador e indicar modo hostil. O servidor valida a área protegida e o direito de revidar |
 | `attack`, `skill`, `interact`, `drink` | `bool` | ações de um tick, validadas no servidor |
 
 ### Componentes replicados
 
 | Componente | Campos principais | Replicação |
 |---|---|---|
-| `Position` | `x`, `z` | predito para o jogador local, interpolado para os demais |
-| `PlayerIdentity` | `characterId`, `name`, `archetype` | todos os clientes |
-| `PlayerVitals` | `level`, `hp`, `maxHp`, `mana`, `maxMana`, `xp`, `xpNext`, `crystals`, `potions`, `alive` | todos os clientes |
-| `PlayerAction` | `kind` (`None`, `Attack`, `Skill`, `Hit`, `Die`, `Collect`, `Drink`, `LevelUp`), `seq` | todos os clientes |
-| `MobInfo` / `MobHealth` | tipo (`Sombra`), nível, `hp`, `maxHp`, `alive` | criaturas da região |
+| `Position` | `x`, `z`, `altitude`, `mounted` | predito para o jogador local, interpolado para os demais |
+| `PlayerIdentity` | `character_id`, `name`, `archetype` | jogadores na área de interesse do mesmo reino |
+| `PlayerVitals` | `level`, `hp`, `max_hp`, `mana`, `max_mana`, `alive` | jogadores na área de interesse do mesmo reino |
+| `PlayerAction` | `kind` (`None`, `Attack`, `Skill`, `Hit`, `Die`, `Collect`, `Drink`, `LevelUp`), `seq` | jogadores na área de interesse do mesmo reino |
+| `MobInfo` / `MobHealth` | tipo (`Sombra`), nível, `hp`, `max_hp`, `alive` | criaturas da região |
 | `NodeInfo` / `NodeReady` | índice, tipo (`Crystal`, `Herb`), disponível | nós de coleta |
-| `LootInfo` | `xp`, `crystals`, `potions` | recompensas no chão |
+| `LootInfo` | `xp`, `crystals`, `potions` | apenas o dono da recompensa |
 
-Posições e progresso são gravados no SurrealDB a cada `PERSIST_EVERY_TICKS`
-(padrão 60 ticks). O servidor é autoritativo para movimento, combate, coleta e
+O servidor enfileira posição e progresso a cada `PERSIST_EVERY_TICKS`
+(padrão 60 ciclos, intervalo de 1 a 180). A gravação é assíncrona e só é
+confirmada após a resposta do banco. Veja [recuperação](architecture.md#rede-e-persistência). O servidor é autoritativo para movimento, combate, coleta e
 recompensas; o cliente só envia intenção.
 
 ## Download (`toph-download`, porta 8082)

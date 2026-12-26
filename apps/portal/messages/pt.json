@@ -303,7 +303,7 @@
     "loading": "Carregando Toph…",
     "joining": "Entrando no reino…",
     "error": "Não foi possível manter a conexão com o jogo. Tente novamente ou volte à conta para escolher outro personagem.",
-    "unsupported": "Para explorar Solmar, abra o jogo em um navegador com WebGL 2 e aceleração gráfica.",
+    "unsupported": "Para explorar Solmar, abra o jogo em um navegador com WebGL 2, WebTransport e aceleração gráfica.",
     "retry": "Tentar novamente",
     "exit": "Voltar à conta",
     "canvas": "Toph · Mundo em 3D",

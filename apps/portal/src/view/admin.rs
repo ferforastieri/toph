@@ -1,8 +1,9 @@
+use crate::balance::BALANCE_GROUPS;
 use leptos::prelude::*;
 
 use crate::api::{
-    Account, AdminAccountPage, AdminAudit, AdminOverview, BALANCE_GROUPS, BALANCE_STAT_KEYS,
-    BalanceResponse, Character, GameServer, NewsArticle, NewsPage,
+    Account, AdminAccountPage, AdminAudit, AdminOverview, BalanceResponse, Character, GameServer,
+    NewsArticle, NewsPage,
 };
 use crate::i18n::{CLASS_IDS, Locale, Page, class_id_or_warrior, format_date};
 use crate::view::{
@@ -75,7 +76,7 @@ pub fn admin_page(ctx: &ViewCtx, data: &AdminView) -> AnyView {
             let mut groups = Vec::new();
             for (group_name, fields) in BALANCE_GROUPS.iter() {
                 let mut rows = Vec::new();
-                for key in fields.iter().filter(|key| !key.is_empty()) {
+                for key in fields.iter() {
                     let label_key = format!("Balance.stats.{key}");
                     let label = if crate::MESSAGES.has(locale, &label_key) {
                         ctx.t(&label_key)
@@ -160,16 +161,16 @@ pub fn admin_page(ctx: &ViewCtx, data: &AdminView) -> AnyView {
         None => "/actions/admin/news".into(),
     };
     let title_val = editing
-        .map(|article| article.title.clone())
+        .map(|article| article.article.title.clone())
         .unwrap_or_default();
     let category_val = editing
-        .map(|article| article.category.clone())
+        .map(|article| article.article.category.clone())
         .unwrap_or_default();
     let body_val = editing
-        .map(|article| article.body.clone())
+        .map(|article| article.article.body.clone())
         .unwrap_or_default();
     let scene_val = editing
-        .map(|article| article.scene.clone())
+        .map(|article| article.article.scene.clone())
         .unwrap_or_else(|| "solmar".into());
     let scene_options = ["solmar", "aurora", "corsaria", "serena"]
         .into_iter()
@@ -184,17 +185,17 @@ pub fn admin_page(ctx: &ViewCtx, data: &AdminView) -> AnyView {
             .iter()
             .map(|item| {
                 let date = format_date(&item.published_at, locale, true);
-                let edit_href = format!("{admin_path}?newsLocale={}&editNews={}#news-editor", item.locale, item.id);
+                let edit_href = format!("{admin_path}?newsLocale={}&editNews={}#news-editor", item.article.locale, item.id);
                 let delete_action = format!("/actions/admin/news/{}/delete", item.id);
-                let confirm = ctx.tf("News.confirm", &[("title", &item.title)]);
+                let confirm = ctx.tf("News.confirm", &[("title", &item.article.title)]);
                 view! {
                     <article class="border-t border-ancient-gold/50 pt-4 text-left wrap-anywhere">
-                        <p class="text-sm font-medium text-jade-light">{format!("{} · {}", item.category, date)}</p>
-                        <h3 class="mt-2 font-display text-xl leading-snug font-semibold text-[#fff3d0]">{item.title.clone()}</h3>
+                        <p class="text-sm font-medium text-jade-light">{format!("{} · {}", item.article.category, date)}</p>
+                        <h3 class="mt-2 font-display text-xl leading-snug font-semibold text-[#fff3d0]">{item.article.title.clone()}</h3>
                         <div class="mt-2 flex flex-wrap gap-2">
                             <a class="toph-button toph-button--secondary !min-h-11 !min-w-[100px] !px-5 !py-2" href=edit_href>{ctx.t("News.edit")}</a>
                             <form method="post" action=delete_action data-confirm=confirm>
-                                <input type="hidden" name="newsLocale" value=item.locale.clone() />
+                                <input type="hidden" name="newsLocale" value=item.article.locale.clone() />
                                 <button class="toph-button toph-button--danger !min-h-11 !min-w-[100px] !px-5 !py-2" type="submit">{ctx.t("News.remove")}</button>
                             </form>
                         </div>
@@ -551,8 +552,4 @@ pub fn admin_page(ctx: &ViewCtx, data: &AdminView) -> AnyView {
         </div>
     }
     .into_any()
-}
-
-pub fn _balance_keys() -> &'static [&'static str] {
-    &BALANCE_STAT_KEYS
 }

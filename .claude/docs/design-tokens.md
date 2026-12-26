@@ -1,6 +1,6 @@
 # Tokens visuais e identidade
 
-Os tokens ficam em `apps/portal/styles/site.css` (bloco `@theme`, fonte em `styles/base.css`) e no CSS compilado `public/site.css`. Tokens
+Os tokens ficam em `apps/portal/styles/site.css` (bloco `@theme`) e no CSS compilado `public/site.css`. Tokens
 novos entram lá; não use valores mágicos quando existir token semântico.
 
 ## Paleta

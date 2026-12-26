@@ -1,19 +1,18 @@
 FROM rust:1.100.1-bookworm AS builder
 
-RUN rustup target add wasm32-unknown-unknown \
+RUN apt-get update && apt-get install -y --no-install-recommends python3 && rustup target add wasm32-unknown-unknown \
     && curl -fsSL https://github.com/trunk-rs/trunk/releases/download/v0.22.3/trunk-x86_64-unknown-linux-gnu.tar.gz \
        | tar -xz -C /usr/local/bin trunk
 
 WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY shared shared
 COPY apps/portal apps/portal
 COPY apps/game/client apps/game/client
-COPY apps/game/build-web.sh apps/game/build-web.sh
+COPY apps/game/build-web.sh apps/game/package-region.py apps/game/solmar.toml apps/game/
 
 RUN cd /src/apps/portal && cargo build --release --locked
-RUN cd /src/apps/game/client && trunk build --release \
-    && mkdir -p /src/apps/portal/public/game \
-    && cp -a dist/. /src/apps/portal/public/game/ \
-    && rm -rf /src/apps/portal/public/game/index.html /src/apps/portal/public/game/.trunk-lock /src/apps/portal/public/game/.stage
+RUN bash apps/game/build-web.sh
 
 FROM debian:bookworm-slim
 

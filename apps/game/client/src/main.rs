@@ -3,9 +3,10 @@ use std::time::Duration;
 
 use bevy::asset::AssetMetaCheck;
 use bevy::prelude::*;
-use toph_game_assets::{GameAssetsPlugin, load_boot};
+use toph_game_assets::GameAssetsPlugin;
 use toph_game_audio::GameAudioPlugin;
 use toph_game_character::GameCharacterPlugin;
+use toph_game_core::bootstrap::load_boot;
 use toph_game_core::{
     CameraOrbit, GameSettings, GameTouchInput, GameWorldMap, NetStats, NoticeFeed, SessionState,
     SfxQueue, WorldMap,

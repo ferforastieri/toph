@@ -1,18 +1,17 @@
 # Arquitetura do backend
 
-Workspace Cargo em `backend/` com bibliotecas de domínio e três serviços
-binários. O SurrealDB é o único armazenamento persistente.
+Workspace Cargo na raiz do repositório com bibliotecas de domínio e três serviços
+binários. O SurrealDB é o único banco. Cada servidor de jogo pode manter
+um [diário local de recuperação](../../infra/README.md#distribuição-de-reinos-e-recuperação),
+obrigatório em produção e com rotas de reino configuradas.
 
 ```
 backend/
 ├── crates/
 │   ├── domain/          contas, personagens e regras puras
-│   ├── protocol/        contratos JSON (HTTP e DTOs do portal)
 │   ├── security/        Argon2, tokens opacos, JWT HS256, Turnstile, rate limit
 │   ├── releases/        canal de release e tokens de download
-│   ├── persistence/     schema e repositórios SurrealDB
-│   ├── simulation/      mundo, colisão, movimento e tipos do jogo (compartilhado com o cliente)
-│   └── game-protocol/   protocolo Lightyear compartilhado entre servidor e cliente
+│   └── persistence/     schema e repositórios SurrealDB
 └── services/
     ├── api/             HTTP: contas, auth, personagens, servidores, tickets, releases e admin
     ├── game/            Bevy headless + Lightyear a 60 Hz, persistência de snapshots
@@ -24,11 +23,12 @@ backend/
 | Camada | Papel |
 |---|---|
 | `domain` | entidades e regras sem dependência de rede, banco ou runtime |
-| `protocol` | structs `serde` dos contratos HTTP e DTOs de personagem/ticket/reino |
+| `shared/game-data` | identificadores das classes, atributos e limites |
+| `shared/api-contracts` | structs `serde` dos contratos HTTP e DTOs de personagem/ticket/reino |
 | `security` | hash de senha, tokens opacos, JWT, verificação Turnstile, rate limit |
 | `releases` | leitura do canal de release e assinatura/validação de tokens de download |
 | `persistence` | schema e repositórios sobre SurrealDB (`surrealkv` em produção, `kv-mem` em testes) |
-| `simulation` | `WorldMap` (JSON versionado), colisão, movimento determinístico a 60 Hz e tipos de protocolo |
+| `simulation` | `WorldMap` (JSON versionado), colisão, movimento determinístico a 60 Hz e componentes de estado |
 | `game-protocol` | registro único de mensagens, canal confiável, input e componentes replicados do Lightyear |
 
 ## Serviço `api`
@@ -49,43 +49,45 @@ backend/
 ## Serviço `game`
 
 - Binário Bevy headless + Lightyear 0.31, tick fixo de **60 Hz** (`TICK_RATE_HZ`,
-  aceita 60 a 120).
+  rejeita valores diferentes de 60).
 - Expõe `TOPH_BIND_ADDR` (padrão `0.0.0.0:8081`) com `GET /health/live`,
-  `GET /health/ready` e `GET /ws`. O `/ws` é um proxy WebSocket para o servidor
-  Lightyear interno em `GAME_WS_BIND_ADDR` (padrão `127.0.0.1:8085`), mantendo o
-  mesmo endpoint público e o mesmo caminho no Caddy/túnel.
-- Autenticação: o cliente abre o WebSocket e envia `AuthRequest { ticket,
+  `GET /health/ready`. A sessão do jogo usa HTTP/3 sobre UDP em `GAME_TRANSPORT_ADDR`.
+- Autenticação: o cliente abre uma sessão WebTransport e envia `AuthRequest { ticket,
   character_id }` pelo canal confiável. O servidor valida o ticket HS256 de uso
   único emitido pela API (`POST /v1/game-tickets`), reino, manutenção, conta
   ativa, posse do personagem e consome o ticket em `ticket_use`. Em sucesso
   carrega posição e progresso do SurrealDB e responde `AuthResult::Ok`; em erro
   responde `AuthResult::Error { code }` e encerra a conexão.
 - `toph-simulation` define o mundo `solmar` em
-  `backend/crates/simulation/assets/worlds/solmar.json` (praça, obstáculos,
+  `shared/simulation/assets/worlds/solmar.json` (praça, obstáculos,
   criaturas, nós de coleta e props). A mesma colisão e `apply_player_input`
   rodam no servidor e na predição do cliente. Não existe mais `layout.txt`,
   `world.txt` nem índice Rayon.
 - Movimento e estado do jogador são replicados com Lightyear: o jogador local é
   predito/reconciliado e os demais são interpolados. Criaturas, nós de coleta e
-  recompensas são entidades replicadas.
-- Combate PvE, coleta, loot, poções, XP/nível, mana e vida rodam no
-  `FixedUpdate` a 60 Hz. O cliente envia somente `PlayerInput` (direção em 8
-  eixos, sprint, atacar, habilidade, coletar, poção); o servidor valida alcance,
-  cooldown, mana, morte e recompensas.
-- Persistência: worker assíncrono grava mudanças de progresso e posições
-  (`character_position` e `world_snapshot`) fora do tick crítico. A cada
-  `PERSIST_EVERY_TICKS` (padrão 60 ticks, 1 s) as posições são enviadas; o
-  progresso só é enviado quando muda. Ao desconectar, o servidor envia o estado
-  final do personagem. A tabela existente usa `x` e `y`; no novo mundo `y`
-  guarda a coordenada Z e `world_snapshot` registra `x` e `z`.
-- Reinos criados no painel continuam usando o mesmo processo e banco. O reino
+  recompensas são entidades replicadas após a autenticação. Apenas o dono
+  recebe o drop e os eventos de progresso privado.
+- Combate PvE e PvP, coleta, recompensas, poções, XP, nível, mana e vida rodam
+  a 60 Hz. O servidor valida as intenções de movimento e combate de
+  `PlayerInput`. O canal ordenado recebe `TownRequest` para grupo, clã,
+  equipamento e mercado. O saldo vem da sessão autenticada.
+- A cada `PERSIST_EVERY_TICKS` (padrão de 60 ciclos), o servidor agrupa
+  progresso e posição por reino. Um worker grava os dois juntos por lote
+  fora da simulação. Uma operação de mercado pendente impede que uma
+  gravação periódica sobrescreva a carteira antes da confirmação.
+  Ao sair, o personagem fica reservado até a confirmação da gravação final.
+  Em `character_position`, os campos `x` e `y` representam X e Z. O campo
+  `altitude` guarda a altura sobre o terreno.
+- Reinos usam o mesmo banco e podem ter processos separados por `GAME_REALM_ROUTES`. O reino
   da configuração usa as chaves antigas; outros reinos usam `realm:chave`.
 - `balance` é lido do SurrealDB no momento da entrada do personagem; mudanças
   de balanceamento valem para novas entradas e o perfil inválido cai em
   `Stats::initial(classe)`.
 - Uma segunda entrada simultânea do mesmo personagem retorna
-  `already_playing`. Tickets inválidos, expirados, reutilizados ou de outro
-  reino/servidor são rejeitados antes de criar qualquer entidade no mundo.
+  `already_playing`. A entrada aceita invalida leituras simultâneas do
+  mesmo personagem, mesmo se a resposta atrasada chegar depois da saída.
+  O servidor recusa ingressos inválidos, expirados, reutilizados ou de
+  reinos desconhecidos antes de criar entidades no mundo.
 
 ## Serviço `download`
 
@@ -102,7 +104,8 @@ backend/
 ## Persistência (SurrealDB)
 
 Tabelas principais: `account`, `session`, `character`, `ticket_use`, `realm`,
-`balance`, `server_state`, `world_snapshot`, `character_position`, `ai_memory`, `news` e `audit`.
+`balance`, `server_state`, `world_snapshot`, `character_position`, `potion_offer`,
+`potion_sale`, `exchange_receipt`, `ai_memory`, `news` e `audit`.
 IDs de negócio são campos explícitos para evitar acoplamento à sintaxe de
 record ID do SurrealDB.
 
@@ -121,5 +124,5 @@ record ID do SurrealDB.
   systemd no CT.
 - Em `TOPH_ENVIRONMENT=production` os serviços recusam chaves de
   desenvolvimento, endpoint `memory`, Turnstile vazio, endpoint de jogo sem
-  `wss://` fora de localhost e download sem R2 configurado.
+  `https://` ou em loopback e download sem R2 configurado.
 - Sem dependência de PostgreSQL, Redis, .NET ou Node no backend.

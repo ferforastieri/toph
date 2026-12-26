@@ -247,13 +247,13 @@ pub fn news_list(ctx: &ViewCtx, news: Result<NewsPage, ApiError>, page: u32) -> 
         .items
         .iter()
         .map(|item| {
-            let scene = match item.scene.as_str() {
-                "aurora" | "corsaria" | "serena" | "solmar" => item.scene.as_str(),
+            let scene = match item.article.scene.as_str() {
+                "aurora" | "corsaria" | "serena" | "solmar" => item.article.scene.as_str(),
                 _ => "solmar",
             };
             let image = format!("/media/landing/{scene}.webp");
             let date = crate::i18n::format_date(&item.published_at, locale, true);
-            let body = item.body.clone();
+            let body = item.article.body.clone();
             let read_label = ctx.t("News.read");
             let collapse_label = ctx.t("News.collapse");
             let long = body.chars().count() > 240;
@@ -262,10 +262,10 @@ pub fn news_list(ctx: &ViewCtx, news: Result<NewsPage, ApiError>, page: u32) -> 
                     <img class="aspect-[2.4] w-full object-cover" src=image width="1920" height="1080" alt="" />
                     <div class="p-3 sm:p-5">
                         <p class="text-sm font-medium text-jade-light">
-                            {format!("{} · ", item.category)}
+                            {format!("{} · ", item.article.category)}
                             <time datetime=item.published_at.clone()>{date}</time>
                         </p>
-                        <h3 class="mt-2 font-display text-xl leading-snug font-semibold text-[#fff3d0]">{item.title.clone()}</h3>
+                        <h3 class="mt-2 font-display text-xl leading-snug font-semibold text-[#fff3d0]">{item.article.title.clone()}</h3>
                         {if long {
                             view! {
                                 <div class="mt-3 text-lg leading-relaxed whitespace-pre-wrap">

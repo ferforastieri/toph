@@ -11,8 +11,8 @@ use axum::{
 };
 use serde_json::{Value, json};
 use toph_domain::character::ARCHETYPES;
+use toph_game_data::balance::{BalanceChange, Stats};
 use toph_persistence::{AuditRecord, models::BalanceRecord};
-use toph_protocol::balance::{BalanceChange, Stats};
 
 pub async fn list(
     State(state): State<AppState>,

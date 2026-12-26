@@ -7,5 +7,4 @@ license = "MIT"
 [dependencies]
 bevy.workspace = true
 lightyear.workspace = true
-toph-game-assets.workspace = true
 toph-game-core.workspace = true

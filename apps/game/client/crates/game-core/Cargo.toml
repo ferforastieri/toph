@@ -7,6 +7,19 @@ license = "MIT"
 [dependencies]
 bevy.workspace = true
 lightyear.workspace = true
-serde.workspace = true
 toph-game-protocol.workspace = true
 toph-simulation.workspace = true
+toph-protocol.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "=0.3.107"
+wasm-bindgen = "=0.2.130"
+web-sys = { version = "=0.3.107", features = [
+    "Window",
+    "Document",
+    "Element",
+    "HtmlElement",
+    "Location",
+    "Storage",
+] }

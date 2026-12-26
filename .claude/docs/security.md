@@ -12,7 +12,8 @@
   - `DOWNLOAD_AUTHORIZATION_SIGNING_KEY` de desenvolvimento ou fora do formato
     base64 de 32 bytes;
   - `TURNSTILE_SECRET_KEY` vazio;
-  - endpoint de jogo `ws://` fora de localhost;
+  - endpoint de jogo sem HTTPS ou em loopback na API;
+  - ausência de certificado, chave PEM ou diário de recuperação no jogo;
   - download sem `R2_ENDPOINT`, `R2_ACCESS_KEY_ID` ou `R2_SECRET_ACCESS_KEY`.
 - O bucket R2 `toph-releases` é privado; o bucket não deve ser público nem usar
   `r2.dev`.
@@ -23,8 +24,7 @@
 - Tokens de sessão opacos; o banco guarda só o hash.
 - Access token curto + refresh rotativo revogável; sessão de até 30 dias no
   portal, em cookies `HttpOnly`, `SameSite=Lax` e `Secure` em produção.
-- Login e cadastro usam Turnstile (widget gerenciado para
-  `toph.vira.ia.br`).
+- O cadastro em produção usa Turnstile. O login da API recebe nome e senha.
 - Rate limit por instância na API e por conta/SHA no download; corpo limitado a
   32 KB; mutações com `Origin` de outro site são recusadas.
 
@@ -37,10 +37,16 @@
   vinculado à conta e ao SHA da release; a rota de download rejeita tokens
   inválidos e travessia de caminho.
 
+O portal ignora `GAME_CERT_DIGEST` em produção. O navegador deve confiar
+na cadeia pública do servidor de jogo. Mantenha a chave TLS e os diários
+fora do repositório, com acesso restrito ao serviço. Cada processo precisa de
+seu próprio [diretório de recuperação](../../infra/README.md#distribuição-de-reinos-e-recuperação).
+
 ## Superfície pública
 
-- Portas dos serviços ficam em `127.0.0.1` no CT; o acesso externo é somente
-  pelos hostnames do túnel Cloudflare.
+- O túnel Cloudflare atende os serviços HTTP locais. O jogo exige uma rota própria
+  de WebTransport com HTTP/3, UDP e certificado público. Validar a rota antes do merge.
+- O endpoint de saúde do jogo fica em `127.0.0.1:8081`.
 - SurrealDB fica preso a `127.0.0.1:8000`.
 - O painel administrativo exige conta `Administrator`; a criação de admin é só
   por CLI no CT.

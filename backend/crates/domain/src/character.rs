@@ -1,8 +1,6 @@
 pub const MAX_CHARACTERS_PER_ACCOUNT: usize = 4;
 pub const DELETION_GRACE_DAYS: i64 = 7;
-pub const ARCHETYPES: &[&str] = &[
-    "warrior", "guardian", "thief", "priest", "wizard", "archer", "idoll", "magician", "soldier",
-];
+pub const ARCHETYPES: &[&str] = &toph_game_data::CLASS_IDS;
 pub const GENDERS: &[&str] = &["male", "female"];
 
 pub struct CharacterRules;
