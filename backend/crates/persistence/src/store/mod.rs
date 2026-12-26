@@ -2,6 +2,7 @@ mod accounts;
 mod audit;
 mod balance;
 mod characters;
+pub mod exchange;
 mod memories;
 mod news;
 mod realms;
@@ -126,6 +127,9 @@ impl Store {
             DEFINE INDEX IF NOT EXISTS server_state_server_id ON server_state FIELDS server_id UNIQUE;
             DEFINE INDEX IF NOT EXISTS realm_server ON realm FIELDS server_id UNIQUE;
             DEFINE INDEX IF NOT EXISTS realm_name ON realm FIELDS normalized_name UNIQUE;
+            DEFINE INDEX IF NOT EXISTS offer_key ON potion_offer FIELDS offer_id UNIQUE;
+            DEFINE INDEX IF NOT EXISTS exchange_operation ON exchange_receipt FIELDS operation UNIQUE;
+            DEFINE INDEX IF NOT EXISTS sale_time ON potion_sale FIELDS sold_at;
             DEFINE INDEX IF NOT EXISTS balance_class ON balance FIELDS archetype UNIQUE;
             DEFINE INDEX IF NOT EXISTS world_snapshot_world_id ON world_snapshot FIELDS world_id UNIQUE;
             DEFINE INDEX IF NOT EXISTS character_position_character_id ON character_position FIELDS character_id UNIQUE;

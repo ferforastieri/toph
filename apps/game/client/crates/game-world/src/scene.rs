@@ -103,20 +103,59 @@ pub(super) fn spawn_plaza(
     }
 }
 
-pub(super) fn spawn_props(
-    commands: &mut Commands,
-    assets: &WorldAssets,
-    world: &toph_game_core::WorldMap,
+#[derive(Resource)]
+pub(super) struct FarProps(pub WorldAssets);
+
+/// Budget scene construction and unload distant props. Physics always uses
+/// the complete shared layout. Hysteresis avoids churn at cell boundaries.
+pub(super) fn stream_props(
+    mut commands: Commands,
+    assets: Res<WorldAssets>,
+    far: Res<FarProps>,
+    world: Res<GameWorldMap>,
+    rig: Res<CameraRig>,
+    settings: Res<toph_game_core::GameSettings>,
+    mut active: Local<std::collections::HashMap<usize, (Entity, bool)>>,
 ) {
-    for (index, prop) in world.props.iter().enumerate() {
-        let y = ground_height(prop.x, prop.z);
-        let transform = Transform::from_xyz(prop.x, y, prop.z)
+    use toph_game_core::Quality;
+    let radius = match settings.quality {
+        Quality::Low => 32.,
+        Quality::Medium => 48.,
+        Quality::High => 90.,
+    };
+    let mut budget = 8;
+    for (index, prop) in world.0.props.iter().enumerate() {
+        let distance = (rig.focus.x - prop.x).hypot(rig.focus.z - prop.z);
+        if distance > radius + 6.
+            && let Some((entity, _)) = active.remove(&index)
+        {
+            commands.entity(entity).try_despawn();
+        }
+        if distance > radius || budget == 0 {
+            continue;
+        }
+        let threshold = radius * 0.55;
+        let distant = match active.get(&index) {
+            Some((entity, old)) => {
+                if (*old && distance > threshold - 3.) || (!*old && distance < threshold + 3.) {
+                    continue;
+                }
+                commands.entity(*entity).try_despawn();
+                !old
+            }
+            None => distance > threshold,
+        };
+        let lod = if distant { &far.0 } else { &*assets };
+        let transform = Transform::from_xyz(prop.x, ground_height(prop.x, prop.z), prop.z)
             .with_rotation(Quat::from_rotation_y(prop.yaw))
             .with_scale(Vec3::splat(prop.scale));
-        commands
+        let id = commands
             .spawn((transform, Visibility::default()))
             .with_children(|parent| {
-                props::spawn_prop(parent, assets, &prop.kind, index as u32);
-            });
+                props::spawn_prop(parent, lod, &prop.kind, index as u32);
+            })
+            .id();
+        active.insert(index, (id, distant));
+        budget -= 1;
     }
 }

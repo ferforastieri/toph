@@ -4,6 +4,7 @@ pub(super) fn spawn_player(
     commands: &mut Commands,
     resources: &ServerResources,
     loaded: &LoadedCharacter,
+    grid: &Grid,
     client: Entity,
     peer_id: PeerId,
     tick: u64,
@@ -34,7 +35,6 @@ pub(super) fn spawn_player(
         crystals: loaded.progress.crystals,
         potions: loaded.progress.potions,
     };
-    let progress = progress_from(&vitals, &private);
     let action = PlayerAction::default();
     let session = PlayerSession {
         peer_id,
@@ -42,7 +42,14 @@ pub(super) fn spawn_player(
         realm: loaded.realm.clone(),
         character_id: loaded.character_id.clone(),
         base_stats: loaded.stats,
+        clan: loaded.clan.clone(),
+        charm: loaded.charm,
+        next_request: 0,
         next_attack_tick: 0,
+        skill: toph_game_data::skills::starter(&loaded.archetype).expect("validated class"),
+        next_skill: 0,
+        guard_until: 0,
+        inspired_until: 0,
         recover_tick: if alive {
             0
         } else {
@@ -51,9 +58,10 @@ pub(super) fn spawn_player(
         next_regen_tick: tick + hz,
         action_until_tick: 0,
         action_seq: 0,
-        last_saved: Some(progress),
     };
     commands.spawn((
+        grid.location(loaded.position),
+        pvp::Combatant::default(),
         loaded.position,
         PlayerIdentity {
             character_id: loaded.character_id.clone(),
@@ -69,7 +77,7 @@ pub(super) fn spawn_player(
         InterpolationTarget::to_clients(NetworkTarget::AllExceptSingle(peer_id)),
         ControlledBy {
             owner: client,
-            lifetime: Default::default(),
+            lifetime: Lifetime::Persistent,
         },
     ));
     AuthSuccess {
@@ -97,6 +105,23 @@ pub(super) fn move_players(
         if !vitals.alive {
             continue;
         }
-        apply_player_input(&resources.world, &mut position, &input.0);
+        apply_player_input(&resources.world, &mut position, &input.0, vitals.level);
+    }
+}
+
+impl PlayerSession {
+    pub(super) fn combat_stats(&self, level: i32, tick: u64) -> Stats {
+        let mut stats = self.base_stats.at_level(i64::from(level));
+        if tick < self.guard_until {
+            stats.damage_reduction = (stats.damage_reduction + 25).min(95);
+        }
+        if tick < self.inspired_until {
+            stats.damage_boost += 20;
+        }
+        if self.charm {
+            stats.physical_defense += 5;
+            stats.magic_defense += 5;
+        }
+        stats
     }
 }

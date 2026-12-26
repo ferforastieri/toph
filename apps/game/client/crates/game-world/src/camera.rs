@@ -3,6 +3,9 @@ use super::*;
 #[allow(clippy::too_many_arguments)]
 pub(super) fn update_camera(
     time: Res<Time>,
+    pads: Query<&Gamepad>,
+    mouse: Res<ButtonInput<MouseButton>>,
+    motion: Res<bevy::input::mouse::AccumulatedMouseMotion>,
     keys: Res<ButtonInput<KeyCode>>,
     mut orbit: ResMut<CameraOrbit>,
     mut rig: ResMut<CameraRig>,
@@ -11,10 +14,19 @@ pub(super) fn update_camera(
     world: Res<GameWorldMap>,
 ) {
     let dt = time.delta_secs().min(0.1);
+    if mouse.pressed(MouseButton::Right) {
+        orbit.yaw -= motion.delta.x * 0.005;
+        orbit.pitch += motion.delta.y * 0.005;
+    }
+    if let Some(pad) = pads.iter().next() {
+        let axis = pad.right_stick();
+        orbit.yaw -= axis.x * dt * 2.;
+        orbit.pitch -= axis.y * dt;
+    }
     if keys.pressed(KeyCode::KeyQ) {
         orbit.yaw += 1.7 * dt;
     }
-    if keys.pressed(KeyCode::KeyE) {
+    if keys.pressed(KeyCode::KeyT) {
         orbit.yaw -= 1.7 * dt;
     }
     if keys.just_pressed(KeyCode::KeyV) {
@@ -33,13 +45,7 @@ pub(super) fn update_camera(
             let spawn = world.0.spawn();
             Vec3::new(spawn.x, ground_height(spawn.x, spawn.z), spawn.z)
         },
-        |position| {
-            Vec3::new(
-                position.x,
-                ground_height(position.x, position.z),
-                position.z,
-            )
-        },
+        |position| Vec3::new(position.x, position.height(), position.z),
     );
     let target_focus = feet + Vec3::new(0.0, 1.25, 0.0);
     let blend = 1.0 - (-dt * 9.5).exp();

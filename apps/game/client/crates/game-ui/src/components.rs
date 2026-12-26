@@ -106,3 +106,38 @@ pub(super) fn style_buttons(
         });
     }
 }
+
+pub(super) fn gauge(
+    parent: &mut Spawner<'_>,
+    field: HudField,
+    caption: &'static str,
+    fill: BarFill,
+    height: f32,
+    color: Color,
+    track: Color,
+) {
+    parent.spawn((field, label(caption, 13., theme::PARCHMENT)));
+    let radius = BorderRadius::all(px(height * 0.5));
+    parent
+        .spawn((
+            Node {
+                width: percent(100.),
+                height: px(height),
+                border_radius: radius,
+                ..default()
+            },
+            BackgroundColor(track),
+        ))
+        .with_children(|bar| {
+            bar.spawn((
+                fill,
+                Node {
+                    width: percent(0.),
+                    height: percent(100.),
+                    border_radius: radius,
+                    ..default()
+                },
+                BackgroundColor(color),
+            ));
+        });
+}

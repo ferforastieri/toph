@@ -29,6 +29,7 @@ pub fn load_boot() -> Option<Boot> {
         let character_id = std::env::var("TOPH_BOOT_CHARACTER").unwrap_or_else(|_| "local".into());
         Some(Boot(play::Boot {
             endpoint,
+            certificate_digest: std::env::var("TOPH_BOOT_CERT_DIGEST").ok()?,
             ticket,
             character: BootCharacter {
                 id: character_id,
@@ -78,3 +79,35 @@ pub fn navigate_to(url: &str) {
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn navigate_to(_url: &str) {}
+
+pub fn valid_transport(boot: &Boot) -> bool {
+    play::valid_endpoint(&boot.endpoint, false)
+        && ((cfg!(target_arch = "wasm32") && boot.certificate_digest.is_empty())
+            || play::valid_digest(&boot.certificate_digest))
+}
+
+// A reload returns to the authenticated portal to obtain a fresh one-use ticket.
+// Bound the number of retries across page loads, even on a flapping network.
+#[cfg(target_arch = "wasm32")]
+pub fn retry_connection(boot: &Boot, reset: bool) {
+    let Some(storage) = web_sys::window().and_then(|w| w.session_storage().ok().flatten()) else {
+        return;
+    };
+    let key = format!("toph:retry:{}:{}", boot.server_id, boot.character.id);
+    if reset {
+        let _ = storage.remove_item(&key);
+        return;
+    }
+    let tries = storage
+        .get_item(&key)
+        .ok()
+        .flatten()
+        .and_then(|v| v.parse::<u8>().ok())
+        .unwrap_or_default();
+    if tries < 2 && storage.set_item(&key, &(tries + 1).to_string()).is_ok() {
+        reload_page();
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn retry_connection(_: &Boot, _: bool) {}

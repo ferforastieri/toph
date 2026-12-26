@@ -20,6 +20,8 @@ pub struct LoadedCharacter {
     pub name: String,
     pub archetype: String,
     pub progress: Progress,
+    pub charm: bool,
+    pub clan: String,
     pub position: Position,
     pub stats: Stats,
 }
@@ -100,16 +102,29 @@ pub async fn load_character(
     let saved_position = store
         .load_character_position(&scoped(&realm, &character.character_id))
         .await
-        .ok()
-        .flatten();
+        .map_err(|_| "internal_error".to_string())?;
     let position = match saved_position {
         Some(saved) if saved.world_id == config.world_id => {
-            Position::new(saved.x as f32, saved.y as f32)
+            let mut pos = Position::new(saved.x as f32, saved.y as f32);
+            if character.level >= i64::from(toph_simulation::FLIGHT_LEVEL)
+                && saved.altitude.is_finite()
+            {
+                pos.altitude = (saved.altitude as f32).clamp(0., toph_simulation::MAX_ALTITUDE);
+                pos.mounted = pos.altitude > 0.;
+            }
+            if pos.x.is_finite() && pos.z.is_finite() {
+                pos
+            } else {
+                world.spawn()
+            }
         }
         _ => world.spawn(),
     };
     let position = world.resolve_collision(position, PLAYER_RADIUS);
 
+    if toph_game_data::skills::starter(&character.archetype).is_none() {
+        return Err("invalid_class".into());
+    }
     let stats = store
         .balances()
         .await
@@ -123,7 +138,13 @@ pub async fn load_character(
         })
         .unwrap_or_else(|| Stats::initial(&character.archetype));
 
+    let wallet = store
+        .wallet(&character.character_id)
+        .await
+        .map_err(|_| "internal_error".to_string())?;
     Ok(LoadedCharacter {
+        charm: wallet.charm,
+        clan: wallet.clan,
         account_id,
         realm,
         character_id: character.character_id,

@@ -3,6 +3,7 @@ use super::*;
 #[allow(clippy::type_complexity)]
 pub(super) fn update_hud(
     session: Res<SessionState>,
+    touch: Res<GameTouchInput>,
     stats: Res<toph_game_core::NetStats>,
     local: Query<(&PlayerIdentity, &PlayerVitals, &Position), With<Controlled>>,
     mut fields: Query<(&HudField, &mut Text, &mut TextColor)>,
@@ -22,7 +23,10 @@ pub(super) fn update_hud(
                     .map(|(_, vitals, _)| vitals.level)
                     .or_else(|| session.auth.as_ref().map(|auth| auth.level))
                     .unwrap_or(1);
-                text.0 = format!("Guerreira · Nv. {level}");
+                text.0 = format!(
+                    "Nv. {level} · {}",
+                    if touch.hostile { "Hostil" } else { "Pacífico" }
+                );
             }
             HudField::HpValue => {
                 if let Some((_, vitals, _)) = local {
@@ -35,7 +39,13 @@ pub(super) fn update_hud(
                 }
             }
             HudField::XpValue => {
-                text.0 = format!("XP {} / {}", session.progress.xp, session.progress.xp_next);
+                text.0 = if session.progress.xp_next == 0
+                    && local.is_some_and(|(_, v, _)| v.level >= toph_game_core::MAX_LEVEL)
+                {
+                    "Nível máximo".into()
+                } else {
+                    format!("XP {} / {}", session.progress.xp, session.progress.xp_next)
+                };
             }
             HudField::Crystals => {
                 let crystals = session.progress.crystals;
@@ -64,8 +74,17 @@ pub(super) fn update_hud(
                 } else {
                     "-- ms".into()
                 };
-                let tick = if stats.tick_hz > 0 { stats.tick_hz } else { 60 };
-                text.0 = format!("{tick} Hz · {rtt} · {:.0} FPS", stats.fps);
+                let tick = if stats.tick_hz > 0 {
+                    stats.tick_hz.to_string()
+                } else {
+                    "--".into()
+                };
+                let fps = match stats.fps {
+                    fps if fps <= 0. => "--".into(),
+                    fps if fps < 1. => "<1".into(),
+                    fps => format!("{fps:.0}"),
+                };
+                text.0 = format!("{tick} Hz · {rtt} · {fps} FPS");
                 color.0 = if stats.connected {
                     theme::JADE
                 } else {
@@ -74,7 +93,11 @@ pub(super) fn update_hud(
             }
             HudField::Coordinates => {
                 if let Some((_, _, position)) = local {
-                    text.0 = format!("X {:.1} · Z {:.1}", position.x, position.z);
+                    text.0 = if position.mounted {
+                        format!("Montaria · {:.1} m", position.altitude)
+                    } else {
+                        format!("X {:.1} · Z {:.1}", position.x, position.z)
+                    };
                 } else {
                     text.0.clear();
                 }
@@ -90,7 +113,11 @@ pub(super) fn update_hud(
             BarFill::Mana => (vitals.mana as f32 / vitals.max_mana.max(1) as f32).clamp(0.0, 1.0),
             BarFill::Xp => {
                 if session.progress.xp_next <= 0 {
-                    0.0
+                    if vitals.level >= toph_game_core::MAX_LEVEL {
+                        1.0
+                    } else {
+                        0.0
+                    }
                 } else {
                     (session.progress.xp as f32 / session.progress.xp_next as f32).clamp(0.0, 1.0)
                 }
@@ -134,6 +161,7 @@ pub(super) fn player_frame(root: &mut Spawner<'_>) {
     root.spawn((
         player_panel,
         PlayerPanel,
+        theme::HudPanel,
         BackgroundColor(theme::PANEL),
         BorderColor::all(theme::JADE_DARK),
     ))
@@ -173,81 +201,33 @@ pub(super) fn player_frame(root: &mut Spawner<'_>) {
                 });
             });
 
-        panel.spawn((HudField::HpValue, label("PV 0 / 0", 13.0, theme::PARCHMENT)));
-        panel
-            .spawn((
-                Node {
-                    width: percent(100.0),
-                    height: px(12.0),
-                    border_radius: BorderRadius::all(px(6.0)),
-                    ..default()
-                },
-                BackgroundColor(Color::srgb(0.14, 0.08, 0.08)),
-            ))
-            .with_children(|bar| {
-                bar.spawn((
-                    BarFill::Hp,
-                    Node {
-                        width: percent(100.0),
-                        height: percent(100.0),
-                        border_radius: BorderRadius::all(px(6.0)),
-                        ..default()
-                    },
-                    BackgroundColor(theme::HP),
-                ));
-            });
-        panel.spawn((
+        gauge(
+            panel,
+            HudField::HpValue,
+            "PV",
+            BarFill::Hp,
+            12.,
+            theme::HP,
+            Color::srgb(0.14, 0.08, 0.08),
+        );
+        gauge(
+            panel,
             HudField::ManaValue,
-            label("PM 0 / 0", 13.0, theme::PARCHMENT),
-        ));
-        panel
-            .spawn((
-                Node {
-                    width: percent(100.0),
-                    height: px(10.0),
-                    border_radius: BorderRadius::all(px(5.0)),
-                    ..default()
-                },
-                BackgroundColor(Color::srgb(0.07, 0.09, 0.16)),
-            ))
-            .with_children(|bar| {
-                bar.spawn((
-                    BarFill::Mana,
-                    Node {
-                        width: percent(100.0),
-                        height: percent(100.0),
-                        border_radius: BorderRadius::all(px(5.0)),
-                        ..default()
-                    },
-                    BackgroundColor(theme::MANA),
-                ));
-            });
-        panel.spawn((
+            "PM",
+            BarFill::Mana,
+            10.,
+            theme::MANA,
+            Color::srgb(0.07, 0.09, 0.16),
+        );
+        gauge(
+            panel,
             HudField::XpValue,
-            label("XP 0 / 100", 13.0, theme::PARCHMENT),
-        ));
-        panel
-            .spawn((
-                Node {
-                    width: percent(100.0),
-                    height: px(8.0),
-                    border_radius: BorderRadius::all(px(4.0)),
-                    ..default()
-                },
-                BackgroundColor(Color::srgb(0.14, 0.11, 0.05)),
-            ))
-            .with_children(|bar| {
-                bar.spawn((
-                    BarFill::Xp,
-                    Node {
-                        width: percent(0.0),
-                        height: percent(100.0),
-                        border_radius: BorderRadius::all(px(4.0)),
-                        ..default()
-                    },
-                    BackgroundColor(theme::XP),
-                ));
-            });
+            "XP",
+            BarFill::Xp,
+            8.,
+            theme::XP,
+            Color::srgb(0.14, 0.11, 0.05),
+        );
         panel
             .spawn(Node {
                 column_gap: px(18.0),
@@ -264,6 +244,7 @@ pub(super) fn world_status(root: &mut Spawner<'_>) {
     // ----- Top-center: world and connection status -----
     root.spawn((
         DesktopOnly,
+        theme::HudPanel,
         Node {
             position_type: PositionType::Absolute,
             top: px(18.0),
@@ -288,7 +269,7 @@ pub(super) fn world_status(root: &mut Spawner<'_>) {
         ));
         top.spawn((
             HudField::Status,
-            label("60 Hz · -- ms · 60 FPS", 13.0, theme::JADE),
+            label("-- Hz · -- ms · -- FPS", 13.0, theme::JADE),
         ));
         top.spawn((HudField::Coordinates, label("", 12.0, theme::MUTED)));
     });
@@ -322,7 +303,7 @@ pub(super) fn notices(root: &mut Spawner<'_>) {
                 left.spawn((
                     DesktopOnly,
                     label(
-                        "WASD mover · Shift correr · Espaço atacar · F habilidade · E coletar · R poção · Q/E câmera · V 1ª pessoa · M mapa · Esc menu",
+                        "WASD mover · Shift correr · Espaço atacar · F habilidade · E coletar · R poção · Q/T câmera · V 1ª pessoa · M mapa · Esc menu\nH modo · X PvP · G montaria (Nv. 10) · PgUp/PgDn voo (Nv. 20)",
                         13.0,
                         Color::srgb(0.86, 0.92, 0.89),
                     ),

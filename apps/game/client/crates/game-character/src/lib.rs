@@ -22,7 +22,6 @@ use toph_game_core::theme;
 use toph_game_core::{
     ActionKind, CameraOrbit, Controlled, Interpolated, LootInfo, MobHealth, MobInfo, NodeInfo,
     NodeKind, NodeReady, PlayerAction, PlayerIdentity, PlayerVitals, Position, Predicted,
-    ground_height,
 };
 
 const MODEL_YAW_OFFSET: f32 = 0.0;

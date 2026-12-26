@@ -17,6 +17,8 @@ pub(super) fn handle_new_links(
 }
 
 pub(super) fn receive_auth_requests(
+    players: Query<&PlayerSession>,
+    saves: Res<Saves>,
     resources: Res<ServerResources>,
     mut links: Query<(Entity, &mut MessageReceiver<AuthRequest>, &mut LinkSession), With<ClientOf>>,
 ) {
@@ -30,8 +32,21 @@ pub(super) fn receive_auth_requests(
             let config = resources.config.clone();
             let world = resources.world.clone();
             let auth_tx = resources.auth_tx.clone();
+            // A read started before the last logout checkpoint must never replace it.
+            let stale = saves.closing(&request.character_id)
+                || players
+                    .iter()
+                    .any(|s| s.character_id == request.character_id);
             resources.runtime.spawn(async move {
-                let result = load_character(&store, &config, &world, &request).await;
+                let result = load_character(&store, &config, &world, &request)
+                    .await
+                    .and_then(|loaded| {
+                        if stale {
+                            Err("already_playing".into())
+                        } else {
+                            Ok(loaded)
+                        }
+                    });
                 let _ = auth_tx.send(AuthOutcome { client, result });
             });
             break;
@@ -48,6 +63,9 @@ pub(super) fn process_auth_outcomes(
     mut senders: Query<&mut MessageSender<AuthResult>, With<ClientOf>>,
     mut links: Query<(&mut LinkSession, &RemoteId), With<ClientOf>>,
     players: Query<&PlayerSession>,
+    mut regions: ResMut<Regions>,
+    mut allocator: ResMut<RoomAllocator>,
+    saves: Res<Saves>,
 ) {
     let outcomes: Vec<AuthOutcome> = {
         let mut rx = inbox.0.lock().expect("auth inbox lock");
@@ -73,9 +91,10 @@ pub(super) fn process_auth_outcomes(
                 link.rejected_tick = Some(tick);
             }
             Ok(loaded) => {
-                if players
-                    .iter()
-                    .any(|session| session.character_id == loaded.character_id)
+                if saves.closing(&loaded.character_id)
+                    || players
+                        .iter()
+                        .any(|session| session.character_id == loaded.character_id)
                     || !joining.insert(loaded.character_id.clone())
                 {
                     if let Ok(mut sender) = senders.get_mut(outcome.client) {
@@ -86,11 +105,28 @@ pub(super) fn process_auth_outcomes(
                     link.rejected_tick = Some(tick);
                     continue;
                 }
-                commands.entity(outcome.client).insert(ReplicationSender);
+                let Some(grid) = regions.enter(
+                    &loaded.realm,
+                    &resources.world,
+                    &mut allocator,
+                    &mut commands,
+                ) else {
+                    if let Ok(mut sender) = senders.get_mut(outcome.client) {
+                        sender.send::<GameChannel>(AuthResult::Error {
+                            code: "server_unavailable".into(),
+                        });
+                    }
+                    link.rejected_tick = Some(tick);
+                    continue;
+                };
+                commands
+                    .entity(outcome.client)
+                    .insert((grid.view(loaded.position), ReplicationSender));
                 let success = spawn_player(
                     &mut commands,
                     &resources,
                     &loaded,
+                    grid,
                     outcome.client,
                     remote_id.0,
                     tick,

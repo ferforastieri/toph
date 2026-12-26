@@ -49,8 +49,7 @@ delas entra no build, no runtime ou nos assets do jogo.
 
 - Reinos são mundos de jogo independentes, com nome, região e estado
   (disponível/manutenção), expostos pela API em `/v1/game-servers`.
-- Sistemas planejados, ainda não implementados: **clãs**, **guerras** e
-  **territórios**.
+- Clãs persistem entre sessões. Guerras e territórios continuam em planejamento.
 
 ## Classes (as nove)
 
@@ -132,12 +131,42 @@ e [notas de atualização](https://forum.mir4global.com/post/2028).
 - Fórum da comunidade.
 - NPCs, missões, instâncias e encontros fora da praça.
 
+## Regras aprovadas na #40
+
+- PvP em todo o mundo fora das áreas protegidas. A praça de Solmar é protegida. Nenhum ataque pode atravessar a zona. Em modo pacífico o personagem só revida contra quem o atacou. Em modo hostil pode iniciar o combate.
+- Montaria a partir do nível 10, voo a partir do nível 20, teto de teste de 30 m acima do terreno e combate aéreo por distância tridimensional.
+- Mercado de jogadores. Trocas diretas apenas dentro do mesmo clã. O preço unitário em cristais deve ficar entre 80% e 120% da mediana das vendas dos últimos sete dias. Sem histórico, não liberar a troca.
+
+### Regras iniciais de Solmar para testes
+
+O servidor usa os atributos do editor da classe e o catálogo em
+`shared/game-data/src/skills.rs`. Cada classe tem uma habilidade inicial.
+Guardião e Idoll aplicam defesa e inspiração por cinco segundos. O sacerdote
+cura. Os três atingem o próprio personagem e aliados vivos do grupo em até
+12 m. O ladrão recupera um quarto do dano efetivo. O mago atrasa o próximo
+ataque da vítima. As demais classes têm golpes com potências e recargas
+diferentes. Os valores de teste ainda precisam de balanceamento.
+
+A praça protege um raio de 14 m em qualquer altura. O direito de revidar
+termina ao entrar na praça, morrer ou encerrar a sessão de um dos envolvidos.
+A compensação de latência consulta no máximo nove ciclos de posição da vítima.
+O servidor verifica a proteção tanto agora quanto na posição consultada.
+
+O primeiro item negociável é uma poção por anúncio. A troca direta exige escolher um jogador do mesmo clã a até 15 m na aba social após definir o preço no mercado. Apenas o destinatário e o anunciante veem a oferta. O servidor confere novamente o clã
+de ambos e o preço na compra. Vendas privadas e anúncios sem venda não
+influenciam a mediana. Os limites são arredondados para dentro da faixa.
+Personagens da mesma conta não negociam entre si. O vendedor pode retirar
+a oferta ou receber os cristais depois da venda. O amuleto inicial é
+pessoal e acrescenta cinco pontos a cada defesa quando equipado.
+Grupos de até cinco são temporários. Convites duram 30 segundos e exigem
+até 15 m no mesmo reino para o envio.
+
 ## Lacunas (não inventar)
 
 - Lore: origem de Toph, história, divindades, facções, NPCs, cidades dentro das
   regiões e cronologia.
-- Gameplay: habilidades exclusivas por classe, PvP, instâncias, demais itens,
-  crafting, economia e regras de montarias/fellows.
+- Gameplay: habilidades adicionais, masmorras, demais itens,
+  crafting e aquisição de montarias/fellows.
 - Decisões em aberto: se "Idol" e "Magician" ficam em inglês e se existem raças jogáveis.
 
 ## Cliente 3D
@@ -149,12 +178,11 @@ primeiro marco de produção cobre a região piloto **Solmar** definida em JSON 
 habilidade, dano, morte, coleta, poção e nível), câmera orbital/primeira pessoa,
 movimentação WASD/toque predita e validada pelo servidor, combate PvE, coleta,
 loot, XP/nível, poções, HUD, minimapa, mapa, menu/configurações, áudio e
-controles de toque em Bevy UI. A rede é Lightyear 0.31 sobre WebSocket a 60 Hz,
+controles de toque em Bevy UI. A rede é Lightyear 0.31 sobre WebTransport a 60 Hz,
 com ticket HS256 de uso único. O guia está em `apps/game/README.md` e o plano
 completo em `.claude/docs/game-implementation-plan.md`.
 
-Ainda fora do primeiro marco: as 15 regiões antigas, PvP, guildas, crafting,
-montarias e apps nativos/Steam/mobile. A arte de produção será gerada no PC do
+Ainda fora do primeiro marco ficam as 15 regiões antigas, crafting e apps nativos/Steam/mobile. A arte de produção será gerada no PC do
 Fernando (TRELLIS.2/ComfyUI/Blender) e entra pelo pipeline de assets sem
 reescrever o código; o cliente usa assets livres de teste (KayKit CC0, fontes
 DejaVu e áudio procedural) até lá.

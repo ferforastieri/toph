@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 pub struct Boot {
     pub endpoint: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub certificate_digest: String,
     pub ticket: String,
     pub character: BootCharacter,
     pub server_id: String,
@@ -62,9 +64,65 @@ fn default_exit() -> String {
     "Voltar à conta".into()
 }
 
+/// The ticket travels in the authenticated game channel, never in the URL.
+pub fn valid_endpoint(endpoint: &str, production: bool) -> bool {
+    let Ok(url) = url::Url::parse(endpoint) else {
+        return false;
+    };
+    if !endpoint.starts_with("https://")
+        || url.scheme() != "https"
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.fragment().is_some()
+        || url.query().is_some()
+        || url.port() == Some(0)
+        || endpoint.chars().any(|c| c.is_whitespace() || c == '\\')
+    {
+        return false;
+    }
+    match url.host() {
+        None => false,
+        Some(url::Host::Domain(name)) => {
+            !production
+                || !name
+                    .trim_end_matches('.')
+                    .split('.')
+                    .next_back()
+                    .is_some_and(|part| part == "localhost")
+        }
+        Some(url::Host::Ipv4(ip)) => !ip.is_unspecified() && (!production || !ip.is_loopback()),
+        Some(url::Host::Ipv6(ip)) => !ip.is_unspecified() && (!production || !ip.is_loopback()),
+    }
+}
+
+pub fn valid_digest(digest: &str) -> bool {
+    digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn transport_requires_https_and_rejects_embedded_credentials() {
+        for bad in [
+            "wss://game.invalid/ws",
+            "ws://localhost",
+            "https://host:0",
+            "https://a:b@host",
+            "https://host/#x",
+            "https://host/?ticket=abc",
+            "http://localhost",
+        ] {
+            assert!(!valid_endpoint(bad, false));
+        }
+        assert!(valid_endpoint("https://game.example:4433/toph", true));
+        assert!(valid_endpoint("https://127.0.0.1:4433", false));
+        assert!(!valid_endpoint("https://127.0.0.1:4433", true));
+        assert!(valid_digest(&"ab".repeat(32)));
+        assert!(!valid_digest(&"xy".repeat(32)));
+        assert!(!valid_digest("ab"));
+    }
+
     #[test]
     fn portal_and_client_share_the_same_boot_format() {
         let wire = serde_json::json!({

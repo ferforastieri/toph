@@ -109,9 +109,7 @@ flowchart LR
     Browser[Portal web em Rust] --> Web[Leptos SSR + Axum + BFF]
     Browser --> GameClient[Cliente Bevy WASM no navegador]
     Web --> API[API Rust / Axum]
-    Web --> Game[Game server Rust / WebSocket]
-    GameClient --> API
-    GameClient --> Game
+    GameClient -->|WebTransport| Game[Game server Rust]
     API --> DB[(SurrealDB)]
     Game --> DB
     API --> Download[Download service Rust / Axum]
@@ -123,7 +121,7 @@ flowchart LR
   ficam em cookies `HttpOnly`; o jogo recebe um ticket de uso único.
 - **Cliente 3D:** Bevy WASM com cena de Solmar, personagem animado, câmera
   orbital/primeira pessoa, HUD/menus em Bevy UI, áudio e Lightyear a 60 Hz com
-  predição/reconciliação sobre WebSocket (WebTransport preparado para depois).
+  predição/reconciliação sobre WebTransport.
 - **API:** autoridade de escrita para contas, sessões, personagens, tickets de
   jogo, releases, administração, auditoria e memória da IA.
 - **Game server:** Bevy headless + Lightyear em tick fixo de 60 Hz, com
@@ -133,5 +131,5 @@ flowchart LR
   `Range`, cache e proteção de caminho.
 
 Endereços de produção: `https://toph.vira.ia.br` (portal),
-`https://toph-api.vira.ia.br` (API), `wss://toph-game.vira.ia.br/ws` (jogo) e
+`https://toph-api.vira.ia.br` (API), `GAME_SERVER_LOGIN_ENDPOINT` (jogo, rota pública a definir) e
 `https://toph-downloads.vira.ia.br` (downloads).

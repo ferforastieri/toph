@@ -2,8 +2,12 @@ use super::*;
 
 #[allow(clippy::type_complexity)]
 pub(super) fn tick_mobs(
+    resources: Res<ServerResources>,
     timeline: Res<LocalTimeline>,
-    mut mobs: Query<(&Position, &mut MobHealth, &mut MobRuntime, &MobInfo), Without<PlayerSession>>,
+    mut mobs: Query<
+        (&Position, &mut MobHealth, &mut MobRuntime, &MobInfo, &Realm),
+        Without<PlayerSession>,
+    >,
     mut players: Query<
         (
             &Position,
@@ -17,7 +21,7 @@ pub(super) fn tick_mobs(
 ) {
     let tick = now_tick(&timeline);
     let hz = TICK_HZ as u64;
-    for (mob_position, mob_health, mut runtime, mob_info) in &mut mobs {
+    for (mob_position, mob_health, mut runtime, mob_info, realm) in &mut mobs {
         if !mob_health.alive {
             continue;
         }
@@ -29,7 +33,10 @@ pub(super) fn tick_mobs(
             runtime.target = None;
             continue;
         };
-        if !vitals.alive || player_position.distance(*mob_position) > MOB_ATTACK_RANGE {
+        if realm.0 != session.realm
+            || !vitals.alive
+            || player_position.distance(*mob_position) > MOB_ATTACK_RANGE
+        {
             runtime.target = None;
             continue;
         }
@@ -37,7 +44,13 @@ pub(super) fn tick_mobs(
             continue;
         }
         runtime.next_hit_tick = tick + MOB_ATTACK_INTERVAL_TICKS;
-        let stats = session.base_stats.at_level(i64::from(vitals.level));
+        if !resources
+            .world
+            .line_of_sight(*mob_position, *player_position)
+        {
+            continue;
+        }
+        let stats = session.combat_stats(vitals.level, tick);
         if roll(stats.evasion) {
             notify(&mut senders, session.client, "Esquiva", NoticeTone::Combat);
             continue;

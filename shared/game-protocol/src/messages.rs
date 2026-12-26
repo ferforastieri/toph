@@ -32,6 +32,15 @@ pub struct AuthSuccess {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum GameEvent {
+    Town(TownView),
+    Party {
+        members: Vec<String>,
+        invitation: String,
+    },
+    Timing {
+        hz: u32,
+        peak_us: u32,
+    },
     Progress {
         character_id: String,
         progress: PlayerProgress,
@@ -48,4 +57,58 @@ pub enum NoticeTone {
     Loot,
     Combat,
     Error,
+}
+
+/// Ordered requests. Prices are per potion, in whole crystals. Identity and
+/// balances always come from the authenticated server session.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum TownRequest {
+    Browse(u32),
+    List {
+        price: i64,
+        recipient: Option<String>,
+    },
+    Buy(String),
+    Cancel(String),
+    Collect,
+    ToggleCharm,
+    FoundClan,
+    LeaveClan,
+    Invite {
+        character: String,
+        clan: bool,
+    },
+    Accept,
+    LeaveParty,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct CharacterSheet {
+    pub level: i32,
+    pub skill: String,
+    pub cost: i64,
+    pub cooldown_secs: u64,
+    pub physical_attack: i64,
+    pub magic_attack: i64,
+    pub physical_defense: i64,
+    pub magic_defense: i64,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct TownView {
+    pub sheet: CharacterSheet,
+    pub message: String,
+    pub offers: Vec<Offer>,
+    pub band: Option<(i64, i64)>,
+    pub clan: String,
+    pub charm: bool,
+    pub earned: i64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Offer {
+    pub key: String,
+    pub price: i64,
+    pub mine: bool,
+    pub clan_only: bool,
 }

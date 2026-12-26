@@ -161,6 +161,7 @@ pub struct CharacterPositionRecord {
     pub world_id: String,
     pub x: f64,
     pub y: f64,
+    pub altitude: f64,
     pub updated_at: String,
 }
 
@@ -189,4 +190,11 @@ pub enum CharacterCreateOutcome {
     Created,
     SlotsFull,
     NameUnavailable,
+}
+
+#[derive(Debug, Clone, SurrealValue)]
+pub struct PlayerCheckpoint {
+    pub actor: String,
+    pub progress: Progress,
+    pub location: CharacterPositionRecord,
 }

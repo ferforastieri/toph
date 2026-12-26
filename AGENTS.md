@@ -32,7 +32,7 @@ nem toda ferramenta lê o `CLAUDE.md` nem resolve os `@imports` dele.
 | responsabilidades e dependências entre aplicações | `.claude/docs/architecture.md` |
 | arquitetura do backend | `.claude/docs/backend-architecture.md` |
 | versões travadas do backend | `.claude/docs/backend-stack.md` |
-| contratos HTTP e protocolo WebSocket | `.claude/docs/api-contracts.md` |
+| contratos HTTP e protocolo WebTransport | `.claude/docs/api-contracts.md` |
 | testes do backend | `.claude/docs/backend-testing.md` |
 | arquitetura do portal | `.claude/docs/frontend-architecture.md` |
 | versões do portal | `.claude/docs/frontend-stack.md` |

@@ -15,6 +15,7 @@ pub(super) fn set_action(
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(super) fn attack(
     mut commands: Commands,
+    resources: Res<ServerResources>,
     timeline: Res<LocalTimeline>,
     mut players: Query<
         (
@@ -28,7 +29,14 @@ pub(super) fn attack(
         Without<MobHealth>,
     >,
     mut mobs: Query<
-        (Entity, &Position, &mut MobHealth, &mut MobRuntime, &MobInfo),
+        (
+            Entity,
+            &Position,
+            &mut MobHealth,
+            &mut MobRuntime,
+            &MobInfo,
+            &Realm,
+        ),
         Without<PlayerSession>,
     >,
     mut senders: Query<&mut MessageSender<GameEvent>, With<ClientOf>>,
@@ -36,11 +44,11 @@ pub(super) fn attack(
     let tick = now_tick(&timeline);
     let hz = TICK_HZ as u64;
     for (player_entity, position, mut vitals, mut action, mut session, inputs) in &mut players {
-        if !vitals.alive {
+        if !vitals.alive || inputs.0.pvp {
             continue;
         }
         let input = &inputs.0;
-        let stats = session.base_stats.at_level(i64::from(vitals.level));
+        let stats = session.combat_stats(vitals.level, tick);
         let client = session.client;
 
         if input.attack || input.skill {
@@ -48,28 +56,41 @@ pub(super) fn attack(
                 continue;
             }
             let skill = input.skill;
-            if skill && i64::from(vitals.mana) < stats.mana_cost {
-                notify(&mut senders, client, "Mana insuficiente", NoticeTone::Error);
+            if skill && abilities::is_support(session.skill) {
+                continue;
+            }
+            if skill && (tick < session.next_skill || i64::from(vitals.mana) < stats.mana_cost) {
+                notify(
+                    &mut senders,
+                    client,
+                    "Aguarde a recarga ou recupere mana",
+                    NoticeTone::Error,
+                );
                 continue;
             }
             let best = combat::nearest(
                 *position,
                 stats.range as f32,
                 mobs.iter()
-                    .filter(|(_, _, health, _, _)| health.alive)
+                    .filter(|(_, pos, health, _, _, realm)| {
+                        health.alive
+                            && realm.0 == session.realm
+                            && position.distance(**pos) <= stats.range as f32
+                            && resources.world.line_of_sight(*position, **pos)
+                    })
                     .map(|(id, pos, ..)| (id, *pos)),
             );
             let Some(mob_entity) = best else {
                 notify(&mut senders, client, "Sem alvo por perto", NoticeTone::Info);
                 continue;
             };
-            let Ok((_, mob_position, mut mob_health, mut runtime, mob_info)) =
+            let Ok((_, mob_position, mut mob_health, mut runtime, mob_info, _)) =
                 mobs.get_mut(mob_entity)
             else {
                 continue;
             };
             if skill {
-                vitals.mana = (vitals.mana - stats.mana_cost as i32).max(0);
+                session.spend_skill(tick, &mut vitals, &stats);
             }
             let interval = (stats.interval_ms.max(1) as u64 * hz).div_ceil(1000).max(1);
             session.next_attack_tick = tick + interval;
@@ -92,7 +113,23 @@ pub(super) fn attack(
                 continue;
             }
             let critical = roll(stats.crit);
-            let damage = combat::player_damage(&stats, skill, critical);
+            let mut tuned = stats;
+            if skill && session.skill.physical {
+                tuned.magic_attack = stats.physical_attack;
+            }
+            let mut damage = combat::player_damage(&tuned, skill, critical);
+            if skill {
+                damage = (i64::from(damage) * session.skill.power / 100)
+                    .clamp(1, i64::from(i32::MAX)) as i32;
+                abilities::on_hit(
+                    session.skill,
+                    &mut vitals,
+                    damage.min(mob_health.hp),
+                    &mut runtime.next_hit_tick,
+                    tick,
+                );
+                notify(&mut senders, client, session.skill.name, NoticeTone::Combat);
+            }
             mob_health.hp = (mob_health.hp - damage).max(0);
             notify(
                 &mut senders,
@@ -114,6 +151,7 @@ pub(super) fn attack(
                         crystals,
                         potions,
                     },
+                    Realm(session.realm.clone()),
                     LootRuntime {
                         owner: session.character_id.clone(),
                         expires_tick: tick + LOOT_EXPIRE_SECS * hz,

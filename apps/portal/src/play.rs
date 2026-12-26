@@ -107,11 +107,10 @@ pub(super) async fn handle_play_page(
             return render_document(state, ctx, seo, play_error_page(ctx, text));
         }
     };
-    let endpoint = ticket.server.login_endpoint.clone();
-    let local_ws = endpoint.starts_with("ws://localhost")
-        || endpoint.starts_with("ws://127.0.0.1")
-        || endpoint.starts_with("ws://[::1]");
-    if !(endpoint.starts_with("wss://") || local_ws) {
+    if !toph_protocol::play::valid_endpoint(&ticket.server.login_endpoint, state.is_production())
+        || (!state.certificate_digest.is_empty()
+            && !toph_protocol::play::valid_digest(&state.certificate_digest))
+    {
         let seo = public_seo(
             state,
             ctx,
@@ -126,7 +125,7 @@ pub(super) async fn handle_play_page(
             play_error_page(ctx, MESSAGES.t(locale, "Play.error")),
         );
     }
-    let boot = play_boot(ctx, &ticket, &character);
+    let boot = play_boot(ctx, &ticket, &character, state.certificate_digest.clone());
     let seo = public_seo(
         state,
         ctx,

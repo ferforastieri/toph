@@ -24,7 +24,7 @@ pub(super) fn sync_visual_roots(
         } else if distance > 0.0 {
             root.last = *position;
         }
-        let y = ground_height(position.x, position.z);
+        let y = position.height();
         transform.translation = Vec3::new(position.x, y, position.z);
         transform.rotation = Quat::from_rotation_y(root.yaw + MODEL_YAW_OFFSET);
     }

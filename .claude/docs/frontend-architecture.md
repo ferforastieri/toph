@@ -13,9 +13,18 @@ apps/portal/
 ├── Cargo.toml · Cargo.lock
 ├── src/
 │   ├── main.rs           entrada do binário toph-portal (porta 3000)
-│   ├── lib.rs            router, handlers, ações de formulário, SEO e testes
+│   ├── lib.rs            composição do roteador e testes
+│   ├── pages.rs          seleção das páginas por idioma e sessão
+│   ├── metadata.rs       metadados, manifesto e sitemap
+│   ├── auth.rs           cadastro e acesso
+│   ├── account.rs        conta e personagens
+│   ├── play.rs           autorização e entrada no jogo
+│   ├── admin*.rs         painel, notícias e reinos
+│   ├── balance.rs        atributos das classes
+│   ├── moderation.rs     ações de moderação
+│   ├── proxies.rs        rotas de compatibilidade
 │   ├── state.rs          configuração por ambiente e cliente do backend
-│   ├── api.rs            tipos e chamadas tipadas para a API Rust existente
+│   ├── api/              chamadas por domínio usando shared/api-contracts
 │   ├── session.rs        cookies HttpOnly toph_access/toph_refresh, refresh e redirects
 │   ├── i18n.rs           locales, rotas localizadas, catálogos pt/en/es e datas
 │   └── view/             componentes Leptos: shell, home, páginas, auth, conta, jogo, admin
@@ -81,7 +90,7 @@ ticket no servidor. A página entrega:
 O cliente novo é um workspace modular em `apps/game/client` (`game-core`,
 `game-assets`, `game-net`, `game-world`, `game-render`, `game-character`,
 `game-ui`, `game-audio`). Ele lê `window.__TOPH_BOOT__`, conecta no servidor de
-jogo via Lightyear/WebSocket, autentica e desenha Solmar com HUD, minimapa,
+jogo via Lightyear/WebTransport, autentica e desenha Solmar com HUD, minimapa,
 menu, configurações e controles de toque em **Bevy UI**. Não existe mais HUD
 HTML do jogo; login, conta e administração continuam no portal. Veja
 `apps/game/README.md`.

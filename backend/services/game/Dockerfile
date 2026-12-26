@@ -12,5 +12,5 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /build/target/release/toph-game /usr/local/bin/toph-game
 USER 65532:65532
-EXPOSE 8081
+EXPOSE 8081/tcp 4433/udp
 ENTRYPOINT ["toph-game"]

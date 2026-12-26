@@ -56,12 +56,13 @@ pub(super) fn apply_shortcuts(
 }
 
 pub(super) fn sync_windows(
+    town: Res<town::Panel>,
     settings: Res<GameSettings>,
     mut menu: Query<&mut Visibility, (With<MenuRoot>, Without<MapRoot>)>,
     mut map: Query<&mut Visibility, (With<MapRoot>, Without<MenuRoot>)>,
 ) {
     for mut visibility in &mut menu {
-        *visibility = if settings.menu_open {
+        *visibility = if settings.menu_open && !town.open {
             Visibility::Visible
         } else {
             Visibility::Hidden

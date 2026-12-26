@@ -13,8 +13,7 @@ toph-game-data.workspace = true
 anyhow.workspace = true
 axum.workspace = true
 tokio.workspace = true
-futures-util.workspace = true
-tokio-tungstenite.workspace = true
+hex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tracing.workspace = true
@@ -35,9 +34,10 @@ lightyear = { workspace = true, features = [
     "interpolation",
     "input_native",
     "raw_connection",
-    "websocket",
+    "webtransport",
 ] }
 
 [dev-dependencies]
+lightyear = { workspace = true, features = ["webtransport_self_signed"] }
 toph-domain.workspace = true
 surrealdb = { workspace = true, features = ["kv-mem"] }

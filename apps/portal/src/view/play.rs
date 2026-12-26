@@ -8,9 +8,15 @@ pub use toph_protocol::play::{
     Boot as PlayBoot, BootCharacter as PlayCharacter, BootLabels as PlayLabels,
 };
 
-pub fn play_boot(ctx: &ViewCtx, ticket: &GameTicket, character: &Character) -> PlayBoot {
+pub fn play_boot(
+    ctx: &ViewCtx,
+    ticket: &GameTicket,
+    character: &Character,
+    certificate_digest: String,
+) -> PlayBoot {
     let exit_url = ctx.path(&Page::Account);
     PlayBoot {
+        certificate_digest,
         endpoint: ticket.server.login_endpoint.clone(),
         ticket: ticket.ticket.clone(),
         character: PlayCharacter {
@@ -41,9 +47,8 @@ pub fn play_page(ctx: &ViewCtx, boot: &PlayBoot, _account: &Account) -> AnyView 
     let retry = ctx.t("Play.retry");
     let canvas_label = ctx.t("Play.canvas");
     let script = format!(
-        "window.__TOPH_BOOT__ = {boot_js};\n\
-         (function(){{ const status=document.getElementById('toph-game-status'); const retry=document.getElementById('toph-game-retry'); if(retry) retry.addEventListener('click',()=>location.reload()); \
-         import('/game/toph-game.js?v=2').then(m => m.default({{ module_or_path: '/game/toph-game_bg.wasm?v=2' }})).catch(err => {{ console.error(err); if(status) status.textContent = window.__TOPH_BOOT__.labels.error; if(retry) retry.hidden=false; }}); }})();",
+        "window.__TOPH_BOOT__ = {boot_js};\n{}",
+        include_str!("play.js")
     );
     view! {
         <main class="game-shell">

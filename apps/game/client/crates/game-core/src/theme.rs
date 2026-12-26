@@ -12,3 +12,7 @@ pub const CRIMSON: Color = Color::srgb(0.88, 0.30, 0.28);
 pub const MANA: Color = Color::srgb(0.36, 0.60, 0.97);
 pub const XP: Color = Color::srgb(0.95, 0.74, 0.30);
 pub const HP: Color = Color::srgb(0.82, 0.26, 0.26);
+
+/// World labels must stay clear of these HUD panels.
+#[derive(bevy::prelude::Component)]
+pub struct HudPanel;

@@ -147,7 +147,7 @@ pub(super) fn settings_window(root: &mut Spawner<'_>) {
                                 ..default()
                             },
                             label(
-                                "Controles: WASD mover · Shift correr · Espaço atacar · F habilidade · E coletar · R poção · Q/E câmera · V 1ª pessoa · M mapa · Esc menu",
+                                "WASD mover · Shift correr · Espaço atacar · F habilidade · E coletar · R poção · V câmera · M mapa · G montar · PgUp/PgDn voar · H modo · X PvP",
                                 13.0,
                                 theme::MUTED,
                             ),
@@ -159,6 +159,7 @@ pub(super) fn settings_window(root: &mut Spawner<'_>) {
                             ..default()
                         })
                         .with_children(|row| {
+                            ui_button(row,"BOLSA E MERCADO",166.,42.,false).observe(town::open);
                             ui_button(row, "FECHAR", 120.0, 42.0, true)
                                 .observe(on_close_menu);
                             ui_button(row, "SAIR PARA A CONTA", 200.0, 42.0, false)

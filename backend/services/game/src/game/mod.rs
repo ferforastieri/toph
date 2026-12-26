@@ -1,3 +1,10 @@
+mod abilities;
+mod diagnostics;
+mod interest;
+mod pvp;
+mod social;
+mod town;
+use interest::*;
 mod transport;
 use transport::*;
 mod world;
@@ -26,7 +33,7 @@ use lightyear::connection::server::Start;
 use lightyear::prelude::input::native::ActionState;
 use lightyear::prelude::server::*;
 use lightyear::prelude::*;
-use lightyear::websocket::endpoint::{ServerConfig, WebSocketEndpoint};
+use lightyear::webtransport::endpoint::WebTransportEndpoint;
 use tokio::sync::mpsc as tokio_mpsc;
 use toph_game_data::balance::Stats;
 use toph_game_protocol::{
@@ -55,7 +62,7 @@ const NODE_INTERACT_RANGE: f32 = 3.0;
 const MOB_LEVEL: u32 = 1;
 const MOB_MAX_HP: i32 = 90;
 const MOB_ATTACK_RANGE: f32 = 28.0;
-const MAX_LEVEL: i32 = 110;
+use toph_simulation::MAX_LEVEL;
 const AUTH_TIMEOUT_TICKS: u64 = 10 * TICK_HZ as u64;
 const REJECT_TIMEOUT_TICKS: u64 = 2 * TICK_HZ as u64;
 
@@ -65,7 +72,7 @@ pub struct ServerResources {
     pub world: Arc<WorldMap>,
     pub store: Store,
     pub runtime: tokio::runtime::Handle,
-    pub persistence: tokio_mpsc::UnboundedSender<PersistSnapshot>,
+    pub persistence: tokio_mpsc::Sender<PersistSnapshot>,
     pub auth_tx: tokio_mpsc::UnboundedSender<AuthOutcome>,
 }
 
@@ -87,12 +94,18 @@ struct PlayerSession {
     realm: String,
     character_id: String,
     base_stats: Stats,
+    clan: String,
+    charm: bool,
+    next_request: u64,
     next_attack_tick: u64,
+    skill: toph_game_data::skills::Skill,
+    next_skill: u64,
+    guard_until: u64,
+    inspired_until: u64,
     recover_tick: u64,
     next_regen_tick: u64,
     action_until_tick: u64,
     action_seq: u32,
-    last_saved: Option<Progress>,
 }
 
 #[derive(Component)]
@@ -118,11 +131,23 @@ pub struct ServerGamePlugin;
 
 impl Plugin for ServerGamePlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, (start_server, spawn_world).chain())
+        app.add_plugins(RoomPlugin)
+            .init_resource::<Regions>()
+            .init_resource::<Saves>()
+            .init_resource::<town::Orders>()
+            .init_resource::<social::Parties>()
+            .init_resource::<diagnostics::TickWindow>()
+            .add_systems(FixedFirst, diagnostics::begin_tick)
+            .add_systems(FixedLast, diagnostics::finish_tick)
+            .add_systems(Startup, start_server)
             .add_systems(
                 FixedUpdate,
                 (
                     move_players,
+                    update_interest,
+                    pvp::track,
+                    abilities::support,
+                    pvp::resolve,
                     attack,
                     items::use_items,
                     tick_mobs,
@@ -135,9 +160,13 @@ impl Plugin for ServerGamePlugin {
             .add_systems(
                 Update,
                 (
+                    update_readiness,
                     handle_new_links,
                     receive_auth_requests,
                     process_auth_outcomes,
+                    // Lightyear clears message receivers in Last, even on
+                    // frames where the fixed simulation did not run.
+                    town::process,
                     cleanup_disconnected_players,
                     enforce_link_timeouts,
                 )
@@ -151,7 +180,7 @@ impl Plugin for ServerGamePlugin {
 pub fn build_app(
     config: Arc<GameConfig>,
     store: Store,
-    persistence: tokio_mpsc::UnboundedSender<PersistSnapshot>,
+    persistence: tokio_mpsc::Sender<PersistSnapshot>,
     runtime: tokio::runtime::Handle,
 ) -> Result<App, String> {
     let world = WorldMap::load(&config.world_id)

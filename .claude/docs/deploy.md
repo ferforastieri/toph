@@ -12,15 +12,14 @@ há Cloudflare Workers nem Lightsail, nem Node.js/Next.js ou Godot no build.
 |---|---|---|
 | `https://toph.vira.ia.br` | `127.0.0.1:3000` | portal Rust (Leptos SSR + Axum) + BFF + jogo WASM |
 | `https://toph-api.vira.ia.br` | `127.0.0.1:8080` | API Rust |
-| `wss://toph-game.vira.ia.br/ws` | `127.0.0.1:8081` | game server WebSocket |
+| `GAME_SERVER_LOGIN_ENDPOINT` (a definir) | UDP 4433 configurável | WebTransport |
 | `https://toph-downloads.vira.ia.br` | `127.0.0.1:8082` | download de releases |
 
 A entrada pública usa o túnel Cloudflare `toph`
 (`72ddc040-49db-4731-85d7-80c23fc0745e`, unit `cloudflared-toph.service`) com
 os quatro hostnames, sem Cloudflare Access (login próprio do portal, como
 Claudemon e Mimelie). Os nomes `*.vira.ia.br` passam pelo Worker `toph-proxy`
-já existente, que encaminha para os equivalentes `*.fer.tec.br` com suporte a
-WebSocket. O bucket R2 privado `toph-releases` guarda os arquivos de release; a
+já existente, que encaminha para os equivalentes `*.fer.tec.br` para tráfego HTTP. A rota de jogo exige validação independente de HTTP/3 sobre UDP antes do merge. O bucket R2 privado `toph-releases` guarda os arquivos de release; a
 API R2 usa credenciais S3 próprias.
 
 ## Componentes no CT
@@ -70,7 +69,11 @@ em `/etc/toph/toph.env` (nunca no repositório, chat ou logs):
 - `CLIENT_RELEASE_CHANNEL_URL=http://127.0.0.1:8082/channels/alpha.json`
 - `GAME_SERVER_ID=toph-alpha`, `GAME_SERVER_NAME=Toph Alpha`,
   `GAME_SERVER_REGION=BR`,
-  `GAME_SERVER_LOGIN_ENDPOINT=wss://toph-game.vira.ia.br/ws`
+  `GAME_SERVER_LOGIN_ENDPOINT=https://game.example.invalid` (substituir pelo endereço público)
+- `GAME_TRANSPORT_ADDR` para a interface UDP do jogo, `GAME_TLS_CERT` e
+  `GAME_TLS_KEY` para a cadeia PEM e a chave privada legíveis pelo serviço.
+  Validar entrada e reconexão de fora da rede antes do merge. Na reversão,
+  restaurar o endpoint anterior junto com os binários e o portal anteriores.
 - `R2_ENDPOINT`, `R2_BUCKET=toph-releases`, `R2_REGION=auto`,
   `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
 - `TOPH_API_INTERNAL_URL=http://127.0.0.1:8080`, `TOPH_SITE_URL=https://toph.vira.ia.br`

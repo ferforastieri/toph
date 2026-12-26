@@ -3,7 +3,7 @@
 O jogo é um app **Rust + Bevy 0.20.1** em `apps/game/client/`, compilado para
 **WebAssembly/WebGL 2** e servido pelo portal em `/{locale}/jogar`
 (`/pt/jogar`, `/en/play`, `/es/jugar`). O tempo real usa **Lightyear 0.31**
-sobre WebSocket a **60 Hz** contra o servidor headless em `backend/services/game`,
+sobre WebTransport a **60 Hz** contra o servidor headless em `backend/services/game`,
 com o mesmo SurrealDB e o mesmo ticket HS256 de uso único da API.
 
 O plano completo, a stack, o objetivo e a separação da produção de arte/GPU
@@ -46,7 +46,7 @@ curl -fsSL https://github.com/trunk-rs/trunk/releases/download/v0.22.3/trunk-x86
 # na raiz do repo: gera apps/portal/public/game (fora do Git)
 bash apps/game/build-web.sh
 
-# portal em http://127.0.0.1:3000 (precisa da API em :8080 e do jogo em :8081)
+# portal em http://127.0.0.1:3000 (precisa da API em :8080 e do jogo em UDP :4433)
 cd apps/portal && cargo run
 ```
 
@@ -57,19 +57,47 @@ cd backend
 cargo run -p toph-game
 ```
 
-Variáveis principais do servidor: `TOPH_BIND_ADDR` (HTTP health + proxy `/ws`,
-padrão `0.0.0.0:8081`), `GAME_WS_BIND_ADDR` (Lightyear interno, padrão
-`127.0.0.1:8085`), `SURREALDB_*`, `GAME_TICKET_SIGNING_KEY`,
+Consulte a [configuração WebTransport](../../infra/README.md#webtransport).
+`TOPH_BIND_ADDR` serve a saúde do serviço em 8081. Para jogar use
+`GAME_TRANSPORT_ADDR` (UDP), `GAME_TLS_CERT`, `GAME_TLS_KEY`,
+`SURREALDB_*`, `GAME_TICKET_SIGNING_KEY`,
 `GAME_SERVER_ID`, `WORLD_ID` (`solmar`) e `TICK_RATE_HZ` (fixo em 60).
 
 ## Controles
 
 - **WASD/setas**: mover; **Shift**: correr.
 - **Espaço**: atacar; **F**: habilidade; **E**: coletar/pegar loot; **R**: poção.
-- **Q/E**: girar câmera; **-/+**: zoom; **V**: alternar primeira pessoa.
+- **Q/T** ou arrastar com botão direito: girar câmera; **-/+**: zoom; **V**: alternar primeira pessoa.
 - **M**: mapa; **Esc**: menu/configurações.
 - No celular: D-pad, correr, atacar, habilidade, coletar, poção, câmera e menu
   aparecem como botões em Bevy UI.
+
+- **G** alterna a montaria no nível 10. **Page Up / Page Down** controlam o voo a partir do nível 20.
+- **H** alterna pacífico e hostil. **X** ataca um jogador permitido. **X + F** usa a habilidade ofensiva em PvP.
+- **Menu > Bolsa e mercado** dá acesso ao amuleto, poções, anúncios, vendas, grupos e clã.
+- No controle, use o analógico esquerdo para andar e o gatilho esquerdo para correr.
+  Os botões inferior, esquerdo, direito e superior atacam, usam a habilidade, interagem e bebem poção.
+  O gatilho direito ataca em PvP. No direcional, direita monta, esquerda alterna o modo e cima/baixo mudam a altura.
+
+## Renderização e carga
+
+O pacote padrão usa WebGL 2. Para incluir também o WebGPU, execute
+`TOPH_BUILD_WEBGPU=1 bash apps/game/build-web.sh` na raiz. O portal escolhe
+essa versão apenas quando o manifesto e o navegador indicam suporte.
+ Para verificar a variante WebGPU, em `apps/game/client`,
+execute `cargo check --target wasm32-unknown-unknown --no-default-features --features webgpu --locked`.
+O cenário carrega no máximo oito objetos por quadro e simplifica malhas
+distantes. O conjunto de colisões permanece completo em todas as qualidades.
+
+Na raiz, execute os cenários abaixo separadamente, sem outra compilação concorrente.
+O teste cria o banco em memória, servidor e clientes locais com certificado de teste.
+Metade dos clientes simula atraso, variação e perda na recepção. A taxa em bytes
+mede a carga recebida pela aplicação, sem o cabeçalho IP ou o custo do QUIC.
+
+```bash
+TOPH_BOTS=8 TOPH_SECONDS=60 cargo test --locked -p toph-game --test multiplayer -- --ignored --nocapture load_solmar
+TOPH_SPREAD=1 TOPH_BOTS=8 TOPH_SECONDS=60 cargo test --locked -p toph-game --test multiplayer -- --ignored --nocapture load_solmar
+```
 
 ## Estrutura
 

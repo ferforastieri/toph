@@ -14,7 +14,7 @@ pub(super) fn spawn_node_visual(
     >,
 ) {
     for (entity, position, info, ready) in &nodes {
-        let y = ground_height(position.x, position.z);
+        let y = position.height();
         let full_visibility = if ready.0 {
             Visibility::Visible
         } else {

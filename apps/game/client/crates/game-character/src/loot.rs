@@ -7,7 +7,7 @@ pub(super) fn spawn_loot_visual(
     loot: Query<(Entity, &Position), (With<LootInfo>, Without<LootVisual>)>,
 ) {
     for (entity, position) in &loot {
-        let y = ground_height(position.x, position.z);
+        let y = position.height();
         let phase = position.x * 0.7 + position.z * 0.3;
         commands
             .entity(entity)

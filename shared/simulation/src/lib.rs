@@ -5,22 +5,29 @@ use serde::{Deserialize, Serialize};
 
 pub mod world;
 pub use world::*;
+pub const MAX_LEVEL: i32 = 110;
 
-/// Player (and replicated entity) position on the playable XZ plane. The vertical
-/// coordinate comes from [`ground_height`] on the client.
+/// Altitude is relative to the deterministic ground at (x, z).
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize, Reflect)]
 pub struct Position {
     pub x: f32,
     pub z: f32,
+    pub altitude: f32,
+    pub mounted: bool,
 }
 
 impl Position {
     pub fn new(x: f32, z: f32) -> Self {
-        Self { x, z }
+        Self { x, z, ..default() }
     }
 
+    pub fn height(self) -> f32 {
+        ground_height(self.x, self.z) + self.altitude
+    }
     pub fn distance(self, other: Position) -> f32 {
-        (self.x - other.x).hypot(self.z - other.z)
+        (self.x - other.x)
+            .hypot(self.z - other.z)
+            .hypot(self.height() - other.height())
     }
 
     pub fn direction_to(self, other: Position) -> (f32, f32) {
@@ -38,6 +45,8 @@ impl Position {
 impl Ease for Position {
     fn interpolating_curve_unbounded(start: Self, end: Self) -> impl Curve<Self> {
         FunctionCurve::new(Interval::UNIT, move |t| Position {
+            altitude: start.altitude + (end.altitude - start.altitude) * t,
+            mounted: if t < 0.5 { start.mounted } else { end.mounted },
             x: start.x + (end.x - start.x) * t,
             z: start.z + (end.z - start.z) * t,
         })
@@ -51,6 +60,10 @@ pub struct PlayerInput {
     pub x: i8,
     pub z: i8,
     pub sprint: bool,
+    pub mount: bool,
+    pub climb: i8,
+    pub pvp: bool,
+    pub hostile: bool,
     pub attack: bool,
     pub skill: bool,
     pub interact: bool,
@@ -67,28 +80,8 @@ impl MapEntities for PlayerInput {
     fn map_entities<M: EntityMapper>(&mut self, _entity_mapper: &mut M) {}
 }
 
-/// Moves a player for exactly one fixed tick using the shared collision map.
-/// This is the single movement rule used by both server authority and client
-/// prediction/rollback.
-pub fn apply_player_input(world: &WorldMap, position: &mut Position, input: &PlayerInput) {
-    let x = f32::from(input.x.clamp(-1, 1));
-    let z = f32::from(input.z.clamp(-1, 1));
-    if x == 0.0 && z == 0.0 {
-        return;
-    }
-    let length = (x * x + z * z).sqrt();
-    let speed = if input.sprint {
-        SPRINT_SPEED
-    } else {
-        WALK_SPEED
-    };
-    let next = Position {
-        x: position.x + x / length * speed * TICK_DELTA,
-        z: position.z + z / length * speed * TICK_DELTA,
-    };
-    *position = world.resolve_collision(next, PLAYER_RADIUS);
-}
-
+mod movement;
+pub use movement::*;
 #[derive(Component, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlayerIdentity {
     pub character_id: String,
@@ -202,7 +195,7 @@ mod tests {
         };
         let start = position;
         for _ in 0..10 {
-            apply_player_input(&world, &mut position, &input);
+            apply_player_input(&world, &mut position, &input, 1);
         }
         let moved = start.distance(position);
         let expected = WALK_SPEED * TICK_DELTA * 10.0;
@@ -219,7 +212,7 @@ mod tests {
         let mut walk = start;
         let mut sprint = start;
         for _ in 0..30 {
-            apply_player_input(&world, &mut walk, &PlayerInput { x: 1, ..default() });
+            apply_player_input(&world, &mut walk, &PlayerInput { x: 1, ..default() }, 1);
             apply_player_input(
                 &world,
                 &mut sprint,
@@ -228,6 +221,7 @@ mod tests {
                     sprint: true,
                     ..default()
                 },
+                1,
             );
         }
         assert!(sprint.x - start.x > walk.x - start.x + 0.5);

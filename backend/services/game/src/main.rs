@@ -15,11 +15,15 @@ fn main() -> anyhow::Result<()> {
             EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
         )
         .init();
-    let config = Arc::new(GameConfig::from_env().map_err(anyhow::Error::msg)?);
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
         .context("failed to build tokio runtime")?;
+    let config = Arc::new(
+        runtime
+            .block_on(GameConfig::from_env())
+            .map_err(anyhow::Error::msg)?,
+    );
     let handle = runtime.handle().clone();
     let (store, persistence_tx) = runtime.block_on(async {
         let store = Store::connect(&config.surreal)
@@ -29,12 +33,12 @@ fn main() -> anyhow::Result<()> {
             .apply_schema()
             .await
             .context("failed to apply SurrealDB schema")?;
-        let (persistence_tx, persistence_rx) = tokio::sync::mpsc::unbounded_channel();
+        let (persistence_tx, persistence_rx) = tokio::sync::mpsc::channel(32);
         spawn_persistence_worker(store.clone(), persistence_rx);
         let listener = TcpListener::bind(&config.bind_addr)
             .await
             .with_context(|| format!("failed to bind {}", config.bind_addr))?;
-        let router = http::router(store.clone(), &config.ws_bind_addr);
+        let router = http::router(store.clone(), config.ready.clone());
         let address = listener.local_addr()?;
         handle.spawn(async move {
             if let Err(error) = axum::serve(listener, router).await {

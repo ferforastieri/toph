@@ -47,6 +47,7 @@ pub(super) fn touch_controls(
     mut touch: ResMut<GameTouchInput>,
     mut orbit: ResMut<CameraOrbit>,
 ) {
+    touch.climb = 0;
     let mut right = 0.0;
     let mut forward = 0.0;
     let mut sprint = false;
@@ -59,6 +60,8 @@ pub(super) fn touch_controls(
             DpadButton::Back => forward -= 1.0,
             DpadButton::Left => right -= 1.0,
             DpadButton::Right => right += 1.0,
+            DpadButton::Up => touch.climb += 1,
+            DpadButton::Down => touch.climb -= 1,
             DpadButton::Sprint => sprint = true,
         }
     }
@@ -96,6 +99,16 @@ pub(super) fn touch_buttons(root: &mut Spawner<'_>) {
         Visibility::Hidden,
     ))
     .with_children(|pad| {
+        pad.spawn(Node {
+            column_gap: px(4.),
+            ..default()
+        })
+        .with_children(|row| {
+            ui_button(row, "G", 42., 34., false)
+                .observe(|_: On<Activate>, mut t: ResMut<GameTouchInput>| t.mount = !t.mount);
+            ui_button(row, "+Y", 42., 34., false).insert(DpadButton::Up);
+            ui_button(row, "-Y", 42., 34., false).insert(DpadButton::Down);
+        });
         ui_button(pad, "^", 48.0, 48.0, false)
             .insert(DpadButton::Forward)
             .observe(on_touch_click);
@@ -134,6 +147,18 @@ pub(super) fn touch_buttons(root: &mut Spawner<'_>) {
         Visibility::Hidden,
     ))
     .with_children(|touch| {
+        touch
+            .spawn(Node {
+                column_gap: px(6.),
+                ..default()
+            })
+            .with_children(|row| {
+                ui_button(row, "MODO", 86., 34., false).observe(
+                    |_: On<Activate>, mut t: ResMut<GameTouchInput>| t.hostile = !t.hostile,
+                );
+                ui_button(row, "PVP", 86., 34., false)
+                    .observe(|_: On<Activate>, mut t: ResMut<GameTouchInput>| t.pvp_pressed = true);
+            });
         touch
             .spawn(Node {
                 column_gap: px(6.0),

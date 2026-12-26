@@ -6,6 +6,7 @@ pub struct AppState {
     pub backend: Backend,
     pub bind_addr: String,
     pub site_url: String,
+    pub certificate_digest: String,
     pub public_dir: PathBuf,
     pub turnstile_site_key: Option<String>,
     pub secure_cookies: bool,
@@ -22,6 +23,11 @@ impl AppState {
         let secure_cookies =
             is_production || env_or("TOPH_SECURE_COOKIES", "false").eq_ignore_ascii_case("true");
         Self {
+            certificate_digest: if is_production {
+                String::new()
+            } else {
+                env_or("GAME_CERT_DIGEST", "")
+            },
             backend: Backend::new(api_url),
             bind_addr: env_or("TOPH_BIND_ADDR", "0.0.0.0:3000"),
             site_url: env_or("TOPH_SITE_URL", "https://toph.vira.ia.br")

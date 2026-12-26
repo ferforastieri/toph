@@ -41,7 +41,7 @@ services:
       GAME_SERVER_ID: toph-alpha
       GAME_SERVER_NAME: Toph Alpha
       GAME_SERVER_REGION: BR
-      GAME_SERVER_LOGIN_ENDPOINT: ${TOPH_PUBLIC_GAME_URL:-ws://localhost:8081/ws}
+      GAME_SERVER_LOGIN_ENDPOINT: ${TOPH_PUBLIC_GAME_URL:-https://127.0.0.1:4433}
       GAME_SERVER_AVAILABLE: "true"
     depends_on:
       - surrealdb
@@ -64,7 +64,9 @@ services:
     environment:
       TOPH_ENVIRONMENT: ${TOPH_ENVIRONMENT:-development}
       TOPH_BIND_ADDR: 0.0.0.0:8081
-      GAME_WS_BIND_ADDR: 127.0.0.1:8085
+      GAME_TRANSPORT_ADDR: 0.0.0.0:4433
+      GAME_TLS_CERT: /run/toph/cert.pem
+      GAME_TLS_KEY: /run/toph/key.pem
       SURREALDB_ENDPOINT: ws://surrealdb:8000
       SURREALDB_NAMESPACE: toph
       SURREALDB_DATABASE: toph
@@ -78,8 +80,12 @@ services:
       - surrealdb
     ports:
       - "${TOPH_BIND_ADDRESS:-127.0.0.1}:8081:8081"
+      - "${TOPH_BIND_ADDRESS:-127.0.0.1}:4433:4433/udp"
+    volumes:
+      - "${GAME_TLS_CERT:?Set GAME_TLS_CERT}:/run/toph/cert.pem:ro"
+      - "${GAME_TLS_KEY:?Set GAME_TLS_KEY}:/run/toph/key.pem:ro"
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/health/live"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/health/ready"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -121,6 +127,8 @@ services:
       api:
         condition: service_healthy
     environment:
+      GAME_CERT_DIGEST: ${GAME_CERT_DIGEST:-}
+      TOPH_ENVIRONMENT: ${TOPH_ENVIRONMENT:-development}
       TOPH_API_INTERNAL_URL: http://api:8080
       TOPH_SITE_URL: ${TOPH_SITE_URL:-http://localhost:3000}
       TOPH_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}

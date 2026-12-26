@@ -105,24 +105,35 @@ impl WorldMap {
         Position {
             x: self.spawn[0],
             z: self.spawn[1],
+            ..Default::default()
         }
     }
 
     pub fn mob_position(&self, index: usize) -> Option<Position> {
-        self.mobs
-            .get(index)
-            .map(|mob| Position { x: mob.x, z: mob.z })
+        self.mobs.get(index).map(|mob| Position {
+            x: mob.x,
+            z: mob.z,
+            ..Default::default()
+        })
     }
 
     pub fn node_position(&self, index: usize) -> Option<Position> {
         self.nodes.get(index).map(|node| Position {
             x: node.x,
             z: node.z,
+            ..Default::default()
         })
     }
 
     pub fn is_free(&self, x: f32, z: f32, radius: f32) -> bool {
-        let resolved = self.resolve_collision(Position { x, z }, radius);
+        let resolved = self.resolve_collision(
+            Position {
+                x,
+                z,
+                ..Default::default()
+            },
+            radius,
+        );
         (resolved.x - x).abs() < 1e-4 && (resolved.z - z).abs() < 1e-4
     }
 
@@ -134,6 +145,53 @@ impl WorldMap {
             resolved = self.collision_pass(resolved, radius);
         }
         resolved
+    }
+
+    /// Trace at chest height against the same rotated solids used for flight.
+    pub fn line_of_sight(&self, from: Position, to: Position) -> bool {
+        use bevy::prelude::{Quat, Vec3};
+        let chest = |p: Position| Vec3::new(p.x, p.height() + 1., p.z);
+        let origin = chest(from);
+        let delta = chest(to) - origin;
+        let Some(direction) = delta.try_normalize() else {
+            return true;
+        };
+        let distance = delta.length();
+        for i in 1..distance.ceil() as u32 {
+            let p = origin + direction * i as f32;
+            if p.y <= ground_height(p.x, p.z) {
+                return false;
+            }
+        }
+        for prop in &self.props {
+            let reach = 6. * prop.scale.max(0.01);
+            if prop.x < from.x.min(to.x) - reach
+                || prop.x > from.x.max(to.x) + reach
+                || prop.z < from.z.min(to.z) - reach
+                || prop.z > from.z.max(to.z) + reach
+            {
+                continue;
+            }
+            let Some(footprint) = prop.footprint() else {
+                continue;
+            };
+            let height = prop.height();
+            let center = Vec3::new(prop.x, ground_height(prop.x, prop.z) + height * 0.5, prop.z);
+            if Prop::collider(&footprint, height)
+                .cast_ray(
+                    center,
+                    Quat::from_rotation_y(prop.yaw),
+                    origin,
+                    direction,
+                    distance,
+                    true,
+                )
+                .is_some()
+            {
+                return false;
+            }
+        }
+        true
     }
 
     fn collision_pass(&self, mut position: Position, radius: f32) -> Position {
@@ -148,6 +206,13 @@ impl WorldMap {
             let Some(footprint) = prop.footprint() else {
                 continue;
             };
+            let reach = 6. * prop.scale.max(0.01) + radius;
+            if (position.x - prop.x).abs() > reach || (position.z - prop.z).abs() > reach {
+                continue;
+            }
+            if position.altitude > 0. && !prop.intersects(position, radius, &footprint) {
+                continue;
+            }
             let dx = position.x - prop.x;
             let dz = position.z - prop.z;
             let (cos, sin) = (prop.yaw.cos(), prop.yaw.sin());
@@ -155,6 +220,7 @@ impl WorldMap {
             let local = Position {
                 x: dx * cos - dz * sin,
                 z: dx * sin + dz * cos,
+                ..Default::default()
             };
             let resolved = footprint.push_out(local, radius);
             if (resolved.x - local.x).abs() > 1e-6 || (resolved.z - local.z).abs() > 1e-6 {
@@ -173,6 +239,50 @@ enum Footprint {
 }
 
 impl Prop {
+    fn height(&self) -> f32 {
+        self.scale.max(0.01)
+            * match self.kind.as_str() {
+                "tree" => 7.,
+                "gate" => 5.,
+                "pillar" | "statue" => 4.,
+                "stall" => 3.,
+                "well" => 1.5,
+                _ => 2.,
+            }
+    }
+
+    fn collider(footprint: &Footprint, height: f32) -> avian3d::collision::collider::Collider {
+        use avian3d::collision::collider::Collider;
+        match *footprint {
+            Footprint::Circle { radius } => Collider::cylinder(radius, height),
+            Footprint::Box {
+                half_width,
+                half_depth,
+            } => Collider::cuboid(2. * half_width, height, 2. * half_depth),
+        }
+    }
+
+    fn intersects(&self, player: Position, radius: f32, footprint: &Footprint) -> bool {
+        use avian3d::collision::collider::{Collider, contact_query};
+        use bevy::prelude::{Quat, Vec3};
+        let height = self.height();
+        let base = ground_height(self.x, self.z);
+        if player.height() > base + height {
+            return false;
+        }
+        let obstacle = Self::collider(footprint, height);
+        let body = Collider::capsule(radius, 1.8 - 2. * radius);
+        contact_query::intersection_test(
+            &body,
+            Vec3::new(player.x, player.height() + 0.9, player.z),
+            Quat::IDENTITY,
+            &obstacle,
+            Vec3::new(self.x, base + height * 0.5, self.z),
+            Quat::from_rotation_y(self.yaw),
+        )
+        .unwrap_or(true)
+    }
+
     fn footprint(&self) -> Option<Footprint> {
         let scale = self.scale.max(0.01);
         match self.kind.as_str() {
@@ -213,12 +323,17 @@ impl Footprint {
                 if distance >= minimum {
                     position
                 } else if distance <= 1e-5 {
-                    Position { x: minimum, z: 0.0 }
+                    Position {
+                        x: minimum,
+                        z: 0.0,
+                        ..position
+                    }
                 } else {
                     let scale = minimum / distance;
                     Position {
                         x: position.x * scale,
                         z: position.z * scale,
+                        ..position
                     }
                 }
             }
@@ -240,6 +355,7 @@ impl Footprint {
                     Position {
                         x: position.x + dx * push,
                         z: position.z + dz * push,
+                        ..position
                     }
                 } else {
                     let overlap_x = *half_width - position.x.abs() + radius;
@@ -252,6 +368,7 @@ impl Footprint {
                                 -half_width - radius
                             },
                             z: position.z,
+                            ..position
                         }
                     } else {
                         Position {
@@ -261,6 +378,7 @@ impl Footprint {
                             } else {
                                 -half_depth - radius
                             },
+                            ..position
                         }
                     }
                 }
@@ -284,4 +402,27 @@ pub fn ground_height(x: f32, z: f32) -> f32 {
     let edge = smoothstep(SHORE_RADIUS, 45.0, radius);
     let land = hills * plaza * (1.0 - edge) + 0.03 * (1.0 - edge);
     land - 2.6 * edge
+}
+
+#[cfg(test)]
+mod visibility_tests {
+    use super::*;
+    #[test]
+    fn attacks_respect_rotated_walls_and_flight() {
+        let mut world = WorldMap::solmar();
+        world.props = vec![Prop {
+            kind: "gate".into(),
+            x: 0.,
+            z: 0.,
+            scale: 1.,
+            yaw: std::f32::consts::FRAC_PI_2,
+        }];
+        let mut a = Position::new(-4., 3.);
+        let mut b = Position::new(4., 3.);
+        assert!(!world.line_of_sight(a, b));
+        assert!(world.line_of_sight(a, Position::new(-2., 3.)));
+        a.altitude = 9.;
+        b.altitude = 9.;
+        assert!(world.line_of_sight(a, b));
+    }
 }

@@ -10,22 +10,20 @@ pub struct PersistPlayer {
     pub character_id: String,
     pub x: f32,
     pub z: f32,
+    pub altitude: f32,
 }
 
 #[derive(Debug)]
 pub struct PersistSnapshot {
     pub changes: HashMap<String, Progress>,
-    pub confirmed: Option<oneshot::Sender<Vec<String>>>,
+    pub confirmed: oneshot::Sender<Vec<String>>,
     pub realm: String,
     pub world_id: String,
     pub tick: u64,
     pub players: Vec<PersistPlayer>,
 }
 
-pub fn spawn_persistence_worker(
-    store: Store,
-    mut rx: tokio_mpsc::UnboundedReceiver<PersistSnapshot>,
-) {
+pub fn spawn_persistence_worker(store: Store, mut rx: tokio_mpsc::Receiver<PersistSnapshot>) {
     tokio::spawn(async move {
         while let Some(snapshot) = rx.recv().await {
             persist_snapshot(&store, snapshot).await;
@@ -48,18 +46,8 @@ pub fn now_rfc3339() -> String {
 
 async fn persist_snapshot(store: &Store, snapshot: PersistSnapshot) {
     let mut failed = Vec::new();
-    for (id, progress) in snapshot.changes {
-        if let Err(error) = store.save_progress(&id, progress).await {
-            tracing::warn!(%error, "failed to save player progress");
-            failed.push(id);
-        }
-    }
-    if let Some(confirmed) = snapshot.confirmed {
-        let _ = confirmed.send(failed);
-    }
-    if snapshot.players.is_empty() {
-        return;
-    }
+    let mut changes = snapshot.changes;
+    let mut batch = Vec::new();
     let updated_at = now_rfc3339();
     let mut positions = Vec::with_capacity(snapshot.players.len());
     for player in &snapshot.players {
@@ -67,21 +55,37 @@ async fn persist_snapshot(store: &Store, snapshot: PersistSnapshot) {
             "characterId": player.character_id,
             "x": player.x,
             "z": player.z,
+            "altitude":player.altitude,
         }));
         // The existing position table stores the two horizontal coordinates
         // as `x` and `y`; `y` now carries the world Z coordinate.
-        if let Err(error) = store
-            .save_character_position(
-                &scoped(&snapshot.realm, &player.character_id),
-                &snapshot.world_id,
-                f64::from(player.x),
-                f64::from(player.z),
-                &updated_at,
-            )
-            .await
-        {
-            tracing::warn!(%error, "failed to persist character position");
+        let Some(progress) = changes.remove(&player.character_id) else {
+            failed.push(player.character_id.clone());
+            continue;
+        };
+        batch.push(toph_persistence::models::PlayerCheckpoint {
+            actor: player.character_id.clone(),
+            progress,
+            location: toph_persistence::models::CharacterPositionRecord {
+                character_id: scoped(&snapshot.realm, &player.character_id),
+                world_id: snapshot.world_id.clone(),
+                x: f64::from(player.x),
+                y: f64::from(player.z),
+                altitude: f64::from(player.altitude),
+                updated_at: updated_at.clone(),
+            },
+        });
+    }
+    failed.extend(changes.into_keys());
+    for chunk in batch.chunks(32) {
+        if let Err(error) = store.save_checkpoints(chunk.to_vec()).await {
+            tracing::warn!(%error, "failed to persist checkpoint batch");
+            failed.extend(chunk.iter().map(|row| row.actor.clone()));
         }
+    }
+    if !failed.is_empty() {
+        let _ = snapshot.confirmed.send(failed);
+        return;
     }
     let positions_json = serde_json::to_string(&positions).unwrap_or_else(|_| "[]".into());
     if let Err(error) = store
@@ -95,4 +99,5 @@ async fn persist_snapshot(store: &Store, snapshot: PersistSnapshot) {
     {
         tracing::warn!(%error, "failed to persist world snapshot");
     }
+    let _ = snapshot.confirmed.send(failed);
 }

@@ -5,6 +5,10 @@ use toph_game_core::{
 
 #[derive(Resource, Default)]
 pub(super) struct PendingActions {
+    stick: Vec2,
+    climb: i8,
+    sprint: bool,
+    pvp: bool,
     attack: bool,
     skill: bool,
     interact: bool,
@@ -14,18 +18,49 @@ pub(super) struct PendingActions {
 pub(super) fn latch_actions(
     keys: Res<ButtonInput<KeyCode>>,
     settings: Res<GameSettings>,
+    pads: Query<&Gamepad>,
     mut touch: ResMut<GameTouchInput>,
     mut pending: ResMut<PendingActions>,
 ) {
     if settings.menu_open {
+        touch.pvp_pressed = false;
         touch.attack_pressed = false;
         touch.skill_pressed = false;
         touch.interact_pressed = false;
         touch.drink_pressed = false;
         return;
     }
+    pending.stick = Vec2::ZERO;
+    pending.climb = 0;
+    pending.sprint = false;
+    if let Some(pad) = pads.iter().next() {
+        use GamepadButton::*;
+        pending.stick = pad.left_stick();
+        pending.climb = i8::from(pad.pressed(DPadUp)) - i8::from(pad.pressed(DPadDown));
+        pending.sprint = pad.pressed(LeftTrigger);
+        pending.attack |= pad.just_pressed(South);
+        pending.skill |= pad.just_pressed(West);
+        pending.drink |= pad.just_pressed(North);
+        pending.interact |= pad.just_pressed(East);
+        pending.pvp |= pad.just_pressed(RightTrigger);
+        if pad.just_pressed(DPadRight) {
+            touch.mount = !touch.mount;
+        }
+        if pad.just_pressed(DPadLeft) {
+            touch.hostile = !touch.hostile;
+        }
+    }
+    if keys.just_pressed(KeyCode::KeyG) {
+        touch.mount = !touch.mount;
+    }
+    if keys.just_pressed(KeyCode::KeyH) {
+        touch.hostile = !touch.hostile;
+    }
+    pending.pvp |= keys.just_pressed(KeyCode::KeyX) || std::mem::take(&mut touch.pvp_pressed);
     pending.attack |= keys.just_pressed(KeyCode::Space) || touch.attack_pressed;
     pending.skill |= keys.just_pressed(KeyCode::KeyF) || touch.skill_pressed;
+    // Holding the PvP modifier lets the skill key arrive on a later frame.
+    pending.pvp |= pending.skill && keys.pressed(KeyCode::KeyX);
     pending.interact |= keys.just_pressed(KeyCode::KeyE) || touch.interact_pressed;
     pending.drink |= keys.just_pressed(KeyCode::KeyR) || touch.drink_pressed;
     touch.attack_pressed = false;
@@ -46,8 +81,8 @@ pub(super) fn read_input(
     let drink = std::mem::take(&mut pending.drink);
     let touch_sprint = touch.sprint;
 
-    let mut right = 0.0;
-    let mut forward = 0.0;
+    let mut right = pending.stick.x;
+    let mut forward = pending.stick.y;
     if keys.pressed(KeyCode::KeyD) || keys.pressed(KeyCode::ArrowRight) {
         right += 1.0;
     }
@@ -64,13 +99,23 @@ pub(super) fn read_input(
         right = (right + touch.move_x).clamp(-1.0, 1.0);
         forward = (forward + touch.move_y).clamp(-1.0, 1.0);
     }
-    let sprint =
-        keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight) || touch_sprint;
+    let sprint = keys.pressed(KeyCode::ShiftLeft)
+        || keys.pressed(KeyCode::ShiftRight)
+        || touch_sprint
+        || pending.sprint;
     let (x, z) = quantize_world_input(right, forward, orbit.yaw);
     PlayerInput {
         x,
         z,
         sprint,
+        mount: touch.mount,
+        climb: (i8::from(keys.pressed(KeyCode::PageUp))
+            - i8::from(keys.pressed(KeyCode::PageDown))
+            + touch.climb
+            + pending.climb)
+            .clamp(-1, 1),
+        pvp: std::mem::take(&mut pending.pvp),
+        hostile: touch.hostile,
         attack,
         skill,
         interact,

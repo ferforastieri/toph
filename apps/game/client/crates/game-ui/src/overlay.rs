@@ -37,7 +37,14 @@ pub(super) fn update_overlay(
             error_message(code).to_string(),
             true,
         ),
-        SessionPhase::Disconnected => ("Conexão perdida", boot.labels.error.clone(), true),
+        SessionPhase::Disconnected => (
+            "Conexão perdida",
+            format!(
+                "{} Verifique o acesso a WebTransport (HTTP/3 e UDP).",
+                boot.labels.error
+            ),
+            true,
+        ),
         SessionPhase::Playing => return,
     };
     for mut text in &mut titles {
@@ -57,6 +64,7 @@ pub(super) fn update_overlay(
 
 pub(super) fn error_message(code: &str) -> &'static str {
     match code {
+        "invalid_transport" => "Endereço ou certificado WebTransport inválido.",
         "invalid_game_ticket" | "expired_game_ticket" => {
             "O ingresso do jogo não é válido. Volte à conta e entre novamente."
         }

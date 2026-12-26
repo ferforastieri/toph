@@ -15,7 +15,7 @@ pub(super) fn spawn_player_visual(
     >,
 ) {
     for (entity, position, identity, vitals) in &players {
-        let y = ground_height(position.x, position.z);
+        let y = position.height();
         commands
             .entity(entity)
             .insert((
@@ -78,7 +78,7 @@ pub(super) fn spawn_mob_visual(
     mobs: Query<(Entity, &Position, &MobInfo), (Without<MobVisual>, Without<PlayerVisual>)>,
 ) {
     for (entity, position, info) in &mobs {
-        let y = ground_height(position.x, position.z);
+        let y = position.height();
         let initial_yaw = (-position.x).atan2(-position.z);
         commands
             .entity(entity)

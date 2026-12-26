@@ -1,5 +1,5 @@
 [Unit]
-Description=Toph game server WebSocket + Bevy ECS
+Description=Toph game server WebTransport + Bevy ECS
 After=network-online.target docker.service
 Wants=network-online.target
 

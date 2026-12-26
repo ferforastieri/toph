@@ -26,6 +26,8 @@ impl Plugin for GameProtocolPlugin {
         })
         .add_direction(NetworkDirection::Bidirectional);
 
+        app.register_message::<TownRequest>()
+            .add_direction(NetworkDirection::ClientToServer);
         app.register_message::<AuthRequest>()
             .add_direction(NetworkDirection::ClientToServer);
         app.register_message::<AuthResult>()

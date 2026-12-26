@@ -1,18 +1,22 @@
+use lightyear::webtransport::prelude::Identity;
 use std::env;
 use std::net::SocketAddr;
 use std::str::FromStr;
+use std::sync::{Arc, atomic::AtomicBool};
 
 use toph_persistence::SurrealConfig;
 use toph_simulation::TICK_HZ;
 
 pub const DEV_GAME_TICKET_KEY: &str = "dev-game-ticket-signing-key-change-me-please";
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct GameConfig {
-    /// Public HTTP listener used by health checks and the `/ws` proxy.
+    /// HTTP listener for service health only.
     pub bind_addr: String,
-    /// Internal Lightyear WebSocket server listener.
-    pub ws_bind_addr: String,
+    /// QUIC listener and certificate for gameplay.
+    pub transport_addr: SocketAddr,
+    pub identity: Arc<Identity>,
+    pub ready: Arc<AtomicBool>,
     pub surreal: SurrealConfig,
     pub game_ticket_signing_key: String,
     pub server_id: String,
@@ -22,13 +26,29 @@ pub struct GameConfig {
 }
 
 impl GameConfig {
-    pub fn from_env() -> Result<Self, String> {
+    pub async fn from_env() -> Result<Self, String> {
         let endpoint = env_or("SURREALDB_ENDPOINT", "memory");
         let is_memory = endpoint == "memory" || endpoint == "mem://";
+        if is_memory && env_or("TOPH_ENVIRONMENT", "development").eq_ignore_ascii_case("production")
+        {
+            return Err("SURREALDB_ENDPOINT must point to a SurrealDB server in production".into());
+        }
         let tick_rate_hz = parse_tick_rate(env_opt("TICK_RATE_HZ").as_deref())?;
+        let certificate = env_opt("GAME_TLS_CERT").ok_or("GAME_TLS_CERT is required")?;
+        let key = env_opt("GAME_TLS_KEY").ok_or("GAME_TLS_KEY is required")?;
+        let identity = Identity::load_pemfiles(certificate, key)
+            .await
+            .map_err(|e| format!("cannot load WebTransport identity: {e}"))?;
+        if identity.certificate_chain().as_ref().is_empty() {
+            return Err("empty certificate chain".into());
+        }
         let config = Self {
             bind_addr: parse_addr("TOPH_BIND_ADDR", "0.0.0.0:8081")?,
-            ws_bind_addr: parse_addr("GAME_WS_BIND_ADDR", "127.0.0.1:8085")?,
+            transport_addr: env_or("GAME_TRANSPORT_ADDR", "127.0.0.1:4433")
+                .parse()
+                .map_err(|_| "invalid GAME_TRANSPORT_ADDR")?,
+            identity: Arc::new(identity),
+            ready: Arc::default(),
             surreal: SurrealConfig {
                 endpoint,
                 namespace: env_or("SURREALDB_NAMESPACE", "toph"),
@@ -47,18 +67,21 @@ impl GameConfig {
                 .unwrap_or(60)
                 .max(1),
         };
-        if config.game_ticket_signing_key.len() < 32
-            && env_or("TOPH_ENVIRONMENT", "development") == "production"
+        if (config.game_ticket_signing_key.len() < 32
+            || config.game_ticket_signing_key == DEV_GAME_TICKET_KEY)
+            && env_or("TOPH_ENVIRONMENT", "development").eq_ignore_ascii_case("production")
         {
             return Err("GAME_TICKET_SIGNING_KEY must be a strong value in production".into());
         }
         Ok(config)
     }
 
-    pub fn test(surreal: SurrealConfig, bind_port: u16, ws_port: u16) -> Self {
+    pub fn test(surreal: SurrealConfig, bind_port: u16, udp_port: u16, identity: Identity) -> Self {
         Self {
             bind_addr: format!("127.0.0.1:{bind_port}"),
-            ws_bind_addr: format!("127.0.0.1:{ws_port}"),
+            transport_addr: ([127, 0, 0, 1], udp_port).into(),
+            identity: Arc::new(identity),
+            ready: Arc::default(),
             surreal,
             game_ticket_signing_key: DEV_GAME_TICKET_KEY.into(),
             server_id: "toph-alpha".into(),

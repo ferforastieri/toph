@@ -8,7 +8,7 @@ acontece depois do CI verde para o mesmo commit.
 
 | Job | Comandos |
 |---|---|
-| Rust backend | `cargo fmt --all -- --check` · `cargo clippy --workspace --all-targets --locked -- -D warnings` · `cargo test --workspace --locked` |
+| Rust backend | `python3 ../tools/check-architecture.py` · `cargo fmt --all -- --check` · `cargo clippy --workspace --all-targets --locked -- -D warnings` · `cargo test --workspace --locked` |
 | Portal Rust | `cargo fmt --all -- --check` · `cargo clippy --workspace --all-targets --locked -- -D warnings` · `cargo test --workspace --locked` · `cargo build --release --locked` |
 | Cliente Bevy WASM | `cargo fmt --all -- --check` · `cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings` · `cargo test -p toph-game-core --locked` · `bash ../build-web.sh` (Trunk 0.22.3, alvo wasm32) |
 | validate | job agregador que só passa com `rust`, `portal` e `game` verdes; é o nome que o deploy espera |

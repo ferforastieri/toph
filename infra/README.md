@@ -10,7 +10,7 @@ Lightsail.
 |---|---|---|
 | `https://toph.vira.ia.br` | `127.0.0.1:3000` | portal Rust (Leptos SSR + Axum) + BFF |
 | `https://toph-api.vira.ia.br` | `127.0.0.1:8080` | API HTTP |
-| `wss://toph-game.vira.ia.br/ws` | `127.0.0.1:8081` | game server WebSocket |
+| `GAME_SERVER_LOGIN_ENDPOINT` (a definir) | UDP 4433 configurável | WebTransport |
 | `https://toph-downloads.vira.ia.br` | `127.0.0.1:8082` | entrega de releases pelo R2 privado |
 | SurrealDB | Docker em `127.0.0.1:8000` | persistência única |
 
@@ -27,6 +27,25 @@ Gitea Actions (label `toph`). O acesso público é feito pelo túnel
 - `.env.production.example`: modelo do `/etc/toph/toph.env` no CT;
 - `provision-administrator.sh`: cria o primeiro administrador via CLI;
 - `promote-administrator.sh`: promove uma conta existente.
+
+## WebTransport
+
+A hospedagem pública do jogo ainda está em aberto. Antes do merge, conferir a rota HTTPS com certificado válido, HTTP/3 sobre UDP até o servidor, entrada e reconexão em navegador externo. O túnel HTTP do portal e o health check não validam esse caminho. O processo precisa ler o certificado e a chave PEM. O listener HTTP 8081 não aceita sessões de jogo. O transporte do SurrealDB continua independente.
+
+Em desenvolvimento, gere uma identidade temporária fora do repositório. No Compose, o usuário 65532 do contêiner deve conseguir ler os arquivos montados em modo somente leitura. Conceda acesso apenas à identidade do serviço. Para os processos locais, use as mesmas variáveis no terminal que inicia os serviços.
+
+```bash
+tls_dir=$(mktemp -d)
+export GAME_TLS_CERT="$tls_dir/cert.pem" GAME_TLS_KEY="$tls_dir/key.pem"
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
+  -keyout "$GAME_TLS_KEY" -out "$GAME_TLS_CERT" -days 10 -subj '/CN=localhost' \
+  -addext 'subjectAltName=IP:127.0.0.1,DNS:localhost'
+export GAME_CERT_DIGEST=$(openssl x509 -in "$GAME_TLS_CERT" -outform DER | sha256sum | cut -d ' ' -f1)
+export GAME_SERVER_LOGIN_ENDPOINT=https://127.0.0.1:4433
+export GAME_TRANSPORT_ADDR=127.0.0.1:4433
+```
+
+O Compose usa `TOPH_PUBLIC_GAME_URL` para a URL da API. Em produção use uma cadeia de certificados pública e configure o endereço UDP da interface apropriada. O portal ignora `GAME_CERT_DIGEST` em produção.
 
 ## Executar localmente
 
@@ -73,12 +92,12 @@ do Turnstile pode ser definida como `TOPH_TURNSTILE_SITE_KEY` (ou o nome legado
 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, aceito pelo portal).
 
 Passo a passo, variáveis, bucket R2, túnel, administrador e rollback estão em
-[`.claude/docs/deploy.md`](../../.claude/docs/deploy.md).
+[`.claude/docs/deploy.md`](../.claude/docs/deploy.md).
 
 ## Distribuição do cliente
 
 O deploy publica os serviços Rust, o portal e o pacote Web do
-[cliente Bevy/WASM](../../apps/game/README.md) em `/opt/toph/portal/public/game/`.
+[cliente Bevy/WASM](../apps/game/README.md) em `/opt/toph/portal/public/game/`.
 O R2 privado já atende releases. Antes de usá-lo para regiões do jogo, definir
 manifesto versionado, validação de integridade, cache por versão, acesso
 temporário e recuperação de downloads interrompidos. Separar os executáveis

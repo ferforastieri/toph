@@ -54,8 +54,8 @@ Não faça push direto no `main` sem autorização explícita do Fernando.
 - Docker Compose para a pilha local.
 
 ```bash
-# backend
-cd backend
+# backend e contratos, a partir da raiz
+python3 tools/check-architecture.py
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
@@ -68,13 +68,14 @@ cargo test --workspace --locked
 cargo build --release --locked
 
 # cliente 3D (WASM/WebGL2)
-cd apps/game/client
+cd ../game/client
 cargo fmt --all -- --check
 cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings
 cargo test -p toph-game-core --locked
 bash ../build-web.sh
 
 # pilha local
+cd ../../..
 docker compose --env-file infra/.env -f infra/compose.yml up --build -d
 ```
 
@@ -117,7 +118,7 @@ Dívidas e decisões pendentes vivem como Issues no GitHub, não em arquivo solt
 1. **Pular a Issue ou o PR.** Mudança sem Issue não tem critério de aceite;
    commit direto no `main` vai para produção sem esteira (salvo autorização
    explícita do Fernando).
-2. **Quebrar o contrato HTTP/WebSocket.** O portal e o cliente Bevy consomem
+2. **Quebrar o contrato HTTP/WebTransport.** O portal e o cliente Bevy consomem
    `/v1/**` com JSON em `camelCase`; o game server usa mensagens `type` em
    `snake_case` com campos em `camelCase` (`api-contracts.md`).
 3. **Colocar o nome antigo do jogo em qualquer lugar.** O jogo é Toph.

@@ -179,6 +179,7 @@ pub(super) fn minimap(root: &mut Spawner<'_>, world: &GameWorldMap) -> Entity {
         right
             .spawn((
                 CompactMap,
+                theme::HudPanel,
                 panel_node(198.0),
                 BackgroundColor(theme::PANEL),
                 BorderColor::all(theme::JADE_DARK),

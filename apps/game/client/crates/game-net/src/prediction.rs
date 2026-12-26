@@ -18,7 +18,7 @@ pub(super) fn predict_movement(
 ) {
     for (mut position, input, vitals) in &mut query {
         if vitals.alive {
-            apply_player_input(&world.0, &mut position, &input.0);
+            apply_player_input(&world.0, &mut position, &input.0, vitals.level);
         }
     }
 }

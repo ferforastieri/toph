@@ -8,6 +8,7 @@ impl LootRuntime {
 
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(super) fn use_items(
+    orders: Res<town::Orders>,
     mut commands: Commands,
     timeline: Res<LocalTimeline>,
     mut players: Query<
@@ -21,14 +22,25 @@ pub(super) fn use_items(
         ),
         Without<MobHealth>,
     >,
-    mut nodes: Query<(&Position, &mut NodeReady, &mut NodeRuntime, &NodeInfo)>,
-    loot: Query<(Entity, &Position, &LootInfo, &LootRuntime)>,
+    mut nodes: Query<(
+        &Position,
+        &mut NodeReady,
+        &mut NodeRuntime,
+        &NodeInfo,
+        &Realm,
+    )>,
+    loot: Query<(Entity, &Position, &LootInfo, &LootRuntime, &Realm)>,
     mut senders: Query<&mut MessageSender<GameEvent>, With<ClientOf>>,
 ) {
     let tick = now_tick(&timeline);
     let hz = TICK_HZ as u64;
     for (position, mut vitals, mut private, mut action, mut session, inputs) in &mut players {
-        if !vitals.alive || inputs.0.attack || inputs.0.skill {
+        if orders.busy(&session.character_id)
+            || !vitals.alive
+            || inputs.0.pvp
+            || inputs.0.attack
+            || inputs.0.skill
+        {
             continue;
         }
         let input = &inputs.0;
@@ -38,11 +50,13 @@ pub(super) fn use_items(
                 *position,
                 LOOT_PICKUP_RANGE,
                 loot.iter()
-                    .filter(|(_, _, _, drop)| drop.can_collect(&session.character_id, tick))
+                    .filter(|(_, _, _, drop, realm)| {
+                        realm.0 == session.realm && drop.can_collect(&session.character_id, tick)
+                    })
                     .map(|(id, pos, ..)| (id, *pos)),
             );
             if let Some(loot_entity) = nearest_loot {
-                let Ok((_, _, info, _)) = loot.get(loot_entity) else {
+                let Ok((_, _, info, _, _)) = loot.get(loot_entity) else {
                     continue;
                 };
                 let info = *info;
@@ -75,8 +89,11 @@ pub(super) fn use_items(
                 continue;
             }
             let mut harvested = None;
-            for (node_position, mut ready, mut runtime, info) in &mut nodes {
-                if ready.0 && position.distance(*node_position) <= NODE_INTERACT_RANGE {
+            for (node_position, mut ready, mut runtime, info, realm) in &mut nodes {
+                if realm.0 == session.realm
+                    && ready.0
+                    && position.distance(*node_position) <= NODE_INTERACT_RANGE
+                {
                     ready.0 = false;
                     runtime.respawn_tick = tick + NODE_RESPAWN_SECS * hz;
                     harvested = Some(info.clone());

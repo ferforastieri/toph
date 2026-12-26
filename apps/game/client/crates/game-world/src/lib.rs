@@ -53,7 +53,7 @@ pub struct GameWorldPlugin;
 impl Plugin for GameWorldPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, setup_world)
-            .add_systems(Update, update_camera);
+            .add_systems(Update, (update_camera, stream_props).chain());
     }
 }
 
@@ -78,7 +78,6 @@ fn setup_world(
     ));
 
     spawn_plaza(&mut commands, &mut meshes, &assets);
-    spawn_props(&mut commands, &assets, &world.0);
 
     let spawn = world.0.spawn();
     let spawn_focus = Vec3::new(spawn.x, ground_height(spawn.x, spawn.z) + 1.15, spawn.z);
@@ -103,5 +102,10 @@ fn setup_world(
         },
     ));
     commands.insert_resource(CameraRig { focus: spawn_focus });
+    let mut far = assets.clone();
+    far.cylinder = meshes.add(Cylinder::new(0.5, 1.).mesh().resolution(8));
+    far.cone = meshes.add(Cone::new(0.5, 1.).mesh().resolution(8));
+    far.sphere = assets.ico.clone();
+    commands.insert_resource(FarProps(far));
     commands.insert_resource(assets);
 }

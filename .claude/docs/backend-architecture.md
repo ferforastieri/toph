@@ -49,10 +49,8 @@ backend/
 - Binário Bevy headless + Lightyear 0.31, tick fixo de **60 Hz** (`TICK_RATE_HZ`,
   rejeita valores diferentes de 60).
 - Expõe `TOPH_BIND_ADDR` (padrão `0.0.0.0:8081`) com `GET /health/live`,
-  `GET /health/ready` e `GET /ws`. O `/ws` é um proxy WebSocket para o servidor
-  Lightyear interno em `GAME_WS_BIND_ADDR` (padrão `127.0.0.1:8085`), mantendo o
-  mesmo endpoint público e o mesmo caminho no Caddy/túnel.
-- Autenticação: o cliente abre o WebSocket e envia `AuthRequest { ticket,
+  `GET /health/ready`. A sessão do jogo usa HTTP/3 sobre UDP em `GAME_TRANSPORT_ADDR`.
+- Autenticação: o cliente abre uma sessão WebTransport e envia `AuthRequest { ticket,
   character_id }` pelo canal confiável. O servidor valida o ticket HS256 de uso
   único emitido pela API (`POST /v1/game-tickets`), reino, manutenção, conta
   ativa, posse do personagem e consome o ticket em `ticket_use`. Em sucesso
@@ -120,5 +118,5 @@ record ID do SurrealDB.
   systemd no CT.
 - Em `TOPH_ENVIRONMENT=production` os serviços recusam chaves de
   desenvolvimento, endpoint `memory`, Turnstile vazio, endpoint de jogo sem
-  `wss://` fora de localhost e download sem R2 configurado.
+  `https://` fora de localhost e download sem R2 configurado.
 - Sem dependência de PostgreSQL, Redis, .NET ou Node no backend.

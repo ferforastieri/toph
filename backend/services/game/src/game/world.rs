@@ -1,8 +1,10 @@
 use super::*;
 
-pub(super) fn spawn_world(mut commands: Commands, resources: Res<ServerResources>) {
-    for (index, mob) in resources.world.mobs.iter().enumerate() {
+pub(super) fn spawn_world(commands: &mut Commands, world: &WorldMap, realm: &str, grid: &Grid) {
+    for (index, mob) in world.mobs.iter().enumerate() {
         commands.spawn((
+            Realm(realm.into()),
+            grid.location(Position::new(mob.x, mob.z)),
             Position::new(mob.x, mob.z),
             MobInfo {
                 kind: MobKind::Sombra,
@@ -22,13 +24,15 @@ pub(super) fn spawn_world(mut commands: Commands, resources: Res<ServerResources
             Replicate::to_clients(NetworkTarget::All),
         ));
     }
-    for (index, node) in resources.world.nodes.iter().enumerate() {
+    for (index, node) in world.nodes.iter().enumerate() {
         let kind = if node.kind == "cristal" {
             NodeKind::Crystal
         } else {
             NodeKind::Herb
         };
         commands.spawn((
+            Realm(realm.into()),
+            grid.location(Position::new(node.x, node.z)),
             Position::new(node.x, node.z),
             NodeInfo {
                 index: index as u32,

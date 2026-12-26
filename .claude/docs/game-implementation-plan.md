@@ -89,7 +89,7 @@ runtime do jogo.
   ComfyUI MCP e TRELLIS.2 local para modelagem, concept e geração 3D. O
   servidor atual não tem GPU nem Blender.
 - **Infraestrutura**: Cloudflare para DNS/túnel atual do portal. O túnel não
-  suporta WebTransport; WebSocket é o transporte validado agora.
+  suporta WebTransport; a rota UDP do jogo precisa de validação pública.
 
 ## Backend único
 
@@ -110,7 +110,7 @@ flowchart LR
   P --> A[API Axum<br/>contas, personagens, tickets, reinos, admin]
   A --> D[(SurrealDB único)]
   C -- ticket de uso único --> A
-  C -- Lightyear/WebSocket<br/>WebTransport depois --> G[Servidor de jogo<br/>Bevy headless + Lightyear 60 Hz]
+  C -- Lightyear/WebTransport --> G[Servidor de jogo<br/>Bevy headless + Lightyear 60 Hz]
   G --> S[Simulação compartilhada<br/>toph-simulation]
   G --> D
 ```
@@ -150,8 +150,7 @@ Regras que não mudam:
 ### Servidor de jogo (`backend/services/game`)
 
 - Binário Bevy headless + Lightyear com `ServerPlugins`, tick fixo de 60 Hz.
-- WebSocket em `TOPH_BIND_ADDR` (8081) como transporte inicial; endpoints
-  HTTP `/health/live` e `/health/ready` continuam respondendo na mesma porta.
+- WebTransport em `GAME_TRANSPORT_ADDR` e saúde em `TOPH_BIND_ADDR` (8081).
 - Autenticação em duas etapas: conexão Lightyear aberta e mensagem
   `AuthRequest { ticket, character_id }`; o servidor valida assinatura HS256,
   servidor/reino, manutenção, posse do personagem, consome o ticket uma única
@@ -172,7 +171,7 @@ Workspace modular, sem concentrar tudo em um crate:
 
 - `game-core`: componentes de protocolo, componentes compartilhados e regras
   puras.
-- `game-net`: plugins Lightyear, conexão WebSocket, predição, reconciliação,
+- `game-net`: plugins Lightyear, conexão WebTransport, predição, reconciliação,
   interpolação e telemetria de rede.
 - `game-world`: cena da região, chunks, terreno, colisão visual, câmera e
   iluminação.
@@ -209,10 +208,7 @@ Distância física, rota até o servidor e qualidade da rede continuam contando.
 O endpoint atual `toph.fer.tec.br` passa pelo Cloudflare Tunnel
 (`cloudflared-toph`), que não suporta WebTransport.
 
-- **Antes da migração** o servidor atende por WebSocket em `/ws`.
-- **Destino aprovado na [#40](https://github.com/ferforastieri/toph/issues/40)**
-  é WebTransport exclusivo. Remover o proxy e a rota do jogo na mesma entrega
-  em que o cliente mudar. Nenhum fallback para WebSocket. Configurar o endpoint
+- A [#40](https://github.com/ferforastieri/toph/issues/40) adota WebTransport exclusivo, sem fallback. Configurar o endpoint
   HTTPS e testar HTTP/3 com certificado válido e UDP antes do merge da migração.
   A hospedagem pública ainda precisa ser definida.
 - O transporte interno do SurrealDB é independente dessa escolha.
@@ -293,7 +289,7 @@ Pipeline desde o início, separado da arte de produção:
 
 - `services/game` vira Bevy headless + Lightyear, mantendo ticket HS256,
   `ticket_use`, reino e o mesmo SurrealDB; health endpoints preservados.
-- Cliente novo modular com Lightyear: conexão WebSocket, entrada por tick,
+- Cliente novo modular com Lightyear: conexão WebTransport, entrada por tick,
   predição/reconciliação/rollback, interpolação, entrada redundante e canais
   confiáveis/não confiáveis.
 - Testes de integração com dois clientes headless, latência/perda simuladas e
@@ -330,15 +326,13 @@ Pipeline desde o início, separado da arte de produção:
 - Novas regiões, classes, criaturas e montarias pelo mesmo pipeline.
 - Múltiplas instâncias do servidor de jogo, gateway stateless se necessário,
   observabilidade, limites de taxa e proteção contra abuso.
-- Conteúdo posterior: PvP, guildas, territórios, loja, trocas, crafting,
-  missões e montarias. Nada disso bloqueia o primeiro marco.
+- A #40 antecipa PvP, clãs, grupos, mercado, trocas, montaria e voo na região piloto. As regras de teste estão em [game-design.md](game-design.md).
 
 ## Fora do escopo desta fase
 
 - Geração de assets por GPU e arte final no PC do Fernando.
 - Recriar as 15 cidades antigas, o atlas de 69 MB, shaders Godot ou UI Godot.
-- PvP, guildas, guerras, territórios, loja, trocas, crafting, montarias e
-  missões no primeiro marco.
+- Guerras, territórios, loja, crafting e missões no primeiro marco.
 - App nativo Windows/Linux/Steam, Android/iOS e launcher próprio antes de o
   cliente web estar sólido.
 

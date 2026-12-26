@@ -47,6 +47,10 @@ As setas representam importações diretas relevantes. O diagrama omite bibliote
 - **Servidor**. Em `backend/services/game/src/game/`, a conexão só recebe replicação após autenticação e reserva do personagem. O passo fixo de 60 Hz ordena movimento, ataque, itens, criaturas, temporizadores, progresso e enfileiramento de gravações. As fórmulas e a seleção de alvo em `combat.rs` independem da conexão. O banco fica fora do passo fixo.
 - **Privacidade**. Vida, mana, nível e ação são públicos após a autenticação. `PlayerProgress` fica fora do registro de componentes replicados. Cada mudança gera um evento confiável dirigido à conexão dona do personagem. O servidor confere dono e validade antes de entregar uma recompensa. A posição é específica do reino e do mundo. O progresso econômico acompanha o personagem.
 
-## Limites desta entrega
+## Rede e persistência
 
-A base ainda atende o jogo por WebSocket. A etapa de rede da #40 deve substituí-lo por WebTransport exclusivo. Isolamento completo de reinos em tempo real, filtro por distância, confirmação de persistência, controles adicionais, inventário e equipamentos dependem das etapas seguintes. Não considerar a renderização atual uma aprovação de arte. Preservar os assets até a substituição aprovada.
+O serviço escuta WebTransport sobre UDP e expõe a saúde separadamente. A API fornece a URL HTTPS. O portal emite um novo ingresso a cada tentativa. O cliente faz até duas novas tentativas automáticas e volta a permitir tentativas após um minuto estável.
+
+Cada reino tem seus próprios objetos e salas de replicação. O servidor cruza a sala de cada entidade com as salas observadas pelo cliente. A janela cobre o alcance máximo de ataque, inclusive nas bordas. O servidor também valida o reino nas ações de combate e coleta.
+
+O servidor agrupa gravações por reino. Permite por personagem uma versão em trânsito e uma versão pendente substituível. Uma falha devolve a versão à fila somente quando não existe outra mais recente. O intervalo entre tentativas dobra de um segundo até o limite de 30 segundos por personagem. A saída aguarda a confirmação antes de permitir nova presença. A fila é volátil e perder o processo durante uma falha do banco pode perder dados ainda pendentes.

@@ -39,6 +39,32 @@ pub(super) fn mob_damage(stats: &Stats, level: u32, critical: bool) -> i32 {
     damage.max(1) as i32
 }
 
+pub(super) fn duel_damage(
+    source: &Stats,
+    target: &Stats,
+    skill: Option<toph_game_data::skills::Skill>,
+    critical: i64,
+) -> i32 {
+    let (attack, armor) = if skill.is_some_and(|s| !s.physical) {
+        (source.magic_attack, target.magic_defense)
+    } else {
+        (source.physical_attack, target.physical_defense)
+    };
+    let (power, bonus, resistance) = skill.map_or((100, 0, 0), |s| {
+        (s.power, source.skill_boost, target.skill_reduction)
+    });
+    // Keep fractional damage until the end, including on max-level critical hits.
+    let damage = i128::from(attack)
+        * i128::from(power)
+        * i128::from(100 + source.damage_boost + bonus)
+        * i128::from(100 + critical)
+        * i128::from(100 - target.damage_reduction)
+        * i128::from(100 - resistance)
+        / i128::from(100 + armor)
+        / 100_000_000;
+    damage.clamp(1, i128::from(i32::MAX)) as i32
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -68,5 +94,39 @@ mod tests {
         assert_eq!(player_damage(&stats, false, false), 20);
         assert_eq!(player_damage(&stats, false, true), 30);
         assert_eq!(player_damage(&stats, true, true), 90);
+    }
+
+    #[test]
+    fn duel_respects_magic_defense_and_skill_reduction() {
+        let source = Stats {
+            physical_attack: 100,
+            magic_attack: 200,
+            skill_boost: 0,
+            ..Default::default()
+        };
+        let target = Stats {
+            physical_defense: 0,
+            magic_defense: 100,
+            skill_reduction: 50,
+            ..Default::default()
+        };
+        assert_eq!(duel_damage(&source, &target, None, 0), 100);
+        assert_eq!(
+            duel_damage(
+                &source,
+                &target,
+                toph_game_data::skills::starter("wizard"),
+                0
+            ),
+            55
+        );
+        assert!(
+            duel_damage(
+                &Stats::MAX.at_level(110),
+                &Stats::MIN,
+                toph_game_data::skills::starter("soldier"),
+                500
+            ) > 0
+        );
     }
 }

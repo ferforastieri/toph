@@ -16,8 +16,7 @@ use lightyear::prelude::client::input::InputSystems;
 use lightyear::prelude::client::*;
 use lightyear::prelude::input::native::{ActionState, InputMarker};
 use lightyear::prelude::*;
-use lightyear::websocket::client::WebSocketClientIo;
-use lightyear::websocket::prelude::client::ClientConfig;
+use lightyear::webtransport::client::WebTransportClientIo;
 use toph_game_core::GameProtocolPlugin;
 use toph_game_core::bootstrap::{Boot, hide_page_overlay};
 use toph_game_core::*;
@@ -41,6 +40,7 @@ impl Plugin for GameNetPlugin {
             tick_duration: Duration::from_secs_f64(1.0 / f64::from(TICK_HZ)),
         });
         app.add_plugins(GameProtocolPlugin);
+        diagnostics::register(app);
         app.insert_resource(PredictionManager::default());
         app.insert_resource(AuthSent(false));
         app.insert_resource(PlaySeen(false));
@@ -55,7 +55,9 @@ impl Plugin for GameNetPlugin {
                 mark_connected,
                 receive_auth,
                 receive_game_events,
+                send_town_request,
                 detect_disconnect,
+                connection_timeout,
                 update_net_stats,
             )
                 .chain(),
@@ -92,6 +94,10 @@ fn buffer_input(
         read_input(&keys, &touch, &orbit, &mut pending)
     } else {
         *pending = PendingActions::default();
-        PlayerInput::default()
+        PlayerInput {
+            mount: touch.mount,
+            hostile: touch.hostile,
+            ..default()
+        }
     };
 }

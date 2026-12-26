@@ -1,4 +1,5 @@
 mod components;
+mod town;
 use components::*;
 mod map;
 use map::*;
@@ -114,6 +115,8 @@ enum AdjustSetting {
 
 #[derive(Component, Clone, Copy)]
 enum DpadButton {
+    Up,
+    Down,
     Forward,
     Back,
     Left,
@@ -145,23 +148,26 @@ pub struct GameUiPlugin;
 
 impl Plugin for GameUiPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, setup_ui).add_systems(
-            Update,
-            (
-                apply_ui_font,
-                style_buttons,
-                apply_shortcuts,
-                touch_controls,
-                update_hud,
-                update_notices,
-                update_settings_values,
-                update_overlay,
-                sync_windows,
-                sync_minimap_actors,
-                update_map_dots,
-                adapt_viewport,
-            ),
-        );
+        app.init_resource::<town::Panel>()
+            .add_systems(Update, town::refresh)
+            .add_systems(Startup, setup_ui)
+            .add_systems(
+                Update,
+                (
+                    apply_ui_font,
+                    style_buttons,
+                    apply_shortcuts,
+                    touch_controls,
+                    update_hud,
+                    update_notices,
+                    update_settings_values,
+                    update_overlay,
+                    sync_windows,
+                    sync_minimap_actors,
+                    update_map_dots,
+                    adapt_viewport,
+                ),
+            );
     }
 }
 
@@ -189,6 +195,7 @@ fn setup_ui(mut commands: Commands, boot: Res<Boot>, world: Res<GameWorldMap>) {
             action_bar(root);
             touch_buttons(root);
             settings_window(root);
+            town::window(root);
             full_map = map_window(root, &world);
             connection_overlay(root, &boot);
         });

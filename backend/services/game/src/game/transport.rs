@@ -1,23 +1,27 @@
 use super::*;
+use std::sync::atomic::Ordering;
 
 pub(super) fn start_server(mut commands: Commands, resources: Res<ServerResources>) {
-    let ws_addr = resources
-        .config
-        .ws_bind_addr
-        .parse::<std::net::SocketAddr>()
-        .expect("validated ws bind address");
-    let config = ServerConfig::builder()
-        .with_bind_address(ws_addr)
-        .with_no_encryption();
+    let config = &resources.config;
     let server = commands
-        .spawn((RawServer, LocalAddr(ws_addr), WebSocketEndpoint { config }))
+        .spawn((
+            RawServer,
+            LocalAddr(config.transport_addr),
+            WebTransportEndpoint {
+                certificate: config.identity.clone_identity(),
+            },
+        ))
         .id();
     commands.trigger(Start { entity: server });
-    tracing::info!(
-        http = %resources.config.bind_addr,
-        ws = %resources.config.ws_bind_addr,
-        tick_hz = resources.config.tick_rate_hz,
-        world = %resources.world.id,
-        "toph-game server starting"
-    );
+    tracing::info!(http=%config.bind_addr, quic=%config.transport_addr, world=%resources.world.id,"starting game server");
+}
+
+pub(super) fn update_readiness(
+    resources: Res<ServerResources>,
+    endpoints: Query<(), (With<WebTransportEndpoint>, With<Linked>)>,
+) {
+    resources
+        .config
+        .ready
+        .store(!endpoints.is_empty(), Ordering::Release);
 }

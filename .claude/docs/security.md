@@ -12,7 +12,7 @@
   - `DOWNLOAD_AUTHORIZATION_SIGNING_KEY` de desenvolvimento ou fora do formato
     base64 de 32 bytes;
   - `TURNSTILE_SECRET_KEY` vazio;
-  - endpoint de jogo `ws://` fora de localhost;
+  - endpoint de jogo sem HTTPS ou com certificado local em produção;
   - download sem `R2_ENDPOINT`, `R2_ACCESS_KEY_ID` ou `R2_SECRET_ACCESS_KEY`.
 - O bucket R2 `toph-releases` é privado; o bucket não deve ser público nem usar
   `r2.dev`.
@@ -39,8 +39,9 @@
 
 ## Superfície pública
 
-- Portas dos serviços ficam em `127.0.0.1` no CT; o acesso externo é somente
-  pelos hostnames do túnel Cloudflare.
+- O túnel Cloudflare atende os serviços HTTP locais. O jogo exige uma rota própria
+  de WebTransport com HTTP/3, UDP e certificado público. Validar a rota antes do merge.
+- O endpoint de saúde do jogo fica em `127.0.0.1:8081`.
 - SurrealDB fica preso a `127.0.0.1:8000`.
 - O painel administrativo exige conta `Administrator`; a criação de admin é só
   por CLI no CT.
