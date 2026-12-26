@@ -264,7 +264,7 @@ pub(super) fn refresh(
         "Carregando ficha…".into()
     } else {
         format!(
-            "Nv. {} • XP {} / {} • {} ({} MP, {} s)\nAtaque físico / mágico: {} / {} • Defesa: {} / {}",
+            "Nv. {} • XP {} / {} • {} ({} MP, {} s)\nAtaque: {} / {} • Defesa: {} / {} (fís. / mág.)",
             sheet.level,
             bag.xp,
             bag.xp_next,

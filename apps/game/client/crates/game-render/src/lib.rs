@@ -22,7 +22,8 @@ pub struct GameRenderPlugin;
 
 impl Plugin for GameRenderPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, resolution::setup)
+        app.init_resource::<toph_game_core::FrameBudget>()
+            .add_systems(Startup, resolution::setup)
             .add_systems(Update, resolution::adapt)
             .add_systems(
                 Startup,

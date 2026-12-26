@@ -1,5 +1,7 @@
 pub mod bootstrap;
 mod camera;
+mod frame_budget;
+pub use frame_budget::FrameBudget;
 pub mod theme;
 pub use camera::*;
 mod feedback;

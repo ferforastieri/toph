@@ -91,9 +91,11 @@ pub(super) fn update_nameplates(
             130.0
         };
         let bounds = Rect::from_center_size(screen, Vec2::new(half_width * 2., 22.));
-        if occupied
-            .iter()
-            .any(|panel| !bounds.intersect(*panel).is_empty())
+        if bounds.min.x < 0.
+            || bounds.max.x > window.width()
+            || occupied
+                .iter()
+                .any(|panel| !bounds.intersect(*panel).is_empty())
         {
             *visibility = Visibility::Hidden;
             continue;

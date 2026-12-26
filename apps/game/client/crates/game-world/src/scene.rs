@@ -108,6 +108,7 @@ pub(super) struct FarProps(pub WorldAssets);
 
 /// Budget scene construction and unload distant props. Physics always uses
 /// the complete shared layout. Hysteresis avoids churn at cell boundaries.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn stream_props(
     mut commands: Commands,
     assets: Res<WorldAssets>,
@@ -115,10 +116,12 @@ pub(super) fn stream_props(
     world: Res<GameWorldMap>,
     rig: Res<CameraRig>,
     settings: Res<toph_game_core::GameSettings>,
+    frame: Res<toph_game_core::FrameBudget>,
     mut active: Local<std::collections::HashMap<usize, (Entity, bool)>>,
 ) {
     use toph_game_core::Quality;
     let radius = match settings.quality {
+        _ if frame.constrained() => 26.,
         Quality::Low => 32.,
         Quality::Medium => 48.,
         Quality::High => 90.,
