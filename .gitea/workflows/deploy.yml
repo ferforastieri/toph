@@ -324,7 +324,12 @@ jobs:
           fi
           git -C "$APP_DIR" clean -fd -e /bin -e /portal
 
-          cd "$APP_DIR"
+          # A revisão restaurada pode ser anterior à mudança do workspace.
+          if [ -f "$APP_DIR/Cargo.toml" ]; then
+            cd "$APP_DIR"
+          else
+            cd "$APP_DIR/backend"
+          fi
           if [ -f /opt/cargo/env ]; then
             # shellcheck disable=SC1091
             source /opt/cargo/env
