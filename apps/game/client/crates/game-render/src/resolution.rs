@@ -37,14 +37,16 @@ pub(super) fn adapt(
     mut frame: Single<&mut ImageNode, With<WorldFrame>>,
     mut images: ResMut<Assets<Image>>,
     mut budget: ResMut<toph_game_core::FrameBudget>,
-    mut previous: Local<UVec2>,
 ) {
     let physical = window.physical_size();
     if physical.min_element() == 0 {
         return;
     }
     let size = budget.measure(time.delta_secs(), physical, settings.quality);
-    if size == *previous {
+    if images
+        .get(&frame.image)
+        .is_some_and(|image| image.size() == size)
+    {
         return;
     }
     let image = images.add(Image::new_target_texture(
@@ -55,5 +57,4 @@ pub(super) fn adapt(
     ));
     **target = RenderTarget::Image(image.clone().into());
     frame.image = image;
-    *previous = size;
 }
