@@ -35,6 +35,8 @@ pub(super) fn ui_button<'a>(
         BackgroundColor(style.base),
         BorderColor::all(border),
         children![(
+            // Keep the same pointer target when pressing the caption or the padding.
+            Pickable::IGNORE,
             Text::new(label),
             TextFont {
                 font_size: FontSize::Px(font_size),

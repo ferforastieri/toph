@@ -9,6 +9,11 @@ pub(super) enum Tab {
     Roster,
 }
 
+fn crystals(amount: i64) -> String {
+    let unit = if amount == 1 { "cristal" } else { "cristais" };
+    format!("{amount} {unit}")
+}
+
 fn title(rank: ClanRank) -> &'static str {
     match rank {
         ClanRank::Leader => "Líder",
@@ -315,14 +320,14 @@ pub(super) fn refresh(
             .unwrap_or_else(|| (String::new(), "ninguém a 15 m".into()));
         panel.target = target;
         format!(
-            "Clã: {}   •   Grupo: {}\nPor perto: {name}\nTroca: 1 poção por {} cristais\nConvite: {}",
+            "Clã: {}   •   Grupo: {}\nPor perto: {name}\nTroca: 1 poção por {}\nConvite: {}",
             view.clan.get(..8).unwrap_or("sem clã"),
             if session.party.is_empty() {
                 "sem grupo".into()
             } else {
                 session.party.join(", ")
             },
-            panel.price,
+            crystals(panel.price),
             if session.invitation.is_empty() {
                 "nenhum"
             } else {
@@ -335,9 +340,9 @@ pub(super) fn refresh(
             .get(panel.index)
             .map(|o| {
                 format!(
-                    "{} • {} cristais • {}",
+                    "{} • {} • {}",
                     if o.clan_only { "Clã" } else { "Mercado" },
-                    o.price,
+                    crystals(o.price),
                     if o.mine { "seu anúncio" } else { "à venda" }
                 )
             })
@@ -347,8 +352,9 @@ pub(super) fn refresh(
             .map(|(l, h)| format!("{l} a {h}"))
             .unwrap_or_else(|| "sem histórico".into());
         format!(
-            "{offer}\nPreço por poção: {}   •   Clã: {band}\nA receber: {} cristais",
-            panel.price, view.earned
+            "{offer}\nPreço por poção: {}   •   Clã: {band}\nA receber: {}",
+            panel.price,
+            crystals(view.earned)
         )
     };
     let sheet = &view.sheet;
@@ -371,10 +377,15 @@ pub(super) fn refresh(
     };
     for mut text in &mut summary {
         text.0 = format!(
-            "{} • {} cristais • {} poções\n{}\nAmuleto (+{} DEF): {}\n{detail}\n{}",
+            "{} • {} • {} {}\n{}\nAmuleto (+{} DEF): {}\n{detail}\n{}",
             auth.name,
-            bag.crystals,
+            crystals(bag.crystals),
             bag.potions,
+            if bag.potions == 1 {
+                "poção"
+            } else {
+                "poções"
+            },
             attributes,
             sheet.charm_defense,
             if view.charm { "equipado" } else { "na bolsa" },
