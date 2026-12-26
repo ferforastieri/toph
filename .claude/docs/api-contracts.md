@@ -103,15 +103,16 @@ proxied para o servidor Lightyear interno (`GAME_WS_BIND_ADDR`, padrão
 
 O tempo real usa **Lightyear 0.31** com serialização binária `postcard` em
 canais confiáveis/ordenados e inputs nativos preditos. Não há JSON no tráfego de
-jogo. O tick é fixo em **60 Hz** (`TICK_RATE_HZ`, 60 a 120).
+jogo. O tick é fixo em **60 Hz** (`TICK_RATE_HZ` deve ser 60).
 
 ### Mensagens da aplicação (canal confiável `GameChannel`)
 
 | Direção | Mensagem | Campos | Efeito |
 |---|---|---|---|
 | cliente → servidor | `AuthRequest` | `ticket`, `character_id` | valida ticket HS256 de uso único, reino, manutenção e personagem |
-| servidor → cliente | `AuthResult::Ok(AuthSuccess)` | `characterId`, `name`, `archetype`, `worldId`, `worldName`, `serverTimeTick`, `tickRateHz`, `position { x, z }`, `level`, `hp`, `maxHp`, `mana`, `maxMana`, `xp`, `xpNext`, `crystals`, `potions` | entrada no mundo |
+| servidor → cliente | `AuthResult::Ok(AuthSuccess)` | `characterId`, `name`, `archetype`, `worldId`, `worldName`, `serverTimeTick`, `tickRateHz`, `position { x, z }`, `level`, `hp`, `maxHp`, `mana`, `maxMana` | entrada no mundo |
 | servidor → cliente | `AuthResult::Error { code }` | `invalid_game_ticket`, `ticket_already_used`, `account_unavailable`, `character_not_found`, `character_pending_deletion`, `server_unavailable`, `already_playing`, `internal_error` | rejeita e encerra |
+| servidor → cliente | `GameEvent::Progress` | `character_id`, `progress { xp, xp_next, crystals, potions }` | somente o dono, na entrada e em mudanças |
 | servidor → cliente | `GameEvent::Notice { text, tone }` | `tone`: `info`, `loot`, `combat`, `error` | avisos e feedback de combate/coleta |
 
 ### Input (`PlayerInput`, nativo do Lightyear)
@@ -127,12 +128,12 @@ jogo. O tick é fixo em **60 Hz** (`TICK_RATE_HZ`, 60 a 120).
 | Componente | Campos principais | Replicação |
 |---|---|---|
 | `Position` | `x`, `z` | predito para o jogador local, interpolado para os demais |
-| `PlayerIdentity` | `characterId`, `name`, `archetype` | todos os clientes |
-| `PlayerVitals` | `level`, `hp`, `maxHp`, `mana`, `maxMana`, `xp`, `xpNext`, `crystals`, `potions`, `alive` | todos os clientes |
-| `PlayerAction` | `kind` (`None`, `Attack`, `Skill`, `Hit`, `Die`, `Collect`, `Drink`, `LevelUp`), `seq` | todos os clientes |
+| `PlayerIdentity` | `characterId`, `name`, `archetype` | clientes autenticados |
+| `PlayerVitals` | `level`, `hp`, `maxHp`, `mana`, `maxMana`, `alive` | clientes autenticados |
+| `PlayerAction` | `kind` (`None`, `Attack`, `Skill`, `Hit`, `Die`, `Collect`, `Drink`, `LevelUp`), `seq` | clientes autenticados |
 | `MobInfo` / `MobHealth` | tipo (`Sombra`), nível, `hp`, `maxHp`, `alive` | criaturas da região |
 | `NodeInfo` / `NodeReady` | índice, tipo (`Crystal`, `Herb`), disponível | nós de coleta |
-| `LootInfo` | `xp`, `crystals`, `potions` | recompensas no chão |
+| `LootInfo` | `xp`, `crystals`, `potions` | apenas o dono da recompensa |
 
 Posições e progresso são gravados no SurrealDB a cada `PERSIST_EVERY_TICKS`
 (padrão 60 ticks). O servidor é autoritativo para movimento, combate, coleta e

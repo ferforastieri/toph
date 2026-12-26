@@ -5,6 +5,8 @@ RUN rustup target add wasm32-unknown-unknown \
        | tar -xz -C /usr/local/bin trunk
 
 WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY shared shared
 COPY apps/portal apps/portal
 COPY apps/game/client apps/game/client
 COPY apps/game/build-web.sh apps/game/build-web.sh

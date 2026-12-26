@@ -1,8 +1,9 @@
 FROM rust:1.100-bookworm AS builder
 WORKDIR /build
-COPY backend/Cargo.toml backend/Cargo.lock ./
-COPY backend/crates ./crates
-COPY backend/services ./services
+COPY Cargo.toml Cargo.lock ./
+COPY shared ./shared
+COPY backend/crates ./backend/crates
+COPY backend/services ./backend/services
 RUN cargo build --release --locked -p toph-download --bin toph-download
 
 FROM debian:bookworm-slim

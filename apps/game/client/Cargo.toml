@@ -46,10 +46,10 @@ lightyear = { version = "0.31.0", default-features = false, features = [
     "raw_connection",
     "websocket",
 ] }
-serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-toph-simulation = { path = "../../../backend/crates/simulation" }
-toph-game-protocol = { path = "../../../backend/crates/game-protocol" }
+toph-protocol = { path = "../../../shared/api-contracts" }
+toph-simulation = { path = "../../../shared/simulation" }
+toph-game-protocol = { path = "../../../shared/game-protocol" }
 toph-game-core = { path = "crates/game-core" }
 toph-game-assets = { path = "crates/game-assets" }
 toph-game-net = { path = "crates/game-net" }

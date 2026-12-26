@@ -28,8 +28,8 @@ sucesso; se o CI falhar ou expirar, o deploy não roda.
 Antes de abrir PR, rode o mesmo gate:
 
 ```bash
-# backend
-cd backend
+# contratos, dependências e backend, na raiz (Python 3.11+)
+python3 tools/check-architecture.py
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
@@ -42,7 +42,7 @@ cargo test --workspace --locked
 cargo build --release --locked
 
 # cliente 3D (WASM/WebGL2)
-cd apps/game/client
+cd ../game/client
 cargo fmt --all -- --check
 cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings
 cargo test -p toph-game-core --locked

@@ -9,6 +9,7 @@ name = "toph-game"
 path = "src/main.rs"
 
 [dependencies]
+toph-game-data.workspace = true
 anyhow.workspace = true
 axum.workspace = true
 tokio.workspace = true
@@ -20,7 +21,6 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 chrono.workspace = true
 uuid.workspace = true
-toph-protocol.workspace = true
 toph-security.workspace = true
 toph-persistence.workspace = true
 toph-simulation.workspace = true

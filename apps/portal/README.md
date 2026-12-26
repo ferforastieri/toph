@@ -19,7 +19,7 @@ cargo run
 ```
 
 Abra `http://localhost:3000`. Para dados reais, mantenha API, game server e
-SurrealDB em execução (veja `backend/infra/README.md`). Sem
+SurrealDB em execução (veja `infra/README.md`). Sem
 `TOPH_TURNSTILE_SITE_KEY`, o cadastro local usa o bypass de desenvolvimento.
 
 ## Configuração

@@ -2,11 +2,12 @@ use std::sync::Arc;
 
 use bevy::prelude::Entity;
 use chrono::{DateTime, SecondsFormat};
+use toph_game_data::balance::Stats;
+use toph_game_protocol::AuthRequest;
 use toph_persistence::Store;
 use toph_persistence::models::Progress;
-use toph_protocol::balance::Stats;
 use toph_security::verify_game_ticket;
-use toph_simulation::{AuthRequest, PLAYER_RADIUS, Position, WorldMap};
+use toph_simulation::{PLAYER_RADIUS, Position, WorldMap};
 
 use crate::config::GameConfig;
 use crate::persist::{now_rfc3339, scoped};

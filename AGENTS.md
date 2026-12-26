@@ -29,6 +29,7 @@ nem toda ferramenta lê o `CLAUDE.md` nem resolve os `@imports` dele.
 | esteira de qualidade e runner | `.claude/docs/quality-pipeline.md` |
 | visão do jogo, classes, progressão e lacunas | `.claude/docs/game-design.md` |
 | plano do novo jogo em Bevy + Lightyear (backend único, GPU depois) | `.claude/docs/game-implementation-plan.md` |
+| responsabilidades e dependências entre aplicações | `.claude/docs/architecture.md` |
 | arquitetura do backend | `.claude/docs/backend-architecture.md` |
 | versões travadas do backend | `.claude/docs/backend-stack.md` |
 | contratos HTTP e protocolo WebSocket | `.claude/docs/api-contracts.md` |
@@ -54,7 +55,7 @@ classe e prestígio nas duas interfaces. Veja `.claude/docs/design-tokens.md`.
    lugar (portal, backend, docs, URLs, imagens e buckets R2).
 2. **Colocar segredo no repo ou no chat.** Chaves fortes vivem só em
    `/etc/toph/toph.env` (e `/etc/toph/build.env` para a site key pública) no CT.
-3. **Mexer em `backend/Cargo.lock`, `apps/portal/Cargo.lock` ou
+3. **Mexer em `Cargo.lock`, `apps/portal/Cargo.lock` ou
    `apps/game/client/Cargo.lock` à mão.** Rode Cargo para atualizar e mantenha
    `--locked` funcionando.
 4. **Depender de PostgreSQL, Redis, Cloudflare Workers ou Lightsail.** Foram

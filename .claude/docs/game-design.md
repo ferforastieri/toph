@@ -86,13 +86,13 @@ uma poção. Cada coleta dá 25 XP antes dos bônus. Subir de nível custa
 `100 × nível atual`; o excedente passa ao próximo até o limite 110.
 Uma poção recupera um terço da vida máxima. São parâmetros iniciais do PvE.
 
-O painel ajusta [26 atributos por classe](../../backend/crates/protocol/src/balance.rs).
+O painel ajusta [26 atributos por classe](../../shared/game-data/src/balance.rs).
 Vida e mana máximas, ataques e defesas crescem linearmente com o nível.
 Ataque básico usa ataque físico; habilidade consome mana e usa ataque mágico.
 A precisão contra as criaturas atuais perde cinco pontos antes do sorteio.
 O dano soma bônus gerais, de caça e de habilidade quando aplicável, depois
 aplica crítico. As defesas e reduções atuam sobre os contra-ataques.
-O servidor executa [as fórmulas do Toph](../../backend/services/game/src/combat.rs).
+O servidor executa [as fórmulas do Toph](../../backend/services/game/src/game/combat.rs).
 Referências para categorias de atributos: [guia do MIR4](https://cs.mir4global.com/post/319)
 e [notas de atualização](https://forum.mir4global.com/post/2028).
 

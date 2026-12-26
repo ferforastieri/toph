@@ -39,7 +39,7 @@ Arquivos e permissões:
   `/opt/toph/portal/public`, incluindo `game/` gerado pelo build);
 - usuário do app: `toph` (home `/var/lib/toph`, UID 107);
 - ambiente: `/etc/toph/toph.env` (`root:toph`, modo 640);
-- units systemd de referência em `backend/infra/systemd/` (instaladas no CT
+- units systemd de referência em `infra/systemd/` (instaladas no CT
   como `toph-api`, `toph-game`, `toph-download` e `toph-web`);
 - a unit `toph-web.service` do portal Rust usa
   `Environment=TOPH_BIND_ADDR=127.0.0.1:3000`,
@@ -56,7 +56,7 @@ Arquivos e permissões:
 
 ## Variáveis de produção
 
-Modelo comentado em `backend/infra/.env.production.example`. Valores reais só
+Modelo comentado em `infra/.env.production.example`. Valores reais só
 em `/etc/toph/toph.env` (nunca no repositório, chat ou logs):
 
 - `TOPH_ENVIRONMENT=production`
@@ -89,7 +89,7 @@ destino. O portal Rust é compilado em release (`toph-portal`) e publicado em
 `/opt/toph/bin/`, com os estáticos em `/opt/toph/portal/public/`.
 
 Use `WORLD_ID=solmar` ou omita a variável para aplicar o padrão. O mundo piloto
-é definido em `backend/crates/simulation/assets/worlds/solmar.json` e
+é definido em `shared/simulation/assets/worlds/solmar.json` e
 compartilhado pelo servidor e pelo cliente; publique jogo e portal com a mesma
 versão do mundo.
 
@@ -110,7 +110,7 @@ para limitar memória no CT. O espelho Gitea `fernando/toph` é sincronizado a
 partir de `ferforastieri/toph` no GitHub.
 
 Para uma primeira implantação manual no CT (após copiar os arquivos
-`backend/infra/systemd/*.service` para `/etc/systemd/system/`):
+`infra/systemd/*.service` para `/etc/systemd/system/`):
 
 ```bash
 systemctl daemon-reload
@@ -131,7 +131,7 @@ docker ps --filter name=surrealdb
 
 ### Administrador
 
-No CT, via CLI (`backend/infra/provision-administrator.sh` e
+No CT, via CLI (`infra/provision-administrator.sh` e
 `promote-administrator.sh`):
 
 ```bash

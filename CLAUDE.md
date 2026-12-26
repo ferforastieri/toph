@@ -5,15 +5,21 @@ em qualquer lugar: código, UI, docs, URLs, imagens e infraestrutura.
 
 ```
 toph/
+├── Cargo.toml             workspace dos serviços e das bibliotecas compartilhadas
 ├── apps/
-│   ├── portal/            portal — Rust 1.100.1 + Leptos 0.8 (SSR) + Axum 0.8
-│   └── game/              cliente 3D — Bevy 0.20 compilado para WASM/WebGL2 + arte modular
+│   ├── portal/            portal Leptos SSR + Axum
+│   ├── game/client/       cliente Bevy para WASM/WebGL2
+│   └── launcher/          inicializador Windows
 ├── backend/
-│   ├── crates/            domain, protocol, security, releases, persistence, simulation
-│   ├── services/          api, game e download (Axum)
-│   └── infra/             Compose local, systemd e scripts de administração
+│   ├── crates/            domain, security, releases, persistence
+│   └── services/          api, game, download
+├── shared/                api-contracts, game-data, simulation, game-protocol
+├── infra/                 Compose, systemd e administração
+├── tools/                 verificação da arquitetura
 └── .claude/docs/          documentação normativa
 ```
+
+Consulte o [mapa de módulos e dependências](.claude/docs/architecture.md) antes de alterar contratos, simulação ou infraestrutura.
 
 O SurrealDB é o único banco persistente (contas, sessões, personagens, tickets,
 snapshots, posições e memória da IA). Não há PostgreSQL, Redis, Cloudflare
@@ -69,7 +75,7 @@ cargo test -p toph-game-core --locked
 bash ../build-web.sh
 
 # pilha local
-docker compose --env-file backend/infra/.env -f backend/infra/compose.yml up --build -d
+docker compose --env-file infra/.env -f infra/compose.yml up --build -d
 ```
 
 ## Documentação normativa do jogo e do backend

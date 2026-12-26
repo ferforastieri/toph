@@ -1,42 +1,12 @@
 use leptos::prelude::*;
-use serde::Serialize;
 
 use crate::api::{Account, Character, GameTicket};
 use crate::i18n::Page;
 use crate::view::{ViewCtx, button_class};
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PlayCharacter {
-    pub id: String,
-    pub name: String,
-    pub archetype: String,
-    pub level: i64,
-    pub hp_percent: i64,
-    pub mana_percent: i64,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PlayLabels {
-    pub unsupported: String,
-    pub error: String,
-    pub retry: String,
-    pub exit: String,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PlayBoot {
-    pub endpoint: String,
-    pub ticket: String,
-    pub character: PlayCharacter,
-    pub server_id: String,
-    pub server_name: String,
-    pub locale: String,
-    pub exit_url: String,
-    pub labels: PlayLabels,
-}
+pub use toph_protocol::play::{
+    Boot as PlayBoot, BootCharacter as PlayCharacter, BootLabels as PlayLabels,
+};
 
 pub fn play_boot(ctx: &ViewCtx, ticket: &GameTicket, character: &Character) -> PlayBoot {
     let exit_url = ctx.path(&Page::Account);
@@ -73,7 +43,7 @@ pub fn play_page(ctx: &ViewCtx, boot: &PlayBoot, _account: &Account) -> AnyView 
     let script = format!(
         "window.__TOPH_BOOT__ = {boot_js};\n\
          (function(){{ const status=document.getElementById('toph-game-status'); const retry=document.getElementById('toph-game-retry'); if(retry) retry.addEventListener('click',()=>location.reload()); \
-         import('/game/toph-game.js').then(m => m.default({{ module_or_path: '/game/toph-game_bg.wasm' }})).catch(err => {{ console.error(err); if(status) status.textContent = window.__TOPH_BOOT__.labels.error; if(retry) retry.hidden=false; }}); }})();",
+         import('/game/toph-game.js?v=2').then(m => m.default({{ module_or_path: '/game/toph-game_bg.wasm?v=2' }})).catch(err => {{ console.error(err); if(status) status.textContent = window.__TOPH_BOOT__.labels.error; if(retry) retry.hidden=false; }}); }})();",
     );
     view! {
         <main class="game-shell">

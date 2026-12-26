@@ -1,18 +1,15 @@
 # Arquitetura do backend
 
-Workspace Cargo em `backend/` com bibliotecas de domínio e três serviços
+Workspace Cargo na raiz do repositório com bibliotecas de domínio e três serviços
 binários. O SurrealDB é o único armazenamento persistente.
 
 ```
 backend/
 ├── crates/
 │   ├── domain/          contas, personagens e regras puras
-│   ├── protocol/        contratos JSON (HTTP e DTOs do portal)
 │   ├── security/        Argon2, tokens opacos, JWT HS256, Turnstile, rate limit
 │   ├── releases/        canal de release e tokens de download
-│   ├── persistence/     schema e repositórios SurrealDB
-│   ├── simulation/      mundo, colisão, movimento e tipos do jogo (compartilhado com o cliente)
-│   └── game-protocol/   protocolo Lightyear compartilhado entre servidor e cliente
+│   └── persistence/     schema e repositórios SurrealDB
 └── services/
     ├── api/             HTTP: contas, auth, personagens, servidores, tickets, releases e admin
     ├── game/            Bevy headless + Lightyear a 60 Hz, persistência de snapshots
@@ -24,11 +21,12 @@ backend/
 | Camada | Papel |
 |---|---|
 | `domain` | entidades e regras sem dependência de rede, banco ou runtime |
-| `protocol` | structs `serde` dos contratos HTTP e DTOs de personagem/ticket/reino |
+| `shared/game-data` | identificadores das classes, atributos e limites |
+| `shared/api-contracts` | structs `serde` dos contratos HTTP e DTOs de personagem/ticket/reino |
 | `security` | hash de senha, tokens opacos, JWT, verificação Turnstile, rate limit |
 | `releases` | leitura do canal de release e assinatura/validação de tokens de download |
 | `persistence` | schema e repositórios sobre SurrealDB (`surrealkv` em produção, `kv-mem` em testes) |
-| `simulation` | `WorldMap` (JSON versionado), colisão, movimento determinístico a 60 Hz e tipos de protocolo |
+| `simulation` | `WorldMap` (JSON versionado), colisão, movimento determinístico a 60 Hz e componentes de estado |
 | `game-protocol` | registro único de mensagens, canal confiável, input e componentes replicados do Lightyear |
 
 ## Serviço `api`
@@ -49,7 +47,7 @@ backend/
 ## Serviço `game`
 
 - Binário Bevy headless + Lightyear 0.31, tick fixo de **60 Hz** (`TICK_RATE_HZ`,
-  aceita 60 a 120).
+  rejeita valores diferentes de 60).
 - Expõe `TOPH_BIND_ADDR` (padrão `0.0.0.0:8081`) com `GET /health/live`,
   `GET /health/ready` e `GET /ws`. O `/ws` é um proxy WebSocket para o servidor
   Lightyear interno em `GAME_WS_BIND_ADDR` (padrão `127.0.0.1:8085`), mantendo o
@@ -61,13 +59,14 @@ backend/
   carrega posição e progresso do SurrealDB e responde `AuthResult::Ok`; em erro
   responde `AuthResult::Error { code }` e encerra a conexão.
 - `toph-simulation` define o mundo `solmar` em
-  `backend/crates/simulation/assets/worlds/solmar.json` (praça, obstáculos,
+  `shared/simulation/assets/worlds/solmar.json` (praça, obstáculos,
   criaturas, nós de coleta e props). A mesma colisão e `apply_player_input`
   rodam no servidor e na predição do cliente. Não existe mais `layout.txt`,
   `world.txt` nem índice Rayon.
 - Movimento e estado do jogador são replicados com Lightyear: o jogador local é
   predito/reconciliado e os demais são interpolados. Criaturas, nós de coleta e
-  recompensas são entidades replicadas.
+  recompensas são entidades replicadas após a autenticação. Apenas o dono
+  recebe o drop e os eventos de progresso privado.
 - Combate PvE, coleta, loot, poções, XP/nível, mana e vida rodam no
   `FixedUpdate` a 60 Hz. O cliente envia somente `PlayerInput` (direção em 8
   eixos, sprint, atacar, habilidade, coletar, poção); o servidor valida alcance,

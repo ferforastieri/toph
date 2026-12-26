@@ -1,0 +1,142 @@
+name: toph
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  surrealdb:
+    image: surrealdb/surrealdb:v4.1.1
+    restart: unless-stopped
+    command: ["start", "surrealkv:/data/toph.db"]
+    environment:
+      SURREAL_USER: ${SURREALDB_USERNAME:-root}
+      SURREAL_PASS: ${SURREALDB_PASSWORD:?Set SURREALDB_PASSWORD in infra/.env}
+      SURREAL_LOG: info
+    volumes:
+      - surrealdb-data:/data
+    networks: [backend]
+    logging: *default-logging
+
+  api:
+    image: toph-api:${TOPH_IMAGE_TAG:?Set TOPH_IMAGE_TAG in infra/.env}
+    build:
+      context: ..
+      dockerfile: backend/services/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      TOPH_ENVIRONMENT: ${TOPH_ENVIRONMENT:-development}
+      TOPH_BIND_ADDR: 0.0.0.0:8080
+      SURREALDB_ENDPOINT: ws://surrealdb:8000
+      SURREALDB_NAMESPACE: toph
+      SURREALDB_DATABASE: toph
+      SURREALDB_USERNAME: ${SURREALDB_USERNAME:-root}
+      SURREALDB_PASSWORD: ${SURREALDB_PASSWORD:?Set SURREALDB_PASSWORD in infra/.env}
+      GAME_TICKET_SIGNING_KEY: ${GAME_TICKET_SIGNING_KEY:?Set GAME_TICKET_SIGNING_KEY in infra/.env}
+      DOWNLOAD_AUTHORIZATION_SIGNING_KEY: ${DOWNLOAD_AUTHORIZATION_SIGNING_KEY:?Set DOWNLOAD_AUTHORIZATION_SIGNING_KEY in infra/.env}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      CLIENT_RELEASE_CHANNEL_URL: ${TOPH_RELEASE_CHANNEL_URL:-http://download:8082/channels/alpha.json}
+      GAME_SERVER_ID: toph-alpha
+      GAME_SERVER_NAME: Toph Alpha
+      GAME_SERVER_REGION: BR
+      GAME_SERVER_LOGIN_ENDPOINT: ${TOPH_PUBLIC_GAME_URL:-ws://localhost:8081/ws}
+      GAME_SERVER_AVAILABLE: "true"
+    depends_on:
+      - surrealdb
+    ports:
+      - "${TOPH_BIND_ADDRESS:-127.0.0.1}:8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+    logging: *default-logging
+
+  game:
+    image: toph-game:${TOPH_IMAGE_TAG:?Set TOPH_IMAGE_TAG in infra/.env}
+    build:
+      context: ..
+      dockerfile: backend/services/game/Dockerfile
+    restart: unless-stopped
+    environment:
+      TOPH_ENVIRONMENT: ${TOPH_ENVIRONMENT:-development}
+      TOPH_BIND_ADDR: 0.0.0.0:8081
+      GAME_WS_BIND_ADDR: 127.0.0.1:8085
+      SURREALDB_ENDPOINT: ws://surrealdb:8000
+      SURREALDB_NAMESPACE: toph
+      SURREALDB_DATABASE: toph
+      SURREALDB_USERNAME: ${SURREALDB_USERNAME:-root}
+      SURREALDB_PASSWORD: ${SURREALDB_PASSWORD:?Set SURREALDB_PASSWORD in infra/.env}
+      GAME_TICKET_SIGNING_KEY: ${GAME_TICKET_SIGNING_KEY:?Set GAME_TICKET_SIGNING_KEY in infra/.env}
+      GAME_SERVER_ID: toph-alpha
+      WORLD_ID: ${WORLD_ID:-solmar}
+      TICK_RATE_HZ: ${TICK_RATE_HZ:-60}
+    depends_on:
+      - surrealdb
+    ports:
+      - "${TOPH_BIND_ADDRESS:-127.0.0.1}:8081:8081"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+    logging: *default-logging
+
+  download:
+    image: toph-download:${TOPH_IMAGE_TAG:?Set TOPH_IMAGE_TAG in infra/.env}
+    build:
+      context: ..
+      dockerfile: backend/services/download/Dockerfile
+    restart: unless-stopped
+    environment:
+      TOPH_ENVIRONMENT: ${TOPH_ENVIRONMENT:-development}
+      TOPH_BIND_ADDR: 0.0.0.0:8082
+      DOWNLOAD_AUTHORIZATION_SIGNING_KEY: ${DOWNLOAD_AUTHORIZATION_SIGNING_KEY:?Set DOWNLOAD_AUTHORIZATION_SIGNING_KEY in infra/.env}
+      R2_ENDPOINT: ${R2_ENDPOINT:-}
+      R2_BUCKET: ${R2_BUCKET:-toph-releases}
+      R2_REGION: ${R2_REGION:-auto}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+    ports:
+      - "${TOPH_BIND_ADDRESS:-127.0.0.1}:8082:8082"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8082/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+    logging: *default-logging
+
+  portal:
+    image: toph-portal:${TOPH_IMAGE_TAG:?Set TOPH_IMAGE_TAG in infra/.env}
+    build:
+      context: ..
+      dockerfile: apps/portal/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      TOPH_API_INTERNAL_URL: http://api:8080
+      TOPH_SITE_URL: ${TOPH_SITE_URL:-http://localhost:3000}
+      TOPH_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+    logging: *default-logging
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  surrealdb-data:

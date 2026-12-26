@@ -119,7 +119,7 @@ flowchart LR
 |---|---|---|
 | `services/api` | HTTP Axum; contas, sessões, personagens, tickets, reinos, balanceamento, notícias, admin | fica; ajusta apenas o necessário para endpoint/descoberta do novo transporte |
 | `services/game` | Axum + WebSocket JSON em `/ws`, 20 Hz | Bevy headless + Lightyear, mínimo 60 Hz, binário; mesmo ticket HS256 de uso único e `ticket_use` |
-| `crates/simulation` | Movimento/colisão 2D de Solmar com `layout.txt`/`world.txt` antigos | base compartilhada entre servidor e cliente, com novo formato de mundo, colisão, movimento e regras determinísticas |
+| `shared/simulation` | Movimento/colisão 2D de Solmar com `layout.txt`/`world.txt` antigos | base compartilhada entre servidor e cliente, com novo formato de mundo, colisão, movimento e regras determinísticas |
 | `crates/persistence` | contas, personagens, posições, snapshots, progresso | mesmo banco e tabelas; novas tabelas/campos só quando o jogo exigir |
 | `services/download` | releases no R2 com Range e token curto | fica; também entrega pacotes de assets do jogo no R2/CDN depois |
 | `apps/portal` | portal Leptos + API | fica; página do jogo só entrega ticket, endpoint e canvas |
@@ -136,7 +136,7 @@ Regras que não mudam:
 
 ## Arquitetura
 
-### Simulação compartilhada (`backend/crates/simulation`)
+### Simulação compartilhada (`shared/simulation`)
 
 - `WorldMap` carrega os dados da região (novo formato em JSON versionado) e
   resolve colisão: raio do mundo, praça, obstáculos, água e props sólidos.
@@ -209,12 +209,13 @@ Distância física, rota até o servidor e qualidade da rede continuam contando.
 O endpoint atual `toph.fer.tec.br` passa pelo Cloudflare Tunnel
 (`cloudflared-toph`), que não suporta WebTransport.
 
-- **Agora:** Lightyear sobre WebSocket no endpoint `/ws` já roteado para a
-  porta 8081, a 60 Hz.
-- **WebTransport:** o cliente e o servidor ficam com o código de transporte
-  pronto para ligar quando existir porta UDP/HTTP3 pública direta ou um
-  VPS/relay stateless. Decisão de infraestrutura pendente com o Sérgio.
-- **Nativo:** UDP direto depois, reutilizando a mesma camada de protocolo.
+- **Antes da migração** o servidor atende por WebSocket em `/ws`.
+- **Destino aprovado na [#40](https://github.com/ferforastieri/toph/issues/40)**
+  é WebTransport exclusivo. Remover o proxy e a rota do jogo na mesma entrega
+  em que o cliente mudar. Nenhum fallback para WebSocket. Configurar o endpoint
+  HTTPS e testar HTTP/3 com certificado válido e UDP antes do merge da migração.
+  A hospedagem pública ainda precisa ser definida.
+- O transporte interno do SurrealDB é independente dessa escolha.
 
 ## Assets e animação
 
@@ -263,7 +264,7 @@ Pipeline desde o início, separado da arte de produção:
   qualidade, além de controles de toque.
 - **Multiplayer real:** dois clientes (navegador ou nativo + navegador) se
   veem e se movem a 60 Hz com predição/reconciliação, servidor autoritativo,
-  teste com latência e perda simuladas e fallback WebSocket funcionando.
+  teste com perda e latência simuladas sobre WebTransport exclusivo.
 - **Áudio:** música ambiente, efeitos de combate/coleta e volumes nas
   configurações.
 - **Qualidade:** builds WASM e nativa verdes, testes de protocolo/simulação,
@@ -298,8 +299,7 @@ Pipeline desde o início, separado da arte de produção:
 - Testes de integração com dois clientes headless, latência/perda simuladas e
   rejeição de ticket reutilizado/inválido.
 - Aceite: dois clientes se movem a 60 Hz com correção suave; servidor é a
-  autoridade; posição/progresso persistem no mesmo banco; fallback WebSocket
-  funciona no navegador.
+  autoridade; posição/progresso persistem no mesmo banco; o navegador usa somente WebTransport.
 
 ### Fase 2: primeiro marco de produção
 
@@ -346,7 +346,7 @@ Pipeline desde o início, separado da arte de produção:
 
 | Risco | Mitigação |
 |---|---|
-| WebTransport não passa pelo Cloudflare Tunnel atual | WebSocket mantém 60 Hz; decidir cedo UDP direto ou VPS/relay |
+| WebTransport não passa pelo Cloudflare Tunnel atual | Validar UDP direto ou relay antes de migrar |
 | Acoplamento à API da Lightyear (projeto menor que Bevy) | Isolar em `game-net` e protocolo; travar versão; atualizar com Bevy de forma planejada |
 | Arte final depende da GPU/PC do Fernando | Engenharia usa assets de teste pelo pipeline real; troca não mexe no código |
 | Licenças de asset/IA (TRELLIS.2, Mixamo, Mesh2Motion) | Registrar origem e licença de cada asset; conferir `nvdiffrast` antes de publicar |

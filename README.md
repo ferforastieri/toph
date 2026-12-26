@@ -10,17 +10,23 @@ o SurrealDB como único banco persistente, de coordenação e de memória da IA.
 
 ```
 toph/
+├── Cargo.toml             workspace dos serviços e das bibliotecas compartilhadas
 ├── apps/
-│   ├── portal/            portal Rust — Leptos (SSR) + Axum, Axum e assets estáticos
-│   └── game/              cliente 3D Rust — Bevy 0.20 compilado para WASM/WebGL2
+│   ├── portal/            portal Leptos SSR + Axum
+│   ├── game/client/       cliente Bevy para WASM/WebGL2
+│   └── launcher/          inicializador Windows
 ├── backend/
-│   ├── crates/            domain, protocol, game-protocol, security, releases, persistence, simulation
-│   ├── services/          api, game e download (binários Axum)
-│   └── infra/             Compose local, units systemd e scripts de administração
+│   ├── crates/            domain, security, releases, persistence
+│   └── services/          api, game, download
+├── shared/                api-contracts, game-data, simulation, game-protocol
+├── infra/                 Compose, systemd e administração
+├── tools/                 verificação da arquitetura
 ├── .claude/docs/          documentação normativa (jogo, backend, portal, deploy)
 ├── AGENTS.md · CLAUDE.md  regras do repositório
 └── .github/ · .gitea/     CI no GitHub e deploy no Gitea Actions
 ```
+
+Consulte o [mapa de módulos e dependências](.claude/docs/architecture.md) antes de alterar contratos, simulação ou infraestrutura.
 
 ## Requisitos
 
@@ -36,12 +42,12 @@ O caminho recomendado para subir API, game server, download, portal e
 SurrealDB juntos é o Compose:
 
 ```bash
-cp backend/infra/.env.example backend/infra/.env
+cp infra/.env.example infra/.env
 # preencha senhas e chaves locais; não use credenciais de produção
 
 docker compose \
-  --env-file backend/infra/.env \
-  -f backend/infra/compose.yml \
+  --env-file infra/.env \
+  -f infra/compose.yml \
   up --build -d
 
 curl --fail http://127.0.0.1:8080/health/ready
@@ -81,9 +87,9 @@ cargo run -p toph-download
 | `cargo test -p toph-game-core --locked` · `cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings` | testes e lint do cliente Bevy |
 | `cargo build --release --locked` | gera o binário `toph-portal` |
 | `bash apps/game/build-web.sh` | compila o cliente Bevy para WebGL2/WASM em `apps/portal/public/game` |
-| `docker compose --env-file backend/infra/.env -f backend/infra/compose.yml up --build -d` | sobe a pilha local completa |
-| `backend/infra/provision-administrator.sh NOME` | cria o primeiro administrador (no CT, via CLI) |
-| `bash backend/infra/promote-administrator.sh NOME` | promove uma conta existente a administrador |
+| `docker compose --env-file infra/.env -f infra/compose.yml up --build -d` | sobe a pilha local completa |
+| `infra/provision-administrator.sh NOME` | cria o primeiro administrador (no CT, via CLI) |
+| `bash infra/promote-administrator.sh NOME` | promove uma conta existente a administrador |
 
 ## Stack
 

@@ -12,7 +12,7 @@ estão em [`.claude/docs/game-implementation-plan.md`](../../.claude/docs/game-i
 ## O que o primeiro marco cobre
 
 - Região piloto **Solmar** definida em
-  `backend/crates/simulation/assets/worlds/solmar.json`: terreno, praça, água,
+  `shared/simulation/assets/worlds/solmar.json`: terreno, praça, água,
   props, colisão, criaturas e nós de coleta.
 - Classe heroína **guerreira** com `Knight.glb` (KayKit, CC0) e animações de
   Idle, Walk, Run, ataque, habilidade, dano, morte, coleta, poção e nível.
@@ -60,7 +60,7 @@ cargo run -p toph-game
 Variáveis principais do servidor: `TOPH_BIND_ADDR` (HTTP health + proxy `/ws`,
 padrão `0.0.0.0:8081`), `GAME_WS_BIND_ADDR` (Lightyear interno, padrão
 `127.0.0.1:8085`), `SURREALDB_*`, `GAME_TICKET_SIGNING_KEY`,
-`GAME_SERVER_ID`, `WORLD_ID` (`solmar`) e `TICK_RATE_HZ` (60 a 120, padrão 60).
+`GAME_SERVER_ID`, `WORLD_ID` (`solmar`) e `TICK_RATE_HZ` (fixo em 60).
 
 ## Controles
 
@@ -78,8 +78,8 @@ apps/game/client/
 ├── Cargo.toml · Cargo.lock · Trunk.toml · index.html
 ├── src/main.rs                     monta o App Bevy e os plugins
 ├── crates/
-│   ├── game-core/                  recursos do cliente + reexporta simulação/protocolo
-│   ├── game-assets/                boot, DOM, fontes e cena GLB
+│   ├── game-core/                  boot, DOM, sessão, câmera, tema e contratos
+│   ├── game-assets/                fontes, catálogo e cena GLB
 │   ├── game-net/                   Lightyear, auth, input, predição e métricas
 │   ├── game-world/                 terreno, praça, props e câmera
 │   ├── game-render/                água, luz, partículas e qualidade
@@ -95,7 +95,7 @@ apps/game/client/
 
 O protocolo está documentado em
 [`.claude/docs/api-contracts.md`](../../.claude/docs/api-contracts.md) e o
-registro único fica em `backend/crates/game-protocol`.
+registro único fica em `shared/game-protocol`.
 
 ## Validar
 

@@ -7958,11 +7958,6 @@ name = "toph-game-assets"
 version = "0.1.0"
 dependencies = [
  "bevy",
- "js-sys",
- "serde",
- "serde_json",
- "wasm-bindgen",
- "web-sys",
 ]
 
 [[package]]
@@ -7989,10 +7984,14 @@ name = "toph-game-core"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "js-sys",
  "lightyear",
- "serde",
+ "serde_json",
  "toph-game-protocol",
+ "toph-protocol",
  "toph-simulation",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]
@@ -8001,7 +8000,6 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "lightyear",
- "toph-game-assets",
  "toph-game-core",
 ]
 
@@ -8038,6 +8036,13 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "toph-game-core",
+]
+
+[[package]]
+name = "toph-protocol"
+version = "0.1.0"
+dependencies = [
+ "serde",
 ]
 
 [[package]]

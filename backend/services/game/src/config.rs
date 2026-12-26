@@ -3,6 +3,7 @@ use std::net::SocketAddr;
 use std::str::FromStr;
 
 use toph_persistence::SurrealConfig;
+use toph_simulation::TICK_HZ;
 
 pub const DEV_GAME_TICKET_KEY: &str = "dev-game-ticket-signing-key-change-me-please";
 
@@ -24,10 +25,7 @@ impl GameConfig {
     pub fn from_env() -> Result<Self, String> {
         let endpoint = env_or("SURREALDB_ENDPOINT", "memory");
         let is_memory = endpoint == "memory" || endpoint == "mem://";
-        let tick_rate_hz = env_or("TICK_RATE_HZ", "60")
-            .parse::<u32>()
-            .map_err(|_| "TICK_RATE_HZ must be a positive integer".to_string())?
-            .clamp(60, 120);
+        let tick_rate_hz = parse_tick_rate(env_opt("TICK_RATE_HZ").as_deref())?;
         let config = Self {
             bind_addr: parse_addr("TOPH_BIND_ADDR", "0.0.0.0:8081")?,
             ws_bind_addr: parse_addr("GAME_WS_BIND_ADDR", "127.0.0.1:8085")?,
@@ -65,7 +63,7 @@ impl GameConfig {
             game_ticket_signing_key: DEV_GAME_TICKET_KEY.into(),
             server_id: "toph-alpha".into(),
             world_id: "solmar".into(),
-            tick_rate_hz: 60,
+            tick_rate_hz: TICK_HZ,
             persist_every_ticks: 60,
         }
     }
@@ -87,4 +85,28 @@ fn env_opt(key: &str) -> Option<String> {
         .ok()
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty())
+}
+
+// Prediction and movement use a fixed delta. A server-only override changes
+// movement speed and combat timing, so reject mismatched configuration.
+fn parse_tick_rate(value: Option<&str>) -> Result<u32, String> {
+    if value.is_some_and(|v| v.parse::<u32>().ok() != Some(TICK_HZ)) {
+        return Err(format!(
+            "TICK_RATE_HZ must match the shared simulation ({TICK_HZ})"
+        ));
+    }
+    Ok(TICK_HZ)
+}
+
+#[cfg(test)]
+mod tick_tests {
+    use super::*;
+    #[test]
+    fn server_cannot_override_the_prediction_rate() {
+        assert_eq!(parse_tick_rate(None), Ok(TICK_HZ));
+        assert_eq!(parse_tick_rate(Some("60")), Ok(TICK_HZ));
+        for value in ["20", "120", "invalid"] {
+            assert!(parse_tick_rate(Some(value)).is_err());
+        }
+    }
 }

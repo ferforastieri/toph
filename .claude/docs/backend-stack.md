@@ -1,6 +1,6 @@
 # Stack do backend
 
-Versões declaradas em `backend/Cargo.toml` e travadas em `backend/Cargo.lock`.
+Versões declaradas em `Cargo.toml` e travadas em `Cargo.lock`.
 
 | Componente | Versão | Papel |
 |---|---|---|

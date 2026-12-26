@@ -17,12 +17,12 @@ use toph_game::config::{DEV_GAME_TICKET_KEY, GameConfig};
 use toph_game::game::build_app;
 use toph_game::http;
 use toph_game::persist::spawn_persistence_worker;
-use toph_game_protocol::GameChannel;
+use toph_game_protocol::{AuthRequest, AuthResult, GameChannel, GameEvent};
 use toph_persistence::{Store, SurrealConfig};
 use toph_security::{hash_password, issue_game_ticket};
 use toph_simulation::{
-    AuthRequest, AuthResult, MobHealth, NodeReady, PlayerIdentity, PlayerInput, PlayerVitals,
-    Position, WorldMap, apply_player_input,
+    MobHealth, NodeReady, PlayerIdentity, PlayerInput, PlayerProgress, PlayerVitals, Position,
+    WorldMap, apply_player_input,
 };
 
 fn free_port() -> u16 {
@@ -121,7 +121,8 @@ struct ClientProbe {
     timeline_synced: bool,
     auth: Option<AuthResult>,
     local: Option<Position>,
-    vitals: Option<PlayerVitals>,
+    progress: Option<PlayerProgress>,
+    progress_owners: std::collections::HashSet<String>,
     players: Vec<(String, f32, f32)>,
     mobs: Vec<(f32, f32, i32, bool)>,
     nodes_ready: usize,
@@ -211,7 +212,13 @@ fn build_client_app(
     app.add_systems(FixedUpdate, predict_movement);
     app.add_systems(
         Update,
-        (send_auth_when_connected, receive_auth, record_probe).chain(),
+        (
+            send_auth_when_connected,
+            receive_auth,
+            receive_events,
+            record_probe,
+        )
+            .chain(),
     );
     app.add_observer(handle_controlled_spawn);
     app.finish();
@@ -323,6 +330,25 @@ fn receive_auth(
     }
 }
 
+fn receive_events(
+    mut receivers: Query<&mut MessageReceiver<GameEvent>, With<Client>>,
+    probe: Res<ProbeHandle>,
+) {
+    for mut receiver in &mut receivers {
+        for message in receiver.receive() {
+            if let GameEvent::Progress {
+                character_id,
+                progress,
+            } = message
+            {
+                let mut probe = probe.0.lock().unwrap();
+                probe.progress_owners.insert(character_id);
+                probe.progress = Some(progress);
+            }
+        }
+    }
+}
+
 #[allow(clippy::type_complexity)]
 fn record_probe(
     probe: Res<ProbeHandle>,
@@ -335,10 +361,9 @@ fn record_probe(
     let mut guard = probe.0.lock().unwrap();
     guard.timeline_synced = timeline_sync.is_some_and(|sync| sync.is_synced());
     guard.local = None;
-    guard.vitals = None;
-    for (position, vitals) in &local {
+
+    for (position, _) in &local {
         guard.local = Some(*position);
-        guard.vitals = Some(vitals.clone());
     }
     guard.players = players
         .iter()
@@ -469,6 +494,8 @@ async fn invalid_ticket_is_rejected_before_world_entry() {
         client.probe.lock().unwrap().local.is_none(),
         "invalid ticket must not spawn a player"
     );
+    let probe = client.probe.lock().unwrap();
+    assert!(probe.mobs.is_empty() && probe.nodes_ready == 0 && probe.progress.is_none());
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -501,6 +528,7 @@ async fn two_clients_see_each_other_move() {
                     && probe.local.is_some()
                     && probe.timeline_synced
                     && probe.players.len() == 2
+                    && probe.progress.is_some()
             })
             .await,
             "client did not enter shared world: {:?}",
@@ -530,6 +558,13 @@ async fn two_clients_see_each_other_move() {
         client_a.probe.lock().unwrap().players
     );
     client_b.input.lock().unwrap().z = 0;
+    for (client, id) in [(&client_a, "char-a"), (&client_b, "char-b")] {
+        let probe = client.probe.lock().unwrap();
+        assert_eq!(
+            probe.progress_owners,
+            std::collections::HashSet::from([id.to_string()])
+        );
+    }
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -585,7 +620,7 @@ async fn gather_attack_loot_and_persist_progress() {
         wait_until(&client.probe, Duration::from_secs(4), |probe| {
             probe.nodes_ready == 5
                 && probe
-                    .vitals
+                    .progress
                     .as_ref()
                     .is_some_and(|vitals| vitals.crystals >= 2 && vitals.xp >= 15)
         })
@@ -593,7 +628,7 @@ async fn gather_attack_loot_and_persist_progress() {
         "crystal node was not gathered: {:?}",
         client.probe.lock().unwrap()
     );
-    let after_gather = client.probe.lock().unwrap().vitals.clone().unwrap();
+    let after_gather = client.probe.lock().unwrap().progress.unwrap();
 
     // Kill the nearest mob with repeated attacks.
     let mut killed = false;
@@ -620,13 +655,13 @@ async fn gather_attack_loot_and_persist_progress() {
     client.input.lock().unwrap().interact = false;
     assert!(
         wait_until(&client.probe, Duration::from_secs(4), |probe| {
-            probe.vitals.as_ref().is_some_and(|vitals| {
+            probe.progress.as_ref().is_some_and(|vitals| {
                 vitals.xp > after_gather.xp || vitals.crystals > after_gather.crystals
             })
         })
         .await,
         "loot did not update vitals: {:?}",
-        client.probe.lock().unwrap().vitals
+        client.probe.lock().unwrap().progress
     );
 
     let mut persisted = false;
