@@ -1,5 +1,21 @@
 use super::*;
-use toph_game_core::TownRequest;
+use toph_game_core::{ClanAction, ClanRank, TownRequest};
+
+#[derive(Component, Clone, Copy, Default, PartialEq, Eq)]
+pub(super) enum Tab {
+    #[default]
+    Market,
+    Social,
+    Roster,
+}
+
+fn title(rank: ClanRank) -> &'static str {
+    match rank {
+        ClanRank::Leader => "Líder",
+        ClanRank::Officer => "Oficial",
+        ClanRank::Member => "Membro",
+    }
+}
 
 #[derive(Resource, Default)]
 pub(super) struct Panel {
@@ -9,7 +25,9 @@ pub(super) struct Panel {
     page: u32,
     neighbour: usize,
     target: String,
-    social: bool,
+    tab: Tab,
+    peer: usize,
+    confirmation: Option<(ClanAction, String, String)>,
 }
 #[derive(Component)]
 pub(super) struct Town;
@@ -29,7 +47,9 @@ pub(super) enum Choice {
     Accept,
     Leave,
     Next,
-    Tab,
+    Show(Tab),
+    Peer(bool),
+    Manage(ClanAction),
     Close,
 }
 
@@ -50,14 +70,63 @@ fn activate(
     let Ok(&choice) = items.get(event.entity) else {
         return;
     };
+    let previous = panel.confirmation.take();
+    let view = &session.town;
     let request = match choice {
         Choice::Close => {
             panel.open = false;
             return;
         }
-        Choice::Tab => {
-            panel.social = !panel.social;
-            return;
+        Choice::Show(tab) => {
+            panel.tab = tab;
+            panel.index = 0;
+            panel.page = 0;
+            panel.peer = 0;
+            if tab == Tab::Roster {
+                TownRequest::ClanPage(0)
+            } else {
+                TownRequest::Browse(0)
+            }
+        }
+        Choice::Peer(next) => {
+            if next && panel.peer + 1 < view.peers.len() {
+                panel.peer += 1;
+                return;
+            }
+            if !next && panel.peer > 0 {
+                panel.peer -= 1;
+                return;
+            }
+            let page = if next && view.peers.len() == 5 {
+                view.roster_page.saturating_add(1)
+            } else if !next {
+                view.roster_page.saturating_sub(1)
+            } else {
+                0
+            };
+            panel.peer = 0;
+            TownRequest::ClanPage(page)
+        }
+        Choice::Manage(action) => {
+            let Some(peer) = view.peers.get(panel.peer) else {
+                return;
+            };
+            if !view.rank.may_manage(peer.rank, action) {
+                return;
+            }
+            let key = (action, view.clan.clone(), peer.character.clone());
+            if matches!(action, ClanAction::Transfer | ClanAction::Remove)
+                && previous.as_ref() != Some(&key)
+            {
+                panel.confirmation = Some(key);
+                return;
+            }
+            panel.peer = 0;
+            TownRequest::ManageClan {
+                action,
+                clan: key.1,
+                character: key.2,
+            }
         }
         Choice::Next => {
             panel.neighbour = panel.neighbour.wrapping_add(1);
@@ -127,9 +196,6 @@ fn activate(
     session.request = Some(request);
 }
 
-#[derive(Component)]
-pub(super) struct Social(bool);
-
 #[allow(clippy::too_many_arguments)]
 pub(super) fn refresh(
     stats: Res<toph_game_core::NetStats>,
@@ -137,8 +203,8 @@ pub(super) fn refresh(
     settings: Res<GameSettings>,
     session: Res<SessionState>,
     mut roots: Query<&mut Visibility, With<Town>>,
-    mut tabs: Query<(&Social, &mut Node)>,
-    choices: Query<(&Choice, &Children)>,
+    mut tabs: Query<(&Tab, &mut Node), Without<Choice>>,
+    mut choices: Query<(&Choice, &Children, &mut Node)>,
     mut labels: Query<&mut Text, Without<Summary>>,
     mut summary: Query<&mut Text, With<Summary>>,
     players: Query<(&PlayerIdentity, &Position)>,
@@ -156,8 +222,8 @@ pub(super) fn refresh(
     if !panel.open {
         return;
     }
-    for (social, mut node) in &mut tabs {
-        node.display = if social.0 == panel.social {
+    for (tab, mut node) in &mut tabs {
+        node.display = if *tab == panel.tab {
             Display::Flex
         } else {
             Display::None
@@ -166,7 +232,20 @@ pub(super) fn refresh(
     let Some(auth) = &session.auth else { return };
     let bag = session.progress;
     let view = &session.town;
-    for (choice, children) in &choices {
+    let peer = view.peers.get(panel.peer);
+    for (choice, children, mut node) in &mut choices {
+        let visible = match choice {
+            Choice::Manage(action) => peer.is_some_and(|m| view.rank.may_manage(m.rank, *action)),
+            Choice::Invite(true) => !view.clan.is_empty() && view.rank != ClanRank::Member,
+            Choice::List(true) => !view.clan.is_empty(),
+            Choice::Charm => panel.tab == Tab::Market,
+            _ => true,
+        };
+        node.display = if visible {
+            Display::Flex
+        } else {
+            Display::None
+        };
         let title = match choice {
             Choice::Buy => match view.offers.get(panel.index) {
                 Some(o) if o.mine => "Retirar anúncio",
@@ -184,14 +263,7 @@ pub(super) fn refresh(
                 if view.charm {
                     "Guardar amuleto"
                 } else {
-                    "Equipar amuleto (+5 DEF)"
-                }
-            }
-            Choice::Tab => {
-                if panel.social {
-                    "Ir ao mercado"
-                } else {
-                    "Grupo e clã"
+                    "Equipar amuleto"
                 }
             }
             _ => continue,
@@ -203,7 +275,27 @@ pub(super) fn refresh(
             text.0 = title.into();
         }
     }
-    let detail = if panel.social {
+    let detail = if panel.tab == Tab::Roster {
+        if view.clan.is_empty() {
+            "Crie um clã ou aceite um convite na aba Grupo.".to_owned()
+        } else {
+            let selected = peer
+                .map(|m| format!("{} • {}", m.name, title(m.rank)))
+                .unwrap_or_else(|| "Sem outros membros nesta página".into());
+            let confirm = match &panel.confirmation {
+                Some((ClanAction::Remove, ..)) => "Toque em Remover de novo para confirmar.",
+                Some((ClanAction::Transfer, ..)) => {
+                    "Toque em Transferir de novo para ceder a liderança."
+                }
+                _ => "Use as setas para selecionar um integrante.",
+            };
+            format!(
+                "Seu cargo: {} • Página {}\n{selected}\n{confirm}",
+                title(view.rank),
+                view.roster_page.saturating_add(1)
+            )
+        }
+    } else if panel.tab == Tab::Social {
         let mut nearby = Vec::new();
         if let Some((_, here)) = players
             .iter()
@@ -279,21 +371,28 @@ pub(super) fn refresh(
     };
     for mut text in &mut summary {
         text.0 = format!(
-            "{} • {} cristais • {} poções\n{}\nAmuleto de defesa (+5): {}\n{detail}\n{}",
+            "{} • {} cristais • {} poções\n{}\nAmuleto (+{} DEF): {}\n{detail}\n{}",
             auth.name,
             bag.crystals,
             bag.potions,
             attributes,
+            sheet.charm_defense,
             if view.charm { "equipado" } else { "na bolsa" },
             view.message
         );
-        if panel.social {
+        if panel.tab == Tab::Market && sheet.level > 0 {
+            text.0.push_str(&format!(
+                "\n{} • Poção: +{} PV",
+                sheet.effect, sheet.potion_heal
+            ));
+        }
+        if panel.tab == Tab::Social {
             text.0.push_str(&format!("\n{:.0} ms/quadro · variação {:.0} ms · pico {} µs\nTX/RX {} / {} pacotes · perdas {} de {} · {} ticks refeitos",stats.frame_ms,stats.jitter_ms,stats.peak_tick_us,stats.sent,stats.received,stats.lost,stats.acked+stats.lost,stats.corrected_ticks));
         }
     }
 }
 
-fn buttons(parent: &mut Spawner<'_>, tab: Option<bool>, buttons: &[(&str, Choice, f32)]) {
+fn buttons(parent: &mut Spawner<'_>, tab: Option<Tab>, buttons: &[(&str, Choice, f32)]) {
     let mut row = parent.spawn(Node {
         flex_wrap: FlexWrap::Wrap,
         column_gap: px(5.),
@@ -301,7 +400,7 @@ fn buttons(parent: &mut Spawner<'_>, tab: Option<bool>, buttons: &[(&str, Choice
         ..default()
     });
     if let Some(value) = tab {
-        row.insert(Social(value));
+        row.insert(value);
     }
     row.with_children(|row| {
         for &(title, cmd, w) in buttons {
@@ -339,12 +438,17 @@ pub(super) fn window(root: &mut Spawner<'_>) {
             buttons(
                 card,
                 None,
-                &[("Mercado / Social", Tab, 148.), ("Voltar", Close, 78.)],
+                &[
+                    ("Mercado", Show(Tab::Market), 86.),
+                    ("Grupo", Show(Tab::Social), 70.),
+                    ("Clã", Show(Tab::Roster), 56.),
+                    ("Voltar", Close, 68.),
+                ],
             );
             card.spawn((Summary, label("", 14., theme::PARCHMENT)));
             buttons(
                 card,
-                Some(false),
+                Some(Tab::Market),
                 &[
                     ("<", Offer(false), 35.),
                     (">", Offer(true), 35.),
@@ -355,7 +459,7 @@ pub(super) fn window(root: &mut Spawner<'_>) {
             );
             buttons(
                 card,
-                Some(false),
+                Some(Tab::Market),
                 &[
                     ("-10", Price(-10), 46.),
                     ("-1", Price(-1), 42.),
@@ -366,7 +470,7 @@ pub(super) fn window(root: &mut Spawner<'_>) {
             );
             buttons(
                 card,
-                Some(true),
+                Some(Tab::Social),
                 &[
                     ("Próximo", Next, 85.),
                     ("Convidar ao clã", Invite(true), 142.),
@@ -376,14 +480,37 @@ pub(super) fn window(root: &mut Spawner<'_>) {
             );
             buttons(
                 card,
-                Some(true),
+                Some(Tab::Social),
                 &[
                     ("Criar / Sair do clã", Clan, 152.),
                     ("Sair do grupo", Leave, 128.),
                     ("Oferecer poção", List(true), 142.),
                 ],
             );
-            buttons(card, None, &[("Equipar / guardar amuleto", Charm, 218.)]);
+            buttons(
+                card,
+                Some(Tab::Roster),
+                &[
+                    ("<", Peer(false), 38.),
+                    (">", Peer(true), 38.),
+                    ("Atualizar", Show(Tab::Roster), 88.),
+                ],
+            );
+            buttons(
+                card,
+                Some(Tab::Roster),
+                &[
+                    ("Promover", Manage(ClanAction::Promote), 92.),
+                    ("Rebaixar", Manage(ClanAction::Demote), 92.),
+                    ("Remover", Manage(ClanAction::Remove), 92.),
+                    ("Transferir", Manage(ClanAction::Transfer), 96.),
+                ],
+            );
+            buttons(
+                card,
+                Some(Tab::Market),
+                &[("Equipar / guardar amuleto", Charm, 218.)],
+            );
         });
     });
 }

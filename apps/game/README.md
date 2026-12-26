@@ -74,7 +74,11 @@ Consulte a [configuração WebTransport](../../infra/README.md#webtransport).
 
 - **G** alterna a montaria no nível 10. **Page Up / Page Down** controlam o voo a partir do nível 20.
 - **H** alterna pacífico e hostil. **X** ataca um jogador permitido. **X + F** usa a habilidade ofensiva em PvP.
-- **Menu > Bolsa e mercado** dá acesso ao amuleto, poções, anúncios, vendas, grupos e clã.
+- **Menu > Bolsa e mercado** mostra a ficha, efeito da habilidade, amuleto, poções, anúncios e vendas.
+  Em **Grupo**, selecione uma pessoa próxima para enviar convites ou oferecer uma poção
+  pelo preço definido no mercado. A aba **Clã** mostra os integrantes e seus cargos e permite
+  navegar com as setas. Use **Atualizar** para ver mudanças feitas por outra pessoa.
+  Remoção e transferência exigem um segundo toque no mesmo botão para o mesmo alvo.
 - No controle, use o analógico esquerdo para andar e o gatilho esquerdo para correr.
   Os botões inferior, esquerdo, direito e superior atacam, usam a habilidade, interagem e bebem poção.
   O gatilho direito ataca em PvP. No direcional, direita monta, esquerda alterna o modo e cima/baixo mudam a altura.
@@ -98,6 +102,20 @@ mede a carga recebida pela aplicação, sem o cabeçalho IP ou o custo do QUIC.
 TOPH_BOTS=8 TOPH_SECONDS=60 cargo test --locked -p toph-game --test multiplayer -- --ignored --nocapture load_solmar
 TOPH_SPREAD=1 TOPH_BOTS=8 TOPH_SECONDS=60 cargo test --locked -p toph-game --test multiplayer -- --ignored --nocapture load_solmar
 ```
+
+Para isolar o custo da simulação do custo dos clientes, rode na raiz
+
+```bash
+cargo test --locked -p toph-game --lib fixed_step_load -- --ignored --nocapture
+```
+
+O teste executa 300 ciclos do `FixedUpdate` do servidor com 500 personagens em
+um reino e depois 5.000 em dez reinos no mesmo processo. Inclui movimento, voo,
+ataques, mudança de célula e geração de lotes de gravação. A confirmação dos lotes
+é local ao teste. Não mede custo de rede, banco, disco ou renderização. `late`
+conta ciclos acima de 16,67 ms. Use o perfil de compilação e o hardware do
+destino para decisões de capacidade. O teste de rede acima usa de 2 a 64
+clientes completos locais. Não extrapole os resultados para conexões públicas.
 
 ## Estrutura
 

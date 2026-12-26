@@ -1085,6 +1085,73 @@ async fn party_invitation_and_equipment_over_webtransport() {
     );
     assert!(wait_until(&a.probe, timeout, |p| p.party.len() == 1).await);
     assert_eq!(observer.probe.lock().unwrap().party_updates, 0);
+    assert!(sheet.effect.contains("físico"));
+    assert!(sheet.potion_heal > 0 && sheet.charm_defense == 5);
+    use toph_game_protocol::{ClanAction, ClanRank};
+    let delay = Duration::from_millis(350);
+    tokio::time::sleep(delay).await;
+    a.probe.lock().unwrap().request = Some(TownRequest::FoundClan);
+    assert!(
+        wait_until(&a.probe, timeout, |p| p
+            .town
+            .as_ref()
+            .is_some_and(|v| v.rank == ClanRank::Leader))
+        .await
+    );
+    let clan = a.probe.lock().unwrap().town.as_ref().unwrap().clan.clone();
+    tokio::time::sleep(delay).await;
+    a.probe.lock().unwrap().request = Some(TownRequest::Invite {
+        character: "b".into(),
+        clan: true,
+    });
+    assert!(wait_until(&b.probe, timeout, |p| p.invitation.contains("clã")).await);
+    b.probe.lock().unwrap().request = Some(TownRequest::Accept);
+    assert!(
+        wait_until(&b.probe, timeout, |p| p
+            .town
+            .as_ref()
+            .is_some_and(|v| v.clan == clan))
+        .await
+    );
+    a.probe.lock().unwrap().request = Some(TownRequest::ManageClan {
+        clan: clan.clone(),
+        character: "b".into(),
+        action: ClanAction::Promote,
+    });
+    assert!(
+        wait_until(&a.probe, timeout, |p| p.town.as_ref().is_some_and(|v| v
+            .peers
+            .iter()
+            .any(|m| m.rank == ClanRank::Officer)))
+        .await
+    );
+    b.probe.lock().unwrap().request = Some(TownRequest::Invite {
+        character: "c".into(),
+        clan: true,
+    });
+    assert!(wait_until(&observer.probe, timeout, |p| p.invitation.contains("clã")).await);
+    observer.probe.lock().unwrap().request = Some(TownRequest::Accept);
+    assert!(
+        wait_until(&observer.probe, timeout, |p| p
+            .town
+            .as_ref()
+            .is_some_and(|v| v.clan == clan))
+        .await
+    );
+    tokio::time::sleep(delay).await;
+    b.probe.lock().unwrap().request = Some(TownRequest::ManageClan {
+        clan,
+        character: "c".into(),
+        action: ClanAction::Remove,
+    });
+    assert!(
+        wait_until(&b.probe, timeout, |p| p
+            .town
+            .as_ref()
+            .is_some_and(|v| v.message == "Membro removido"))
+        .await
+    );
+    assert!(store.wallet("c").await.unwrap().clan.is_empty());
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

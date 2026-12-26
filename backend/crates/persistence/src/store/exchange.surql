@@ -6,6 +6,7 @@ RETURN {
         IF $me.game_sequence >= $op.sequence OR $me.game_until <= time::now() { RETURN NONE; };
         UPDATE $me.id SET game_sequence=$op.sequence;
         LET $clan = $me.clan ?? '';
+        LET $role = $me.clan_role ?? 'member';
         LET $earned = $me.earned ?? 0;
         LET $charm = $me.charm ?? false;
         LET $offer = (SELECT * FROM potion_offer WHERE offer_id=$op.offer)[0];
@@ -22,14 +23,42 @@ RETURN {
         LET $fair = $median>0 AND $amount*5 >= $median*4 AND $amount*5 <= $median*6;
         UPDATE $me.id MERGE $state; UPDATE $me.id SET last_op=$op.nonce, outcome='Operação recusada';
         IF $op.kind='found' AND $clan='' {
-            UPDATE $me.id SET clan=$op.nonce, outcome='Clã criado';
+            UPDATE $me.id SET clan=$op.nonce, clan_role='leader', outcome='Clã criado';
         } ELSE IF $op.kind='join' AND $clan='' AND $op.clan!='' {
-            LET $member = (SELECT VALUE clan FROM character WHERE character_id=$op.inviter)[0];
-            IF $member=$op.clan {
-                UPDATE $me.id SET clan=$member, outcome='Você entrou no clã';
+            LET $inviter = (SELECT * FROM character WHERE character_id=$op.inviter)[0];
+            IF $inviter.clan=$op.clan AND $inviter.clan_role IN ['leader','officer'] {
+                UPDATE $inviter.id SET clan_revision=($inviter.clan_revision ?? 0)+1;
+                UPDATE $me.id SET clan=$op.clan, clan_role='member', outcome='Você entrou no clã';
+            } ELSE {
+                UPDATE $me.id SET outcome='Convite sem autorização';
             };
         } ELSE IF $op.kind='leave' AND $clan!='' {
-            UPDATE $me.id SET clan='', outcome='Você saiu do clã';
+            LET $others = SELECT VALUE id FROM character WHERE clan=$clan AND character_id!=$actor LIMIT 1;
+            IF $role='leader' AND array::len($others)>0 {
+                UPDATE $me.id SET outcome='Transfira a liderança antes de sair';
+            } ELSE {
+                UPDATE $me.id SET clan='', clan_role=NONE, outcome='Você saiu do clã';
+            };
+        } ELSE IF $op.kind IN ['remove','promote','demote','transfer'] AND $clan!='' AND $op.clan=$clan AND $op.recipient!=$actor {
+            LET $target = (SELECT * FROM character WHERE character_id=$op.recipient AND clan=$clan)[0];
+            LET $rank = $target.clan_role ?? 'member';
+            IF $target!=NONE AND $rank!='leader' {
+                IF $op.kind='remove' AND ($role='leader' OR ($role='officer' AND $rank='member')) {
+                    UPDATE $target.id SET clan='', clan_role=NONE;
+                    UPDATE $me.id SET outcome='Membro removido';
+                } ELSE IF $role='leader' {
+                    IF $op.kind='promote' AND $rank='member' {
+                        UPDATE $target.id SET clan_role='officer';
+                        UPDATE $me.id SET outcome='Oficial promovido';
+                    } ELSE IF $op.kind='demote' AND $rank='officer' {
+                        UPDATE $target.id SET clan_role='member';
+                        UPDATE $me.id SET outcome='Oficial voltou a membro';
+                    } ELSE IF $op.kind='transfer' {
+                        UPDATE $target.id SET clan_role='leader';
+                        UPDATE $me.id SET clan_role='member', outcome='Liderança transferida';
+                    };
+                };
+            };
         } ELSE IF $op.kind='charm' {
             UPDATE $me.id SET charm=!$charm, outcome='Equipamento atualizado';
         } ELSE IF $op.kind='collect' AND $earned>0 {
@@ -68,5 +97,5 @@ RETURN {
             crystals_delta=$settled.crystals - $state.crystals,
             potions_delta=$settled.potions - $state.potions, outcome=$settled.outcome;
     };
-    RETURN (SELECT crystals, potions, clan ?? '' AS clan, charm ?? false AS charm, earned ?? 0 AS earned, outcome FROM character WHERE character_id=$actor)[0];
+    RETURN (SELECT crystals, potions, clan ?? '' AS clan, clan_role ?? 'member' AS clan_role, charm ?? false AS charm, earned ?? 0 AS earned, outcome FROM character WHERE character_id=$actor)[0];
 };

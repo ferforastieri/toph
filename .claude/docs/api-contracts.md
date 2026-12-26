@@ -109,14 +109,22 @@ jogo. O tick é fixo em **60 Hz** (`TICK_RATE_HZ` deve ser 60).
 | cliente → servidor | `AuthRequest` | `ticket`, `character_id` | valida ticket HS256 de uso único, reino, manutenção e personagem |
 | servidor → cliente | `AuthResult::Ok(AuthSuccess)` | `character_id`, `name`, `archetype`, `world_id`, `world_name`, `server_time_tick`, `tick_rate_hz`, `position { x, z, altitude, mounted }`, `level`, `hp`, `max_hp`, `mana`, `max_mana` | entrada no mundo |
 | servidor → cliente | `AuthResult::Error { code }` | `invalid_game_ticket`, `ticket_already_used`, `account_unavailable`, `character_not_found`, `character_pending_deletion`, `server_unavailable`, `already_playing`, `invalid_class`, `internal_error` | rejeita e encerra |
-| cliente → servidor | `TownRequest` | `Browse`, `List`, `Buy`, `Cancel`, `Collect`, `ToggleCharm`, `FoundClan`, `LeaveClan`, `Invite`, `Accept`, `LeaveParty` | solicita operações de mercado, equipamento, clã e grupo |
-| servidor → cliente | `GameEvent::Town` | `sheet`, `message`, `offers`, `band`, `clan`, `charm`, `earned` | ficha e ofertas permitidas para o solicitante |
+| cliente → servidor | `TownRequest` | `Browse`, `List`, `Buy`, `Cancel`, `Collect`, `ToggleCharm`, `FoundClan`, `LeaveClan`, `Invite`, `Accept`, `LeaveParty`, `ClanPage`, `ManageClan` | solicita operações de mercado, equipamento, clã e grupo |
+| servidor → cliente | `GameEvent::Town` | `sheet`, `message`, `offers`, `band`, `clan`, `rank`, `peers`, `roster_page`, `charm`, `earned` | ficha e ofertas permitidas para o solicitante |
 | servidor → cliente | `GameEvent::Party` | `members`, `invitation` | atualiza os nomes do grupo e o convite de cada destinatário |
 | servidor → cliente | `GameEvent::Timing` | `hz`, `peak_us` | frequência medida e maior tempo de simulação na janela de um segundo |
 | servidor → cliente | `GameEvent::Progress` | `character_id`, `progress { xp, xp_next, crystals, potions }` | somente o dono, na entrada e em mudanças |
 | servidor → cliente | `GameEvent::Notice { text, tone }` | `tone`: `info`, `loot`, `combat`, `error` | avisos e feedback de combate/coleta |
 
 A definição binária fica em [messages.rs](../../shared/game-protocol/src/messages.rs).
+A ficha inclui o efeito da habilidade, cura por poção e defesa concedida pelo
+amuleto. `ClanPage` usa páginas a partir de zero com até cinco outros membros.
+`ManageClan` identifica o clã, o personagem e a ação. O banco verifica o
+cargo atual até no aceite do convite. Promoção, rebaixamento e transferência
+são exclusivos da liderança. A remoção por oficial só vale para membros
+comuns. O servidor responde apenas à conexão solicitante. Distribua cliente e
+servidor juntos, com a versão 5 nas URLs do JavaScript e do WASM.
+
 Em `List`, o preço é em cristais por poção. Se houver destinatário, o servidor
 confere o clã e a faixa na oferta e na compra. Consulte as
 [regras de Solmar](game-design.md).

@@ -1,5 +1,11 @@
 use super::*;
 
+pub(super) const CHARM_DEFENSE: i64 = 5;
+
+pub(super) fn potion_heal(max_hp: i32) -> i32 {
+    (max_hp / 3).max(1)
+}
+
 impl LootRuntime {
     fn can_collect(&self, character_id: &str, tick: u64) -> bool {
         self.owner == character_id && tick < self.expires_tick
@@ -133,7 +139,10 @@ pub(super) fn use_items(
 
         if input.drink && private.potions > 0 && vitals.hp < vitals.max_hp {
             private.potions -= 1;
-            vitals.hp = (vitals.hp + (vitals.max_hp / 3).max(1)).min(vitals.max_hp);
+            vitals.hp = vitals
+                .hp
+                .saturating_add(potion_heal(vitals.max_hp))
+                .min(vitals.max_hp);
             set_action(&mut action, &mut session, ActionKind::Drink, tick);
             notify(&mut senders, client, "Poção usada", NoticeTone::Loot);
         }

@@ -50,8 +50,8 @@ pub(super) fn spawn_player(
         next_attack_tick: 0,
         skill: toph_game_data::skills::starter(&loaded.archetype).expect("validated class"),
         next_skill: 0,
-        guard_until: 0,
-        inspired_until: 0,
+        guard: (0, 0),
+        inspired: (0, 0),
         recover_tick: if alive {
             0
         } else {
@@ -114,15 +114,15 @@ pub(super) fn move_players(
 impl PlayerSession {
     pub(super) fn combat_stats(&self, level: i32, tick: u64) -> Stats {
         let mut stats = self.base_stats.at_level(i64::from(level));
-        if tick < self.guard_until {
-            stats.damage_reduction = (stats.damage_reduction + 25).min(95);
+        if tick < self.guard.0 {
+            stats.damage_reduction = (stats.damage_reduction + self.guard.1).min(95);
         }
-        if tick < self.inspired_until {
-            stats.damage_boost += 20;
+        if tick < self.inspired.0 {
+            stats.damage_boost += self.inspired.1;
         }
         if self.charm {
-            stats.physical_defense += 5;
-            stats.magic_defense += 5;
+            stats.physical_defense += items::CHARM_DEFENSE;
+            stats.magic_defense += items::CHARM_DEFENSE;
         }
         stats
     }

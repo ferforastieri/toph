@@ -48,13 +48,12 @@ pub(super) fn attack(
             continue;
         }
         let input = &inputs.0;
-        let stats = session.combat_stats(vitals.level, tick);
-        let client = session.client;
-
         if input.attack || input.skill {
             if tick < session.next_attack_tick {
                 continue;
             }
+            let stats = session.combat_stats(vitals.level, tick);
+            let client = session.client;
             let skill = input.skill;
             if skill && abilities::is_support(session.skill) {
                 continue;

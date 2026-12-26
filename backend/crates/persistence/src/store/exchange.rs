@@ -12,7 +12,15 @@ pub struct Listing {
 }
 
 #[derive(Debug, Clone, SurrealValue)]
+pub struct ClanPeer {
+    pub character_id: String,
+    pub name: String,
+    pub rank: String,
+}
+
+#[derive(Debug, Clone, SurrealValue)]
 pub struct Wallet {
+    pub clan_role: String,
     pub crystals: i64,
     pub potions: i64,
     pub clan: String,
@@ -37,9 +45,37 @@ pub struct Order {
 
 impl Store {
     pub async fn wallet(&self, actor: &str) -> Result<Wallet, StoreError> {
-        self.db.query("SELECT crystals ?? 0 AS crystals, potions ?? 0 AS potions, clan ?? '' AS clan, charm ?? false AS charm, earned ?? 0 AS earned, '' AS outcome FROM character WHERE character_id=$actor")
+        self.db.query("SELECT crystals ?? 0 AS crystals, potions ?? 0 AS potions, clan ?? '' AS clan, clan_role ?? 'member' AS clan_role, charm ?? false AS charm, earned ?? 0 AS earned, '' AS outcome FROM character WHERE character_id=$actor")
             .bind(("actor",actor.to_owned())).await.map_err(db_error)?.check().map_err(db_error)?
             .take::<Vec<Wallet>>(0).map_err(db_error)?.pop().ok_or(StoreError::NotFound)
+    }
+
+    pub async fn may_invite(&self, actor: &str, clan: &str) -> Result<bool, StoreError> {
+        if clan.is_empty() {
+            return Ok(false);
+        }
+        let permitted: Vec<String> = self.db.query(
+            "SELECT VALUE character_id FROM character WHERE character_id=$actor AND clan=$clan AND clan_role IN ['leader','officer']"
+        ).bind(("actor",actor.to_owned())).bind(("clan",clan.to_owned()))
+            .await.map_err(db_error)?.check().map_err(db_error)?.take(0).map_err(db_error)?;
+        Ok(!permitted.is_empty())
+    }
+
+    pub async fn clan_peers(
+        &self,
+        actor: &str,
+        clan: &str,
+        page: u32,
+    ) -> Result<Vec<ClanPeer>, StoreError> {
+        if clan.is_empty() {
+            return Ok(vec![]);
+        }
+        self.db.query("RETURN IF (SELECT VALUE clan FROM character WHERE character_id=$actor)[0]=$clan {
+            SELECT character_id, name ?? character_id AS name, clan_role ?? 'member' AS rank FROM character
+            WHERE clan=$clan AND character_id!=$actor ORDER BY character_id LIMIT 5 START $start
+        } ELSE { [] }")
+            .bind(("actor",actor.to_owned())).bind(("clan",clan.to_owned())).bind(("start",i64::from(page)*5))
+            .await.map_err(db_error)?.check().map_err(db_error)?.take(0).map_err(db_error)
     }
 
     pub async fn offers(
@@ -336,5 +372,71 @@ mod tests {
             Err(StoreError::NotFound)
         ));
         assert_eq!(store.wallet("a").await.unwrap().earned, 10);
+    }
+
+    #[tokio::test]
+    async fn only_leaders_and_officers_can_invite_and_remove_within_their_rank() {
+        let db = Store::connect(&SurrealConfig::memory()).await.unwrap();
+        db.apply_schema().await.unwrap();
+        for (n, id) in ["a", "b", "c", "d", "e"].into_iter().enumerate() {
+            db.db
+                .query("CREATE character SET character_id=$id,account_id=$n,normalized_name=$id")
+                .bind(("id", id.to_owned()))
+                .bind(("n", n as i64))
+                .await
+                .unwrap()
+                .check()
+                .unwrap();
+            assert!(
+                db.claim_character(n as i64, id, "session", id)
+                    .await
+                    .unwrap()
+            );
+        }
+        let run = |actor: &'static str, kind: &str, target: &str| {
+            let state = Progress {
+                level: 1,
+                hp_percent: 100,
+                mana_percent: 100,
+                xp: 0,
+                crystals: 30,
+                potions: 1,
+            };
+            let mut op = order(kind, "");
+            op.nonce = if kind == "found" {
+                "gold".into()
+            } else {
+                op.sequence.to_string()
+            };
+            op.clan = "gold".into();
+            op.inviter = target.into();
+            op.recipient = target.into();
+            db.exchange(actor, state, op, None)
+        };
+        assert_eq!(run("a", "found", "").await.unwrap().clan_role, "leader");
+        assert!(db.may_invite("a", "gold").await.unwrap());
+        assert_eq!(run("b", "join", "a").await.unwrap().clan, "gold");
+        assert!(!db.may_invite("b", "gold").await.unwrap());
+        assert_eq!(run("c", "join", "b").await.unwrap().clan, "");
+        run("a", "promote", "b").await.unwrap();
+        assert!(db.may_invite("b", "gold").await.unwrap());
+        assert_eq!(run("c", "join", "b").await.unwrap().clan, "gold");
+        assert_eq!(db.clan_peers("a", "gold", 0).await.unwrap().len(), 2);
+        assert!(db.clan_peers("d", "gold", 0).await.unwrap().is_empty());
+        run("c", "remove", "b").await.unwrap();
+        run("b", "remove", "a").await.unwrap();
+        run("b", "promote", "c").await.unwrap();
+        assert_eq!(db.wallet("a").await.unwrap().clan_role, "leader");
+        assert_eq!(db.wallet("b").await.unwrap().clan_role, "officer");
+        assert_eq!(db.wallet("c").await.unwrap().clan_role, "member");
+        run("b", "remove", "c").await.unwrap();
+        assert_eq!(db.wallet("c").await.unwrap().clan, "");
+        run("a", "demote", "b").await.unwrap();
+        assert_eq!(run("d", "join", "b").await.unwrap().clan, "");
+        assert_eq!(run("a", "leave", "").await.unwrap().clan, "gold");
+        run("a", "transfer", "b").await.unwrap();
+        run("b", "remove", "a").await.unwrap();
+        assert_eq!(db.wallet("a").await.unwrap().clan, "");
+        assert_eq!(db.wallet("b").await.unwrap().clan_role, "leader");
     }
 }

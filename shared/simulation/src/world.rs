@@ -139,12 +139,13 @@ impl WorldMap {
 
     /// Pushes a circle of `radius` out of the world bounds and solid props.
     pub fn resolve_collision(&self, position: Position, radius: f32) -> Position {
-        let mut resolved = position;
-        // Two passes settle corners between two props.
-        for _ in 0..2 {
-            resolved = self.collision_pass(resolved, radius);
+        let resolved = self.collision_pass(position, radius);
+        // Only a displacement can introduce another contact at a corner.
+        if resolved.x == position.x && resolved.z == position.z {
+            resolved
+        } else {
+            self.collision_pass(resolved, radius)
         }
-        resolved
     }
 
     /// Trace at chest height against the same rotated solids used for flight.
@@ -203,16 +204,13 @@ impl WorldMap {
             position.z *= scale;
         }
         for prop in &self.props {
-            let Some(footprint) = prop.footprint() else {
-                continue;
-            };
             let reach = 6. * prop.scale.max(0.01) + radius;
             if (position.x - prop.x).abs() > reach || (position.z - prop.z).abs() > reach {
                 continue;
             }
-            if position.altitude > 0. && !prop.intersects(position, radius, &footprint) {
+            let Some(footprint) = prop.footprint() else {
                 continue;
-            }
+            };
             let dx = position.x - prop.x;
             let dz = position.z - prop.z;
             let (cos, sin) = (prop.yaw.cos(), prop.yaw.sin());
@@ -224,6 +222,11 @@ impl WorldMap {
             };
             let resolved = footprint.push_out(local, radius);
             if (resolved.x - local.x).abs() > 1e-6 || (resolved.z - local.z).abs() > 1e-6 {
+                // The expensive 3D contact query is only needed if the
+                // horizontal projection could actually displace the player.
+                if position.altitude > 0. && !prop.intersects(position, radius, &footprint) {
+                    continue;
+                }
                 // Local -> world.
                 position.x = prop.x + resolved.x * cos + resolved.z * sin;
                 position.z = prop.z - resolved.x * sin + resolved.z * cos;

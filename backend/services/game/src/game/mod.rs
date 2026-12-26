@@ -1,6 +1,8 @@
 mod abilities;
 mod diagnostics;
 mod interest;
+#[cfg(test)]
+mod load;
 mod pvp;
 mod social;
 mod town;
@@ -102,8 +104,8 @@ struct PlayerSession {
     next_attack_tick: u64,
     skill: toph_game_data::skills::Skill,
     next_skill: u64,
-    guard_until: u64,
-    inspired_until: u64,
+    guard: (u64, i64),
+    inspired: (u64, i64),
     recover_tick: u64,
     next_regen_tick: u64,
     action_until_tick: u64,

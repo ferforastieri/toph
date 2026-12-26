@@ -2,16 +2,22 @@ use super::*;
 use social::{Member, Parties};
 use tokio::sync::oneshot;
 use toph_game_data::market::{Sale, WINDOW_SECONDS, trade_band};
-use toph_game_protocol::{Offer, TownRequest, TownView};
+use toph_game_protocol::{ClanAction, ClanPeer, ClanRank, Offer, TownRequest, TownView};
 use toph_persistence::store::exchange::{Order, Wallet};
+
+struct InviteCheck {
+    target: Entity,
+    clan: String,
+    allowed: oneshot::Receiver<bool>,
+}
 
 type Reply = (Wallet, TownView);
 #[derive(Resource, Default)]
 pub(super) struct Orders {
+    invites: HashMap<Entity, InviteCheck>,
     next_sync: u64,
     waiting: HashMap<Entity, TownRequest>,
     pending: HashMap<String, oneshot::Receiver<Reply>>,
-    market: Arc<tokio::sync::Mutex<()>>,
 }
 impl Orders {
     pub fn busy(&self, id: &str) -> bool {
@@ -26,15 +32,14 @@ impl Orders {
         offset: u32,
     ) {
         let store = resources.store.clone();
-        let market = self.market.clone();
         let (tx, rx) = oneshot::channel();
         self.pending.insert(id.clone(), rx);
         resources.runtime.spawn(async move {
             let mut delay = 1;
             loop {
-                let result = async {
-                    // Serialize settlement and quote calculation in the world process.
-                    let _guard = market.lock().await;
+                let attempt = async {
+                    // The database serializes settlement across workers and checks
+                    // the price again. A slow reader must not stall every session.
                     op.now = chrono::Utc::now().timestamp();
                     let prices = store.prices(op.now - WINDOW_SECONDS, op.now).await?;
                     let sales: Vec<_> = prices
@@ -46,7 +51,8 @@ impl Orders {
                         })
                         .collect();
                     let band = trade_band("potion", op.now, &sales);
-                    let wallet = if op.kind == "browse" {
+                    let roster_page = if op.kind == "roster" { offset } else { 0 };
+                    let wallet = if matches!(op.kind.as_str(), "browse" | "roster") {
                         let mut wallet = store.wallet(&id).await?;
                         wallet.crystals = state.crystals;
                         wallet.potions = state.potions;
@@ -55,7 +61,11 @@ impl Orders {
                         store.exchange(&id, state.clone(), op.clone(), band).await?
                     };
                     let offers = store
-                        .offers(&id, &wallet.clan, offset)
+                        .offers(
+                            &id,
+                            &wallet.clan,
+                            if op.kind == "roster" { 0 } else { offset },
+                        )
                         .await?
                         .into_iter()
                         .map(|v| Offer {
@@ -65,7 +75,20 @@ impl Orders {
                             clan_only: !v.clan.is_empty(),
                         })
                         .collect();
+                    let peers = store
+                        .clan_peers(&id, &wallet.clan, roster_page)
+                        .await?
+                        .into_iter()
+                        .map(|member| ClanPeer {
+                            character: member.character_id,
+                            name: member.name,
+                            rank: ClanRank::from_db(&member.rank),
+                        })
+                        .collect();
                     let view = TownView {
+                        rank: ClanRank::from_db(&wallet.clan_role),
+                        roster_page,
+                        peers,
                         sheet: default(),
                         message: wallet.outcome.clone(),
                         offers,
@@ -75,16 +98,15 @@ impl Orders {
                         earned: wallet.earned,
                     };
                     Ok::<_, toph_persistence::StoreError>((wallet, view))
-                }
-                .await;
-                match result {
-                    Ok(reply) => {
+                };
+                match tokio::time::timeout(Duration::from_secs(3), attempt).await {
+                    Ok(Ok(reply)) => {
                         let _ = tx.send(reply);
                         break;
                     }
-                    Err(toph_persistence::StoreError::NotFound) => break,
-                    Err(error) => {
-                        tracing::warn!(%error,"exchange pending confirmation");
+                    Ok(Err(toph_persistence::StoreError::NotFound)) => break,
+                    error => {
+                        tracing::warn!(?error, "exchange pending confirmation");
                         if tx.is_closed() {
                             break;
                         }
@@ -138,6 +160,9 @@ pub(super) fn process(
                 view.sheet = toph_game_protocol::CharacterSheet {
                     level: hp.level,
                     skill: session.skill.name.into(),
+                    effect: abilities::describe(session.skill),
+                    potion_heal: items::potion_heal(hp.max_hp),
+                    charm_defense: items::CHARM_DEFENSE,
                     cost: stats.mana_cost,
                     cooldown_secs: session.skill.cooldown,
                     physical_attack: stats.physical_attack,
@@ -167,7 +192,7 @@ pub(super) fn process(
         }
         events.for_each(drop);
     }
-    if incoming.is_empty() && tick < orders.next_sync {
+    if incoming.is_empty() && orders.invites.is_empty() && tick < orders.next_sync {
         return;
     }
     orders.next_sync = tick + u64::from(TICK_HZ);
@@ -188,6 +213,35 @@ pub(super) fn process(
         })
         .collect();
     parties.sync(tick, &members, &mut senders);
+    orders.invites.retain(|source, check| {
+        let Some(from) = members.get(source) else {
+            return false;
+        };
+        let ready = match check.allowed.try_recv() {
+            Ok(ok) => ok,
+            Err(oneshot::error::TryRecvError::Empty) => return true,
+            Err(oneshot::error::TryRecvError::Closed) => false,
+        };
+        let sent = ready
+            && from.clan == check.clan
+            && members.get(&check.target).is_some_and(|m| {
+                from.realm == m.realm
+                    && m.clan.is_empty()
+                    && from.position.distance(m.position) <= 15.
+            })
+            && parties.invite(*source, check.target, Some(check.clan.clone()), tick);
+        notify(
+            &mut senders,
+            from.client,
+            if sent {
+                "Convite enviado"
+            } else {
+                "Convite indisponível para seu cargo ou alvo"
+            },
+            NoticeTone::Info,
+        );
+        false
+    });
     for (client, req) in incoming {
         let Some((&entity, me)) = members.iter().find(|(_, m)| m.client == client) else {
             continue;
@@ -256,6 +310,28 @@ pub(super) fn process(
                     "list"
                 }
             }
+            TownRequest::ClanPage(page) => {
+                offset = page;
+                "roster"
+            }
+            TownRequest::ManageClan {
+                clan,
+                character,
+                action,
+            } if !clan.is_empty()
+                && clan == me.clan
+                && !character.is_empty()
+                && character.len() <= 36 =>
+            {
+                op.recipient = character;
+                op.clan = clan;
+                match action {
+                    ClanAction::Promote => "promote",
+                    ClanAction::Demote => "demote",
+                    ClanAction::Remove => "remove",
+                    ClanAction::Transfer => "transfer",
+                }
+            }
             TownRequest::LeaveClan => "leave",
             TownRequest::FoundClan => "found",
             TownRequest::LeaveParty => {
@@ -271,13 +347,45 @@ pub(super) fn process(
                 "join"
             }
             TownRequest::Invite { character, clan } => {
-                let sent = members.iter().any(|(id, m)| {
-                    m.id == character
-                        && me.realm == m.realm
-                        && (!clan || (!me.clan.is_empty() && m.clan.is_empty()))
-                        && me.position.distance(m.position) <= 15.
-                        && parties.invite(entity, *id, clan.then(|| me.clan.clone()), tick)
-                });
+                if clan
+                    && let Some((&target, _)) = members.iter().find(|(_, m)| {
+                        m.id == character
+                            && me.realm == m.realm
+                            && m.clan.is_empty()
+                            && !me.clan.is_empty()
+                            && me.position.distance(m.position) <= 15.
+                    })
+                {
+                    let (tx, allowed) = oneshot::channel();
+                    let actor = me.id.clone();
+                    let group = me.clan.clone();
+                    let store = resources.store.clone();
+                    orders.invites.insert(
+                        entity,
+                        InviteCheck {
+                            target,
+                            clan: group.clone(),
+                            allowed,
+                        },
+                    );
+                    resources.runtime.spawn(async move {
+                        let ok = tokio::time::timeout(
+                            Duration::from_secs(3),
+                            store.may_invite(&actor, &group),
+                        )
+                        .await
+                        .is_ok_and(|r| r.unwrap_or(false));
+                        let _ = tx.send(ok);
+                    });
+                    continue;
+                }
+                let sent = !clan
+                    && members.iter().any(|(id, m)| {
+                        m.id == character
+                            && me.realm == m.realm
+                            && me.position.distance(m.position) <= 15.
+                            && parties.invite(entity, *id, None, tick)
+                    });
                 notify(
                     &mut senders,
                     client,

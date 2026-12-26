@@ -21,8 +21,8 @@ async function join() {
         return;
     }
     const base = '/game/' + await renderer();
-    const client = await import(base + 'toph-game.js?v=4');
-    await client.default({ module_or_path: base + 'toph-game_bg.wasm?v=4' });
+    const client = await import(base + 'toph-game.js?v=5');
+    await client.default({ module_or_path: base + 'toph-game_bg.wasm?v=5' });
 }
 
 join().catch(error => {

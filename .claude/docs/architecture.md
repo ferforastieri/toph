@@ -10,7 +10,7 @@ A [issue 40](https://github.com/ferforastieri/toph/issues/40) acompanha as entre
 | Entrada pelo botão Jogar | `shared/api-contracts/src/play.rs`, produtor em `view/play.rs`, consumidor em `game-core/src/bootstrap.rs` | Usar somente o ingresso curto. Nunca registrar o objeto de entrada ou o token |
 | Classe e limites dos atributos | `shared/game-data`, domínio em `backend/crates/domain`, editor em `apps/portal/src/balance.rs` | Cada atributo aparece uma única vez no editor das nove classes |
 | Movimento, terreno e colisão | `shared/simulation` | Rodar os testes de simulação, predição local e autoridade do servidor com os mesmos dados |
-| Mensagens, canal e replicação | `shared/game-protocol` | Alterações binárias exigem atualizar servidor e cliente juntos, versionar ambos os URLs em `view/play.rs` e repetir o teste multiplayer |
+| Mensagens, canal e replicação | `shared/game-protocol` | Alterações binárias exigem atualizar servidor e cliente juntos, versionar as duas URLs em `view/play.js` e repetir o teste multiplayer |
 | Banco e auditoria | `backend/crates/persistence/src/store/`, um módulo por assunto | Validar o esquema, as consultas e a recuperação em ambiente isolado |
 | Serviços, pacote e inicialização | `infra/`, Dockerfiles nos serviços e no portal, workflows em `.github/` e `.gitea/` | Usar a raiz como contexto de build e validar também os caminhos de rollback |
 

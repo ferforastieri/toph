@@ -161,6 +161,12 @@ pessoal e acrescenta cinco pontos a cada defesa quando equipado.
 Grupos de até cinco são temporários. Convites duram 30 segundos e exigem
 até 15 m no mesmo reino para o envio.
 
+O líder do clã pode nomear e rebaixar oficiais, transferir a liderança,
+convidar e remover integrantes. Oficiais podem convidar e remover membros
+comuns. Antes de sair de um clã com outros integrantes, a liderança deve
+ser transferida. Convites pendentes perdem a validade se o remetente
+deixar de ter permissão. Ações de gestão também alcançam integrantes offline.
+
 ## Lacunas (não inventar)
 
 - Lore: origem de Toph, história, divindades, facções, NPCs, cidades dentro das

@@ -130,6 +130,10 @@ impl Store {
             DEFINE INDEX IF NOT EXISTS realm_name ON realm FIELDS normalized_name UNIQUE;
             DEFINE INDEX IF NOT EXISTS offer_key ON potion_offer FIELDS offer_id UNIQUE;
             DEFINE INDEX IF NOT EXISTS exchange_operation ON exchange_receipt FIELDS operation UNIQUE;
+            DEFINE INDEX IF NOT EXISTS character_clan ON character FIELDS clan;
+            FOR $founder IN (SELECT actor,operation FROM exchange_receipt WHERE kind='found' AND previous_clan='' AND current_clan=operation) {
+                UPDATE character SET clan_role='leader' WHERE character_id=$founder.actor AND clan=$founder.operation AND clan_role IS NONE;
+            };
             DEFINE INDEX IF NOT EXISTS sale_time ON potion_sale FIELDS sold_at;
             DEFINE INDEX IF NOT EXISTS balance_class ON balance FIELDS archetype UNIQUE;
             DEFINE INDEX IF NOT EXISTS world_snapshot_world_id ON world_snapshot FIELDS world_id UNIQUE;
