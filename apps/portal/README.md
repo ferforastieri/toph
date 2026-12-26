@@ -2,7 +2,7 @@
 
 Portal oficial do Toph em **Rust**: Leptos 0.8 em modo SSR sobre Axum 0.8.
 Serve as páginas públicas e do jogo, autenticação, área do jogador e painel
-administrativo; emite o ticket de uso único e entrega o cliente Bevy Web em
+administrativo; pede à API um ticket de uso único e entrega o cliente Bevy Web em
 `/game`.
 
 ## Requisitos
@@ -19,8 +19,15 @@ cargo run
 ```
 
 Abra `http://localhost:3000`. Para dados reais, mantenha API, game server e
-SurrealDB em execução (veja `infra/README.md`). Sem
-`TOPH_TURNSTILE_SITE_KEY`, o cadastro local usa o bypass de desenvolvimento.
+SurrealDB compartilhado em execução. Siga o [guia de WebTransport](../../infra/README.md#webtransport)
+antes de iniciar os processos e use um navegador compatível. Para cadastro local
+sem Turnstile, use o ambiente de desenvolvimento com a chave pública do portal e
+o segredo da API ausentes.
+
+Ao abrir `/pt/jogar`, o portal recebe da API a URL HTTPS do reino e o ingresso.
+A conexão do navegador vai direto para o servidor de jogo por UDP. Em uma
+reconexão automática, a página recarrega e solicita outro ingresso. A
+[rota pública ainda precisa ser validada](../../README.md#o-que-falta).
 
 ## Configuração
 
@@ -31,8 +38,9 @@ SurrealDB em execução (veja `infra/README.md`). Sem
 | `TOPH_SITE_URL` | `https://toph.vira.ia.br` | origem canônica e SEO |
 | `TOPH_PORTAL_PUBLIC_DIR` | `public` | estáticos (`site.css`, mídia e `game/`) |
 | `TOPH_TURNSTILE_SITE_KEY` | — | site key pública do Turnstile (fallback `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) |
-| `TOPH_ENVIRONMENT` | `development` | `production` ativa cookies `Secure` e exige Turnstile |
+| `TOPH_ENVIRONMENT` | `development` | `production` ativa cookies `Secure` e ignora a impressão local |
 | `TOPH_SECURE_COOKIES` | `false` | força `Secure` nos cookies |
+| `GAME_CERT_DIGEST` | vazio | impressão SHA-256 do certificado local do jogo, somente fora de produção |
 
 ## Validar
 
@@ -50,8 +58,9 @@ regenerada com Tailwind CSS standalone 4:
 tailwindcss -i styles/site.css -o public/site.css --minify
 ```
 
-Teste de ponta a ponta local (Playwright, API/game server/SurrealDB reais e
-cliente Web compilado):
+Na raiz, com os serviços ativos e o cliente compilado, execute o teste local
+em ambiente descartável. Ele cria uma conta e um personagem. Use `TOPH_TEST_URL`
+para alterar a origem padrão `http://127.0.0.1:3000`.
 
 ```bash
 uv run --with playwright python apps/portal/tests/e2e.py --out /tmp/toph-e2e

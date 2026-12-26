@@ -17,8 +17,7 @@ há Cloudflare Workers nem Lightsail, nem Node.js/Next.js ou Godot no build.
 
 A entrada pública usa o túnel Cloudflare `toph`
 (`72ddc040-49db-4731-85d7-80c23fc0745e`, unit `cloudflared-toph.service`) com
-os quatro hostnames, sem Cloudflare Access (login próprio do portal, como
-Claudemon e Mimelie). Os nomes `*.vira.ia.br` passam pelo Worker `toph-proxy`
+os hostnames HTTP e login próprio do portal. Os nomes `*.vira.ia.br` passam pelo Worker `toph-proxy`
 já existente, que encaminha para os equivalentes `*.fer.tec.br` para tráfego HTTP. A rota de jogo exige validação independente de HTTP/3 sobre UDP antes do merge. O bucket R2 privado `toph-releases` guarda os arquivos de release; a
 API R2 usa credenciais S3 próprias.
 
@@ -28,7 +27,7 @@ API R2 usa credenciais S3 próprias.
 |---|---|---|
 | SurrealDB 4.1.1 | Docker (`surrealkv`, volume persistente) | `127.0.0.1:8000` |
 | `toph-api` | systemd, `/opt/toph/bin/toph-api` | `127.0.0.1:8080` |
-| `toph-game` | systemd, `/opt/toph/bin/toph-game` | `127.0.0.1:8081` |
+| `toph-game` | systemd, `/opt/toph/bin/toph-game` | saúde HTTP em `127.0.0.1:8081` e jogo por UDP em `GAME_TRANSPORT_ADDR` |
 | `toph-download` | systemd, `/opt/toph/bin/toph-download` | `127.0.0.1:8082` |
 | `toph-web` | systemd, `/opt/toph/bin/toph-portal` (portal Rust) | `127.0.0.1:3000` |
 
@@ -74,6 +73,12 @@ em `/etc/toph/toph.env` (nunca no repositório, chat ou logs):
   `GAME_TLS_KEY` para a cadeia PEM e a chave privada legíveis pelo serviço.
   Validar entrada e reconexão de fora da rede antes do merge. Na reversão,
   restaurar o endpoint anterior junto com os binários e o portal anteriores.
+- `GAME_JOURNAL_DIR=/var/lib/toph-game` por instância. O servidor exige
+  diretório persistente em produção. Conferir a [unit do jogo](../../infra/systemd/toph-game.service)
+  e as permissões do diretório (0700, usuário do serviço) antes do merge.
+  O workflow sincroniza apenas a unit do portal.
+- Para separar reinos, configurar `GAME_REALM_ROUTES` na API e nos servidores
+  e `GAME_WORKER_URL` por processo conforme o [guia de recuperação](../../infra/README.md#distribuição-de-reinos-e-recuperação).
 - `R2_ENDPOINT`, `R2_BUCKET=toph-releases`, `R2_REGION=auto`,
   `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
 - `TOPH_API_INTERNAL_URL=http://127.0.0.1:8080`, `TOPH_SITE_URL=https://toph.vira.ia.br`
@@ -83,9 +88,9 @@ arquivo compartilhado.
 
 ## Fluxo de deploy
 
-O runner precisa de `cargo`, `rustc`, `python3`, `tar`, `unzip`, `sha512sum` e
+O runner precisa de `cargo`, `rustc`, Python 3.11+, `tar`, `unzip`, `sha512sum` e
 `curl` (não há mais Git LFS no jogo). O alvo `wasm32-unknown-unknown` e o Trunk 0.22.3 são
-verados/instalados no próprio workflow quando ausentes. `apps/game/build-web.sh`
+verificados ou instalados no próprio workflow quando ausentes. `apps/game/build-web.sh`
 compila o cliente Bevy e copia o pacote Web para `apps/portal/public/game/`
 (fora do Git); `apps/launcher/build.sh` gera o `TophLauncher.exe` no mesmo
 destino. O portal Rust é compilado em release (`toph-portal`) e publicado em
@@ -105,8 +110,15 @@ versão do mundo.
    pacote Web do jogo e o launcher, troca `/opt/toph/portal` (diretório com
    `public/`), sincroniza `toph-web.service`, chama `/usr/local/sbin/toph-deploy`
    e confere os health checks locais.
-4. Se o health check falhar, o workflow volta ao SHA anterior, recompila,
-   reinstala binários e portal e reinicia (rollback automático).
+4. Em caso de falha após o início da atualização, se havia uma instalação
+   ativa e um SHA anterior distinto, o workflow tenta recompilar e restaurar
+   a versão anterior. A reversão automática não restaura a configuração externa,
+   o banco ou os diários.
+
+Para reverter uma mudança de protocolo, suspenda entradas e aguarde a conclusão
+das gravações. Preserve o banco e os diários. Restaure em conjunto a configuração,
+as units e versões compatíveis da API, portal, cliente e jogo. Confira as sessões,
+os saldos, a entrada e a reconexão antes de liberar os reinos.
 
 O deploy usa `CARGO_PROFILE_RELEASE_DEBUG=0` e `CARGO_BUILD_JOBS=2` por padrão
 para limitar memória no CT. O espelho Gitea `fernando/toph` é sincronizado a
@@ -156,7 +168,12 @@ Saúde verificável por HTTP:
 
 - `https://toph.vira.ia.br/api/health`
 - `https://toph-api.vira.ia.br/health/ready`
-- `https://toph-game.vira.ia.br/health/ready`
+- `http://127.0.0.1:8081/health/ready` no CT para o jogo
 - `https://toph-downloads.vira.ia.br/health/ready`
+
+A prontidão local verifica o banco e a abertura do transporte. Para validar a
+rota pública, entre em Solmar por um navegador externo, interrompa a conexão e
+confirme a volta com um novo ingresso e o mesmo progresso. Não registre ingressos,
+cookies nem o objeto de entrada da página.
 
 Logs dos serviços via `journalctl`; logs do SurrealDB via `docker logs`.

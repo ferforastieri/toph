@@ -1,6 +1,6 @@
 # Contratos HTTP e WebTransport
 
-JSON em `camelCase` nos dois sentidos. Erros usam `{ "error": "codigo" }`.
+Nas rotas HTTP, JSON em `camelCase` nos dois sentidos. Erros usam `{ "error": "codigo" }`.
 Corpo máximo de 32 KB. Mutações com `Origin` de outro site são recusadas e há
 rate limit por instância. Tokens de sessão são opacos (`Authorization: Bearer`);
 o portal os guarda em cookies `HttpOnly`.
@@ -38,13 +38,13 @@ Conta: `userName` com 3 a 32 letras/números; senha com 10 a 200 caracteres.
 | POST | `/v1/account/characters/{id}/restore` | cancela a exclusão |
 
 `name`: 3 a 24 letras/números; `archetype` em `warrior`, `guardian`, `thief`,
-`priest`, `wizard`, `archer`, `idoll`, `magician`; `gender` `male`/`female`.
+`priest`, `wizard`, `archer`, `idoll`, `magician`, `soldier`; `gender` `male`/`female`.
 Até 4 personagens por conta.
 
-`CharacterResponse` inclui `hpPercent` e `manaPercent` (inteiros de 0 a 100)
-na API e no `AuthSuccess` do servidor de jogo. Os registros antigos sem
-esses campos retornam 100; zero é válido. Só o servidor fornece os valores.
-Os snapshots públicos continuam sem os indicadores privados.
+A API devolve `hpPercent` e `manaPercent` em `CharacterResponse` (0 a 100).
+O portal repassa os percentuais no objeto de entrada. No jogo, `AuthSuccess`
+e `PlayerVitals` trazem os valores atuais e máximos. XP, cristais e poções
+chegam somente ao dono em `GameEvent::Progress`.
 
 ### Servidores e tickets de jogo
 
@@ -152,8 +152,9 @@ confere o clã e a faixa na oferta e na compra. Consulte as
 | `NodeInfo` / `NodeReady` | índice, tipo (`Crystal`, `Herb`), disponível | nós de coleta |
 | `LootInfo` | `xp`, `crystals`, `potions` | apenas o dono da recompensa |
 
-Posições e progresso são gravados no SurrealDB a cada `PERSIST_EVERY_TICKS`
-(padrão 60 ticks). O servidor é autoritativo para movimento, combate, coleta e
+O servidor enfileira posição e progresso a cada `PERSIST_EVERY_TICKS`
+(padrão 60 ciclos, intervalo de 1 a 180). A gravação é assíncrona e só é
+confirmada após a resposta do banco. Veja [recuperação](architecture.md#rede-e-persistência). O servidor é autoritativo para movimento, combate, coleta e
 recompensas; o cliente só envia intenção.
 
 ## Download (`toph-download`, porta 8082)

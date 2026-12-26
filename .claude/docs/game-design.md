@@ -15,6 +15,10 @@ vez de ser inventada.
   praça de Solmar, vistas das regiões e detalhes dos brasões na interface.
 - Idiomas do portal: português, inglês e espanhol.
 
+O [piloto atual](../../README.md#estado-de-solmar) cobre Solmar. A lista de
+regiões e os papéis das classes abaixo descrevem a visão do jogo. As
+[pendências](../../README.md#o-que-falta) distinguem as próximas etapas.
+
 ## Mundo
 
 - Mundo persistente e compartilhado: mapas, cidades, NPCs, criaturas, missões e
@@ -49,6 +53,9 @@ delas entra no build, no runtime ou nos assets do jogo.
 
 - Reinos são mundos de jogo independentes, com nome, região e estado
   (disponível/manutenção), expostos pela API em `/v1/game-servers`.
+- A posição pertence ao reino e ao mundo. Nível, XP, cristais, poções e
+  amuleto acompanham o personagem. Criaturas, recursos e recompensas no chão
+  são locais do reino.
 - Clãs persistem entre sessões. Guerras e territórios continuam em planejamento.
 
 ## Classes (as nove)
@@ -73,21 +80,25 @@ Os identificadores usados no código são `warrior`, `guardian`, `thief`,
 
 ## Primeiro combate PvE
 
-Quatro criaturas fixas na praça de Solmar por reino. A criatura reage ao
-último atacante após um segundo, ataca a cada dois e perde o alvo se houver
-obstáculo, distância superior a 40 m, queda ou saída. Reaparece em 12 s.
-O personagem recupera vida após cinco segundos sem dano; ao cair, fica
-imóvel por cinco segundos e volta com vida e mana cheias.
+Cada reino tem seis Sombras no [mapa de Solmar](../../shared/simulation/assets/worlds/solmar.json).
+A primeira reação ocorre após um segundo. A criatura tenta atacar a cada dois
+segundos, só acerta com linha de visão e perde o alvo se ele cair, sair ou
+se afastar mais de 28 m. A criatura reaparece após 12 s. Vida e mana do
+personagem se regeneram a cada segundo conforme os atributos. Após uma queda,
+o personagem volta em cinco segundos com vida e mana cheias.
 
-Quem desfere o último golpe vê a recompensa no chão por 90 s ou até sair.
-Só a coleta a até 3 m credita XP, cristais e, nas criaturas que usam magia,
-uma poção. Cada coleta dá 25 XP antes dos bônus. Subir de nível custa
-`100 × nível atual`; o excedente passa ao próximo até o limite 110.
-Uma poção recupera um terço da vida máxima. São parâmetros iniciais do PvE.
+Quem desfere o último golpe tem até 90 s para recolher a recompensa a até 3 m.
+Ela rende 25 XP antes do bônus, um cristal com chance de um segundo e, em
+três das seis Sombras, uma poção. Nós de coleta voltam após 20 s. Um cristal
+coletado rende 15 XP e dois cristais. Uma erva rende 10 XP e uma poção.
+A poção recupera um terço da vida máxima, com mínimo de um ponto.
+Subir de nível custa `100 × nível atual`. O excedente passa ao próximo
+nível até o limite 110, quando o XP acumulado volta a zero.
 
 O painel ajusta [26 atributos por classe](../../shared/game-data/src/balance.rs).
 Vida e mana máximas, ataques e defesas crescem linearmente com o nível.
-Ataque básico usa ataque físico; habilidade consome mana e usa ataque mágico.
+O ataque básico é físico. A habilidade consome mana e usa o atributo físico
+ou mágico conforme o [catálogo da classe](../../shared/game-data/src/skills.rs).
 A precisão contra as criaturas atuais perde cinco pontos antes do sorteio.
 O dano soma bônus gerais, de caça e de habilidade quando aplicável, depois
 aplica crítico. As defesas e reduções atuam sobre os contra-ataques.
@@ -116,8 +127,8 @@ e [notas de atualização](https://forum.mir4global.com/post/2028).
 ## Conta e personagens
 
 - Conta: nome de 3 a 32 letras/números; senha de 10 a 200 caracteres.
-- Sessão de até 30 dias em cookies `HttpOnly` no portal; login/cadastro com
-  Turnstile.
+- Sessão de até 30 dias em cookies `HttpOnly` no portal; Turnstile no cadastro
+  em produção.
 - Até **4 personagens** por conta.
 - Personagem: nome de 3 a 24 letras/números, classe, gênero masculino/feminino,
   nível e indicadores de vida e mana. A HUD mostra percentuais, inicialmente
@@ -126,8 +137,8 @@ e [notas de atualização](https://forum.mir4global.com/post/2028).
 
 ## Em preparação (planejado)
 
-- Clãs, guerras e territórios.
-- Shop de itens cosméticos e serviços de conta; Trade (trocas e economia).
+- Guerras e territórios de clãs.
+- Loja de cosméticos e serviços de conta e expansão do comércio além de poções.
 - Fórum da comunidade.
 - NPCs, missões, instâncias e encontros fora da praça.
 
@@ -141,9 +152,9 @@ e [notas de atualização](https://forum.mir4global.com/post/2028).
 
 O servidor usa os atributos do editor da classe e o catálogo em
 `shared/game-data/src/skills.rs`. Cada classe tem uma habilidade inicial.
-Guardião e Idoll aplicam defesa e inspiração por cinco segundos. O sacerdote
+Guardião e Idol aplicam defesa e inspiração por cinco segundos. O sacerdote
 cura. Os três atingem o próprio personagem e aliados vivos do grupo em até
-12 m. O ladrão recupera um quarto do dano efetivo. O mago atrasa o próximo
+12 m. O ladino recupera um quarto do dano efetivo. O mago atrasa o próximo
 ataque da vítima. As demais classes têm golpes com potências e recargas
 diferentes. Os valores de teste ainda precisam de balanceamento.
 
@@ -152,7 +163,7 @@ termina ao entrar na praça, morrer ou encerrar a sessão de um dos envolvidos.
 A compensação de latência consulta no máximo nove ciclos de posição da vítima.
 O servidor verifica a proteção tanto agora quanto na posição consultada.
 
-O primeiro item negociável é uma poção por anúncio. A troca direta exige escolher um jogador do mesmo clã a até 15 m na aba social após definir o preço no mercado. Apenas o destinatário e o anunciante veem a oferta. O servidor confere novamente o clã
+O primeiro item negociável é uma poção por anúncio. A troca direta exige escolher um jogador do mesmo clã a até 15 m na aba Grupo após definir o preço no mercado. Apenas o destinatário e o anunciante veem a oferta. O servidor confere novamente o clã
 de ambos e o preço na compra. Vendas privadas e anúncios sem venda não
 influenciam a mediana. Os limites são arredondados para dentro da faixa.
 Personagens da mesma conta não negociam entre si. O vendedor pode retirar
@@ -177,18 +188,8 @@ deixar de ter permissão. Ações de gestão também alcançam integrantes offli
 
 ## Cliente 3D
 
-O cliente é um workspace **Rust + Bevy 0.20.1** em `apps/game/client/`, compilado
-para **WebAssembly/WebGL 2** e servido pelo portal em `/{locale}/jogar`. O
-primeiro marco de produção cobre a região piloto **Solmar** definida em JSON no
-`toph-simulation`: personagem guerreira com animações (Idle, Walk, Run, ataque,
-habilidade, dano, morte, coleta, poção e nível), câmera orbital/primeira pessoa,
-movimentação WASD/toque predita e validada pelo servidor, combate PvE, coleta,
-loot, XP/nível, poções, HUD, minimapa, mapa, menu/configurações, áudio e
-controles de toque em Bevy UI. A rede é Lightyear 0.31 sobre WebTransport a 60 Hz,
-com ticket HS256 de uso único. O guia está em `apps/game/README.md` e o plano
-completo em `.claude/docs/game-implementation-plan.md`.
-
-Ainda fora do primeiro marco ficam as 15 regiões antigas, crafting e apps nativos/Steam/mobile. A arte de produção será gerada no PC do
-Fernando (TRELLIS.2/ComfyUI/Blender) e entra pelo pipeline de assets sem
-reescrever o código; o cliente usa assets livres de teste (KayKit CC0, fontes
-DejaVu e áudio procedural) até lá.
+O [cliente Bevy](../../apps/game/README.md) roda no navegador com WebGL 2
+ou compilação opcional WebGPU. Usa o modelo de teste `knight.glb` para as
+nove classes, áudio procedural e interface Bevy UI. A simulação de 60 Hz usa
+Lightyear sobre WebTransport. Consulte o [plano de implementação](game-implementation-plan.md)
+para as metas de arte, regiões, desempenho e clientes nativos.

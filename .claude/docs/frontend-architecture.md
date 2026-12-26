@@ -3,7 +3,8 @@
 Portal em **Rust** com **Leptos 0.8 em modo SSR** e **Axum 0.8** em
 `apps/portal/`. Sem hidratação, sem JavaScript de framework e sem Node no
 runtime ou no build: as páginas são HTML server-side com formulários nativos e
-um único script de melhorias progressivas (`public/site.js`). O locale faz parte
+um script de melhorias progressivas (`public/site.js`). A página do jogo
+também carrega um módulo de inicialização (`src/view/play.js`). O locale faz parte
 de toda URL pública (`/{locale}/...`, locales `pt`, `en`, `es`, padrão `pt`).
 
 ## Estrutura
@@ -66,7 +67,7 @@ apps/portal/
 | `/comunidade` | futuro fórum |
 | `/entrar` · `/criar-conta` | autenticação (Turnstile no cadastro) |
 | `/conta` | área do jogador: criar, escolher, excluir e restaurar personagens |
-| `/jogar` | página do cliente Bevy Web (emite o ticket e carrega `/game/toph-game.js`) |
+| `/jogar` | página do cliente Bevy Web (solicita o ticket à API e carrega `/game/toph-game.js`) |
 | `/administracao` | painel admin: visão geral, notícias, contas, reinos, balanceamento e auditoria |
 | `/loja` · `/trocas` | destinos em preparação |
 | `/sem-conexao` | página offline do service worker |
@@ -77,8 +78,8 @@ anterior (`/en/account`, `/es/jugar`, `/es/clases/guerrero` etc.);
 
 ## Página de jogo e cliente Bevy
 
-`/jogar?character=...&server=...` exige sessão, valida o personagem e emite o
-ticket no servidor. A página entrega:
+`/jogar?character=...&server=...` exige sessão, valida o personagem e solicita o
+ticket à API. A página entrega:
 
 - `<canvas id="toph-game">` e overlay HTML de carregamento/erro (fallback até o
   WASM carregar; o cliente esconde o overlay via DOM ao autenticar ou falhar);
@@ -87,7 +88,14 @@ ticket no servidor. A página entrega:
 - o módulo `/game/toph-game.js` + `/game/toph-game_bg.wasm` (gerados por
   `bash apps/game/build-web.sh` em `public/game`, fora do Git).
 
-O cliente novo é um workspace modular em `apps/game/client` (`game-core`,
+O módulo de entrada exige contexto seguro e WebTransport. Quando o navegador
+oferece um adaptador GPU e `/game/region.json` indica a variante opcional,
+carrega JS e WASM de `/game/webgpu/`. Nos demais casos usa WebGL 2. As duas
+variantes exigem o mesmo transporte. Em caso de desconexão ou sessão ainda
+reservada, o cliente tenta recarregar a página até duas vezes com novo ingresso.
+O contador em `sessionStorage` é reiniciado após um minuto de jogo estável.
+
+O cliente é um workspace modular em `apps/game/client` (`game-core`,
 `game-assets`, `game-net`, `game-world`, `game-render`, `game-character`,
 `game-ui`, `game-audio`). Ele lê `window.__TOPH_BOOT__`, conecta no servidor de
 jogo via Lightyear/WebTransport, autentica e desenha Solmar com HUD, minimapa,
@@ -119,5 +127,6 @@ tailwindcss -i styles/site.css -o public/site.css --minify
 | `TOPH_SITE_URL` | `https://toph.vira.ia.br` | URLs canônicas, SEO e validação de origem |
 | `TOPH_PORTAL_PUBLIC_DIR` | `public` | diretório de estáticos (`site.css`, `game/`, mídia) |
 | `TOPH_TURNSTILE_SITE_KEY` | — | site key pública do Turnstile (fallback: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) |
-| `TOPH_ENVIRONMENT` | `development` | `production` ativa cookies `Secure` e exige Turnstile configurado |
+| `TOPH_ENVIRONMENT` | `development` | `production` ativa cookies `Secure` e ignora o certificado de desenvolvimento |
+| `GAME_CERT_DIGEST` | vazio | SHA-256 do certificado local do jogo, somente fora de produção |
 | `TOPH_SECURE_COOKIES` | `false` | força `Secure` nos cookies fora de produção |

@@ -34,8 +34,9 @@ portal não depende de Node.
 ## Decisões
 
 - **SSR sem hidratação.** As telas são HTML renderizado por Leptos e formulários
-  HTML nativos; o único JS é `public/site.js` (menu mobile, cursor jade,
-  Turnstile, auto-submit do slider e confirmações).
+  HTML nativos; o script geral é `public/site.js` (menu mobile, cursor jade,
+  Turnstile, auto-submit do slider e confirmações). A entrada do jogo usa
+  também `src/view/play.js` para selecionar e iniciar o cliente WASM.
 - **Sem armazenamento de sessão no cliente.** Cookies `HttpOnly` definidos pelo
   portal; `localStorage` nunca guarda sessão.
 - **Sem Cloudflare Workers/OpenNext.** O binário roda por systemd no CT na
@@ -45,4 +46,4 @@ portal não depende de Node.
 - **Dependências travadas em `Cargo.lock`.** Use `--locked` no CI/deploy.
 - **Identidade visual preservada.** Tokens, classes visuais e componentes
   (brasões, prestígio, HUD, cartões jade) seguem `design-tokens.md` e a base
-  CSS portada do portal anterior (`styles/base.css`).
+  CSS portada do portal anterior (`styles/site.css`).

@@ -1,7 +1,9 @@
 # Arquitetura do backend
 
 Workspace Cargo na raiz do repositório com bibliotecas de domínio e três serviços
-binários. O SurrealDB é o único armazenamento persistente.
+binários. O SurrealDB é o único banco. Cada servidor de jogo pode manter
+um [diário local de recuperação](../../infra/README.md#distribuição-de-reinos-e-recuperação),
+obrigatório em produção e com rotas de reino configuradas.
 
 ```
 backend/
@@ -122,5 +124,5 @@ record ID do SurrealDB.
   systemd no CT.
 - Em `TOPH_ENVIRONMENT=production` os serviços recusam chaves de
   desenvolvimento, endpoint `memory`, Turnstile vazio, endpoint de jogo sem
-  `https://` fora de localhost e download sem R2 configurado.
+  `https://` ou em loopback e download sem R2 configurado.
 - Sem dependência de PostgreSQL, Redis, .NET ou Node no backend.

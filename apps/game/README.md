@@ -9,17 +9,25 @@ com o mesmo SurrealDB e o mesmo ticket HS256 de uso único da API.
 O plano completo, a stack, o objetivo e a separação da produção de arte/GPU
 estão em [`.claude/docs/game-implementation-plan.md`](../../.claude/docs/game-implementation-plan.md).
 
-## O que o primeiro marco cobre
+A [lista de pendências](../../README.md#o-que-falta) separa o que já funciona
+localmente das metas de escala, dispositivos e conteúdo. Antes do merge,
+validar a entrada e a reconexão pela rota WebTransport pública.
+
+## O que o piloto cobre
 
 - Região piloto **Solmar** definida em
   `shared/simulation/assets/worlds/solmar.json`: terreno, praça, água,
   props, colisão, criaturas e nós de coleta.
-- Classe heroína **guerreira** com `Knight.glb` (KayKit, CC0) e animações de
+- Nove classes com uma habilidade inicial cada. O modelo de teste
+  `knight.glb` (KayKit, CC0) tem animações de
   Idle, Walk, Run, ataque, habilidade, dano, morte, coleta, poção e nível.
 - Movimento a 60 Hz com predição/reconciliação no cliente e autoridade no
   servidor; outros jogadores interpolados; Lightyear replicando entidades.
 - Combate PvE (criaturas `Sombra`), coleta de cristal/erva, loot no chão,
   poções, XP, níveis e persistência no SurrealDB.
+- PvP com praça protegida e revide no modo pacífico, montaria no nível 10,
+  voo e combate aéreo no 20. Grupos temporários, clãs persistentes, ficha,
+  amuleto e mercado de poções seguem as [regras de Solmar](../../.claude/docs/game-design.md#regras-aprovadas-na-40).
 - HUD em **Bevy UI**: painel de vida/mana/XP/cristais/poções, barra de ações,
   minimapa, mapa expandido, menu/configurações (volumes, qualidade, sair),
   avisos, tela de conexão/erro e controles de toque (D-pad e botões de ação).
@@ -31,7 +39,7 @@ estão em [`.claude/docs/game-implementation-plan.md`](../../.claude/docs/game-i
 
 - Rust 1.100.1 com o alvo `wasm32-unknown-unknown` e `wasm-bindgen` 0.2.130
   (fixado no `Cargo.lock` por compatibilidade com o web-sys/wasm-bindgen atual);
-- Trunk 0.22.3;
+- Trunk 0.22.3 e Python 3.11+ para validar o pacote;
 - Node não é necessário no build.
 
 ```bash
@@ -41,6 +49,10 @@ curl -fsSL https://github.com/trunk-rs/trunk/releases/download/v0.22.3/trunk-x86
 ```
 
 ## Build e execução
+
+Prepare o [certificado local](../../infra/README.md#webtransport) antes de iniciar
+o portal e o jogo. Use o mesmo SurrealDB externo e chave de ingresso na API e
+no jogo. No navegador, use localhost ou HTTPS e confirme o suporte a WebTransport.
 
 ```bash
 # na raiz do repo: gera apps/portal/public/game (fora do Git)
@@ -71,7 +83,6 @@ Consulte a [configuração WebTransport](../../infra/README.md#webtransport).
 - **M**: mapa; **Esc**: menu/configurações.
 - No celular: D-pad, correr, atacar, habilidade, coletar, poção, câmera e menu
   aparecem como botões em Bevy UI.
-
 - **G** alterna a montaria no nível 10. **Page Up / Page Down** controlam o voo a partir do nível 20.
 - **H** alterna pacífico e hostil. **X** ataca um jogador permitido. **X + F** usa a habilidade ofensiva em PvP.
 - **Menu > Bolsa e mercado** mostra a ficha, efeito da habilidade, amuleto, poções, anúncios e vendas.
@@ -88,10 +99,17 @@ Consulte a [configuração WebTransport](../../infra/README.md#webtransport).
 O pacote padrão usa WebGL 2. Para incluir também o WebGPU, execute
 `TOPH_BUILD_WEBGPU=1 bash apps/game/build-web.sh` na raiz. O portal escolhe
 essa versão apenas quando o manifesto e o navegador indicam suporte.
- Para verificar a variante WebGPU, em `apps/game/client`,
+Para verificar a variante WebGPU, em `apps/game/client`,
 execute `cargo check --target wasm32-unknown-unknown --no-default-features --features webgpu --locked`.
-O cenário carrega no máximo oito objetos por quadro e simplifica malhas
-distantes. O conjunto de colisões permanece completo em todas as qualidades.
+A resolução da cena 3D se adapta sem reduzir a resolução dos menus. O cliente
+carrega até oito objetos do cenário por quadro, simplifica os distantes e
+remove os que saem do raio de interesse visual. As colisões permanecem completas.
+
+O [empacotador](package-region.py) lê [solmar.toml](solmar.toml), confere
+arquivos e créditos, grava tamanhos e SHA-256 em `region.json` e limita cada
+variante a 50.000.000 bytes com JS, WASM, assets, licenças e índice. O piloto
+usa arquivos locais do portal. O carregamento de objetos em Solmar ainda não
+inclui download e troca de pacotes entre regiões.
 
 Na raiz, execute os cenários abaixo separadamente, sem outra compilação concorrente.
 O teste cria o banco em memória, servidor e clientes locais com certificado de teste.
@@ -106,11 +124,17 @@ TOPH_SPREAD=1 TOPH_BOTS=8 TOPH_SECONDS=60 cargo test --locked -p toph-game --tes
 Para isolar o custo da simulação do custo dos clientes, rode na raiz
 
 ```bash
-cargo test --locked -p toph-game --lib fixed_step_load -- --ignored --nocapture
+# Mesmo perfil dos resultados de simulação registrados no README da raiz
+cargo test --locked -p toph-game --lib \
+  --config 'profile.test.package.toph-game.opt-level=2' \
+  --config 'profile.test.package.toph-simulation.opt-level=2' \
+  --config 'profile.test.package.toph-game-data.opt-level=2' \
+  fixed_step_load -- --ignored --nocapture
 ```
 
-Com `TOPH_LOAD_REALMS` de 1 a 10, cada processo mede somente o número indicado de reinos.
-O teste executa 300 ciclos do `FixedUpdate` do servidor com 500 personagens em
+Com `TOPH_LOAD_REALMS` de 1 a 10, cada processo mede somente o número indicado
+de reinos, com 500 personagens por reino. Sem essa variável, o teste executa
+300 ciclos do `FixedUpdate` do servidor com 500 personagens em
 um reino e depois 5.000 em dez reinos no mesmo processo. Inclui movimento, voo,
 ataques, mudança de célula e geração de lotes de gravação. A confirmação dos lotes
 é local ao teste. Não mede custo de rede, banco, disco ou renderização. `late`
@@ -154,8 +178,7 @@ cargo test -p toph-game-core --locked
 bash ../build-web.sh
 ```
 
-Teste real no navegador (portal + API + jogo + SurrealDB): veja
-`apps/portal/tests/e2e.py`.
+Veja o [teste de navegador do portal](../portal/README.md#validar).
 
 ## Assets de teste
 
@@ -166,5 +189,5 @@ Teste real no navegador (portal + API + jogo + SurrealDB): veja
 - `assets/audio/*.wav`: síntese procedural própria, CC0
   (`assets/LICENSES/generated-audio-CC0.txt`).
 
-Esses assets são temporários até a arte de produção gerada no PC do Fernando
-entrar pelo pipeline real (GLB/KTX2/OGG), sem mudança de código.
+A arte final será preparada no PC do Fernando. Validar formatos, animações,
+licenças e desempenho antes de substituir os recursos temporários.

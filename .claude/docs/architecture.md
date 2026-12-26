@@ -49,7 +49,7 @@ As setas representam importações diretas relevantes. O diagrama omite bibliote
 
 ## Rede e persistência
 
-O serviço escuta WebTransport sobre UDP e expõe a saúde separadamente. A API fornece a URL HTTPS. O portal emite um novo ingresso a cada tentativa. O cliente faz até duas novas tentativas automáticas e volta a permitir tentativas após um minuto estável.
+O serviço escuta WebTransport sobre UDP e expõe a saúde separadamente. A API fornece a URL HTTPS. Ao recarregar a página, o portal solicita outro ingresso à API. O cliente faz até duas novas tentativas automáticas e volta a permitir tentativas após um minuto estável.
 
 Cada reino tem seus próprios objetos e salas de replicação. O servidor cruza a sala de cada entidade com as salas observadas pelo cliente. A janela cobre o alcance máximo de ataque, inclusive nas bordas. O servidor também valida o reino nas ações de combate e coleta.
 

@@ -15,8 +15,7 @@ Lightsail.
 | SurrealDB | Docker em `127.0.0.1:8000` | persistência única |
 
 Tudo roda em um CT Linux dedicado no host Proxmox, com systemd e runner do
-Gitea Actions (label `toph`). O acesso público é feito pelo túnel
-`cloudflared-toph`.
+Gitea Actions (label `toph`). O túnel `cloudflared-toph` atende as rotas HTTP. A [conexão pública do jogo](../README.md#o-que-falta) precisa de rota própria.
 
 ## Arquivos
 
@@ -45,12 +44,19 @@ export GAME_SERVER_LOGIN_ENDPOINT=https://127.0.0.1:4433
 export GAME_TRANSPORT_ADDR=127.0.0.1:4433
 ```
 
-O Compose usa `TOPH_PUBLIC_GAME_URL` para a URL da API. Em produção use uma cadeia de certificados pública e configure o endereço UDP da interface apropriada. O portal ignora `GAME_CERT_DIGEST` em produção.
+No Compose, `TOPH_PUBLIC_GAME_URL` define o endereço do **jogo** anunciado
+pela API. O contêiner já escuta em `0.0.0.0:4433` por UDP. As variáveis exportadas
+acima prevalecem sobre os exemplos do arquivo de ambiente. Ao renovar o certificado,
+atualize a impressão no portal e reinicie os serviços afetados.
+
+Em produção use uma cadeia de certificados pública e configure o endereço UDP da interface apropriada. O portal ignora `GAME_CERT_DIGEST` em produção.
 
 ## Executar localmente
 
+Após a [preparação do certificado](#webtransport), execute os comandos na raiz e no mesmo terminal.
+
 ```bash
-cp infra/.env.example infra/.env
+test -f infra/.env || cp infra/.env.example infra/.env
 # preencha os valores marcados como replace-with-*
 
 docker compose \
@@ -59,7 +65,9 @@ docker compose \
   up --build -d
 ```
 
-Verificação:
+Depois da inicialização, confira os serviços. Para validar o transporte, abra
+`http://localhost:3000`, entre em Solmar, interrompa a conexão de teste e confira
+a reconexão com o mesmo personagem. Os testes HTTP abaixo só verificam saúde.
 
 ```bash
 docker compose --env-file infra/.env -f infra/compose.yml ps
@@ -98,8 +106,9 @@ Passo a passo, variáveis, bucket R2, túnel, administrador e rollback estão em
 
 O deploy publica os serviços Rust, o portal e o pacote Web do
 [cliente Bevy/WASM](../apps/game/README.md) em `/opt/toph/portal/public/game/`.
-O R2 privado já atende releases. Antes de usá-lo para regiões do jogo, definir
-manifesto versionado, validação de integridade, cache por versão, acesso
+O R2 privado atende releases. O pacote local já contém `region.json` com
+tamanhos, créditos e SHA-256 dos assets. Para servir regiões pelo R2, faltam
+versionamento, validação no cliente, cache por versão, acesso
 temporário e recuperação de downloads interrompidos. Separar os executáveis
 Windows e Linux na Steam e manter credenciais de assinatura e publicação fora
 dos pacotes e do repositório.

@@ -19,7 +19,7 @@ toph/
 └── .claude/docs/          documentação normativa
 ```
 
-Consulte o [mapa de módulos e dependências](.claude/docs/architecture.md) antes de alterar contratos, simulação ou infraestrutura.
+Consulte as [pendências do piloto](README.md#o-que-falta) e o [mapa de módulos e dependências](.claude/docs/architecture.md) antes de alterar contratos, simulação ou infraestrutura.
 
 O SurrealDB é o único banco persistente (contas, sessões, personagens, tickets,
 snapshots, posições e memória da IA). Não há PostgreSQL, Redis, Cloudflare
@@ -50,7 +50,7 @@ Não faça push direto no `main` sem autorização explícita do Fernando.
 ## Requisitos e comandos
 
 - **Rust 1.100.1** com `rustfmt`, `clippy` e alvo `wasm32-unknown-unknown`;
-- **Trunk 0.22.3** para o pacote Web do cliente;
+- **Trunk 0.22.3** e **Python 3.11+** para o pacote Web do cliente;
 - Docker Compose para a pilha local.
 
 ```bash
@@ -74,7 +74,7 @@ cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings
 cargo test -p toph-game-core --locked
 bash ../build-web.sh
 
-# pilha local
+# pilha local após preparar infra/.env e o certificado conforme infra/README.md
 cd ../../..
 docker compose --env-file infra/.env -f infra/compose.yml up --build -d
 ```
@@ -119,8 +119,8 @@ Dívidas e decisões pendentes vivem como Issues no GitHub, não em arquivo solt
    commit direto no `main` vai para produção sem esteira (salvo autorização
    explícita do Fernando).
 2. **Quebrar o contrato HTTP/WebTransport.** O portal e o cliente Bevy consomem
-   `/v1/**` com JSON em `camelCase`; o game server usa mensagens `type` em
-   `snake_case` com campos em `camelCase` (`api-contracts.md`).
+   `/v1/**` com JSON em `camelCase`; o jogo usa mensagens binárias Lightyear sobre
+   WebTransport, definidas em `shared/game-protocol` (`api-contracts.md`).
 3. **Colocar o nome antigo do jogo em qualquer lugar.** O jogo é Toph.
 4. **Vazar segredo.** Chaves, senhas e tokens só em `/etc/toph/*.env` e nos
    secrets dos remotes; nunca no repositório, na UI ou em logs.

@@ -10,6 +10,7 @@ Versões declaradas em `Cargo.toml` e travadas em `Cargo.lock`.
 | SurrealDB | 4.1.1 (`protocol-ws`, `protocol-http`, `rustls`) | persistência única |
 | Bevy | 0.20.1 (`std`, `bevy_curve`, `bevy_state`) | ECS do servidor de jogo headless e tipos compartilhados |
 | Lightyear | 0.31.0 (`server`, `client`, `replication`, `prediction`, `interpolation`, `raw_connection`, `webtransport`) | rede autoritativa a 60 Hz, ticket e replicação |
+| Avian 3D | 0.8 (`3d`, `parry-f32`) | colisão compartilhada entre a simulação e o cliente |
 | postcard | 1.x | serialização binária do protocolo de jogo |
 | Serde / serde_json | 1.x | contratos JSON `camelCase` |
 | jsonwebtoken | 12.0.0 (`rust_crypto`) | tickets HS256 de jogo e download |
@@ -24,7 +25,7 @@ Versões declaradas em `Cargo.toml` e travadas em `Cargo.lock`.
 - **SurrealDB como banco único, de coordenação e de memória da IA.** Não há
   PostgreSQL nem Redis.
 - **Bevy headless + Lightyear no servidor de jogo.** O tick fixo de 60 Hz roda
-  na thread principal do app Bevy; o runtime Tokio cuida do HTTP health/proxy,
+  na thread principal do app Bevy; o runtime Tokio cuida do HTTP de saúde,
   da autenticação assíncrona no SurrealDB e do worker de persistência.
 - **Simulação compartilhada sem Rayon.** `toph-simulation` é determinística e
   compila para WASM; o cliente prediz o movimento com a mesma colisão do

@@ -28,10 +28,50 @@ toph/
 
 Consulte o [mapa de módulos e dependências](.claude/docs/architecture.md) antes de alterar contratos, simulação ou infraestrutura.
 
+## Estado de Solmar
+
+O [PR #41](https://github.com/ferforastieri/toph/pull/41) entrega **Solmar**, a primeira
+das 15 regiões planejadas. A [issue #40](https://github.com/ferforastieri/toph/issues/40)
+continua aberta para acompanhar o restante. O piloto já permite entrar pelo portal,
+mudar de reino sem perder a progressão do personagem, explorar, lutar, coletar e negociar.
+A posição é salva por reino. A praça bloqueia ataques entre jogadores, inclusive
+os que cruzam a área pelo ar. Fora dela, o modo hostil permite iniciar ataques.
+No modo pacífico, só se pode revidar contra o agressor. A montaria é liberada no nível 10 e o
+voo com combate no nível 20. Consulte as [regras do piloto](.claude/docs/game-design.md#regras-aprovadas-na-40)
+e os [controles](apps/game/README.md#controles).
+
+## O que falta
+
+**Antes do merge, validar a conexão pública do jogo.** Definir a hospedagem,
+configurar a [rota WebTransport](infra/README.md#webtransport) com certificado
+público e HTTP/3 sobre UDP e testar, de uma rede externa, a entrada e a reconexão
+com novo ingresso. O jogo não tem alternativa por WebSocket. Mesmo com o portal
+e a verificação de saúde funcionando, uma rota UDP bloqueada impede jogar.
+Conferir também o [diário persistente e a unidade do servidor](.claude/docs/deploy.md#variáveis-de-produção).
+
+| Frente | O que já foi verificado no piloto | O que falta implementar ou validar |
+|---|---|---|
+| Conexões e estabilidade | 24 clientes WebTransport locais por 60 s em cada cenário, com mediana de 60 Hz. Com jogadores dispersos, o tráfego recebido por cliente caiu 24,7%. Outro teste usou 16 clientes por 4 min. | Testar 500 conexões por região e 5.000 no total por períodos prolongados. Medir ping regional (meta abaixo de 40 ms), perda, variação, correções, atrasos, filas, CPU, memória e banda. Repetir o convite de clã sob carga após uma falha intermitente. |
+| Distribuição | A API encaminha reinos inteiros para processos configurados. A simulação otimizada de 5.000 personagens em dez reinos ficou dentro de 16,67 ms nos 300 ciclos, sem rede, banco, disco ou renderização. | Validar em máquinas distintas e dividir dinamicamente uma região ativa entre servidores, preservando sessão, posição e recompensas na transição. |
+| Recuperação | Reserva de sessão, gravação em lotes e recuperação do diário após queda. Compras concorrentes e repetições foram testadas. | Testar falha prolongada do banco, perda do disco e troca de servidor durante a recuperação. Uma queda antes da gravação no diário ainda pode perder progresso. Uma sessão nova pode impedir a recuperação da anterior. |
+| Desempenho gráfico | WebGL 2, resolução 3D adaptativa e objetos por proximidade. A variante WebGPU passou pela verificação de compilação. O navegador de teste por software ficou abaixo de 1 FPS. | Executar e otimizar as duas variantes em hardware real. Medir tempo por quadro, memória, carregamento, áudio e controles. Metas de 30 FPS em celular de entrada, 60 em celular e PC intermediários e 120 ou mais em PC potente. |
+| Mundo e arte | Solmar usa recursos temporários. A compilação verifica formatos, créditos e limite de 50 MB por variante. | Preparar as outras 14 regiões, pacotes versionados, cache, entrega por região e limites de memória. Produzir e aprovar no PC do Fernando modelos, equipamentos visíveis, animações, materiais, cenários e áudio finais, com fontes e licenças. |
+| Combate e economia | Nove classes com uma habilidade inicial por classe, ficha, amuleto, grupos e clãs. O mercado negocia uma poção por anúncio. A troca direta exige o mesmo clã e preço de 80% a 120% da mediana das vendas públicas dos últimos sete dias. Sem histórico, a troca é bloqueada. | Balancear habilidades e atributos, testar combate aéreo e compensação de latência em redes reais, ampliar inventário, equipamentos e itens negociáveis e validar a auditoria das operações. |
+
+Os [cenários de carga](apps/game/README.md#renderização-e-carga) medem separadamente
+a simulação e as conexões. As medições acima são locais, da revisão `278184b5`
+de 26/12/2026. A capacidade em produção continua em aberto.
+
+**Etapas posteriores ao piloto.** NPCs, missões, masmorras, fabricação de itens,
+loja, guerras, territórios, fórum e aquisição de montarias ainda dependem de
+definição ou implementação. Clientes nativos para desktop e celular e distribuição
+pela Steam também ficam para depois. O launcher Windows atual abre o portal no navegador.
+Veja o [plano de implementação](.claude/docs/game-implementation-plan.md).
+
 ## Requisitos
 
 - Rust 1.100.1 (`rustfmt`, `clippy` e alvo `wasm32-unknown-unknown`);
-- Trunk 0.22.3 para gerar o pacote Web do cliente;
+- Trunk 0.22.3 e Python 3.11+ para gerar e validar o pacote Web do cliente;
 - Docker Engine com Docker Compose v2 (SurrealDB e pilha local);
 - Nenhum Git LFS: os assets atuais do jogo são leves (GLB/fontes/áudio) e
   versionados direto no Git.
@@ -39,10 +79,13 @@ Consulte o [mapa de módulos e dependências](.claude/docs/architecture.md) ante
 ## Rodar localmente
 
 O caminho recomendado para subir API, game server, download, portal e
-SurrealDB juntos é o Compose:
+SurrealDB juntos é o Compose. Primeiro, siga a [configuração local de
+WebTransport](infra/README.md#webtransport) no mesmo terminal. O servidor
+precisa dos dois arquivos PEM e o portal precisa da impressão do certificado
+local. Abra o portal em `http://localhost:3000` em um navegador com WebTransport.
 
 ```bash
-cp infra/.env.example infra/.env
+test -f infra/.env || cp infra/.env.example infra/.env
 # preencha senhas e chaves locais; não use credenciais de produção
 
 docker compose \
@@ -71,7 +114,8 @@ Para rodar um serviço Rust isolado com SurrealDB em memória (não persiste
 entre reinícios; para partilhar dados entre API e jogo use um SurrealDB real):
 
 ```bash
-cd backend
+# Execute cada serviço em um terminal separado, na raiz.
+# O jogo exige GAME_TLS_CERT e GAME_TLS_KEY mesmo com banco em memória.
 cargo run -p toph-api
 cargo run -p toph-game
 cargo run -p toph-download
@@ -79,13 +123,17 @@ cargo run -p toph-download
 
 ## Comandos
 
+Execute na raiz para os serviços, em `apps/portal` para o portal e em
+`apps/game/client` para os testes e o lint do cliente. Os scripts com caminho
+completo partem da raiz. Veja a [sequência da CI](.claude/docs/quality-pipeline.md#portão-local).
+
 | Comando | O que faz |
 |---|---|
 | `cargo fmt --all -- --check` | confere formatação Rust (backend, portal ou cliente) |
 | `cargo clippy --workspace --all-targets --locked -- -D warnings` | lint Rust com warnings como erro |
 | `cargo test --workspace --locked` | testes de crates, API, jogo multiplayer, download |
 | `cargo test -p toph-game-core --locked` · `cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings` | testes e lint do cliente Bevy |
-| `cargo build --release --locked` | gera o binário `toph-portal` |
+| `cargo build --release --locked` | em `apps/portal`, gera o binário `toph-portal` |
 | `bash apps/game/build-web.sh` | compila o cliente Bevy para WebGL2/WASM em `apps/portal/public/game` |
 | `docker compose --env-file infra/.env -f infra/compose.yml up --build -d` | sobe a pilha local completa |
 | `infra/provision-administrator.sh NOME` | cria o primeiro administrador (no CT, via CLI) |
