@@ -73,4 +73,4 @@ Toda branch nasce de uma Issue. Fluxo completo em `workflow.md`.
 ## Remotes
 
 - `origin`: `https://github.com/ferforastieri/toph.git` (CI e Issues/PRs);
-- `gitea`: `https://gitea.fer.tec.br/fernando/toph.git` (espelho e deploy).
+- `gitea`: `https://gitea.fer.tec.br/fernando/toph.git` (somente espelho).

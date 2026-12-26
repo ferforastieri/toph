@@ -23,7 +23,7 @@ toph/
 ├── tools/                 verificação da arquitetura
 ├── .claude/docs/          documentação normativa (jogo, backend, portal, deploy)
 ├── AGENTS.md · CLAUDE.md  regras do repositório
-└── .github/ · .gitea/     CI no GitHub e deploy no Gitea Actions
+└── .github/              CI e publicação autorizada na Season Cloud
 ```
 
 Consulte o [mapa de módulos e dependências](.claude/docs/architecture.md) antes de alterar contratos, simulação ou infraestrutura.
@@ -42,7 +42,7 @@ e os [controles](apps/game/README.md#controles).
 
 ## O que falta
 
-**Antes do merge, validar a conexão pública do jogo.** Definir a hospedagem,
+**Antes do merge**, validar a conexão pública do jogo. Na Season Cloud, provisionar a VPS,
 configurar a [rota WebTransport](infra/README.md#webtransport) com certificado
 público e HTTP/3 sobre UDP e testar, de uma rede externa, a entrada e a reconexão
 com novo ingresso. O jogo não tem alternativa por WebSocket. Mesmo com o portal
@@ -136,7 +136,7 @@ completo partem da raiz. Veja a [sequência da CI](.claude/docs/quality-pipeline
 | `cargo build --release --locked` | em `apps/portal`, gera o binário `toph-portal` |
 | `bash apps/game/build-web.sh` | compila o cliente Bevy para WebGL2/WASM em `apps/portal/public/game` |
 | `docker compose --env-file infra/.env -f infra/compose.yml up --build -d` | sobe a pilha local completa |
-| `infra/provision-administrator.sh NOME` | cria o primeiro administrador (no CT, via CLI) |
+| `infra/provision-administrator.sh NOME` | cria o primeiro administrador (na VPS, via CLI) |
 | `bash infra/promote-administrator.sh NOME` | promove uma conta existente a administrador |
 
 ## Stack
@@ -147,7 +147,7 @@ completo partem da raiz. Veja a [sequência da CI](.claude/docs/quality-pipeline
 | Dados | SurrealDB 4.1.1 (`surrealkv`), bucket privado `toph-releases` no Cloudflare R2 |
 | Portal | Rust 1.100.1, Leptos 0.8 (SSR), Axum 0.8, HTML/CSS server-side, catálogos pt/en/es |
 | [Cliente 3D](apps/game/README.md) | Rust 1.100.1, Bevy 0.20.1, Lightyear 0.31, Avian 0.8, WebAssembly/WebGL 2, glTF (GLB), Bevy UI, Kira |
-| Deploy | CT Linux com systemd, Gitea Actions (runner `toph`), GitHub Actions (CI), Cloudflare Tunnel |
+| Deploy | [Season Cloud](.claude/docs/deploy.md), systemd e GitHub Actions |
 | Administração | scripts Bash, CLI `toph-api admin`, Docker para o SurrealDB local |
 
 ## Arquitetura

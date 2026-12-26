@@ -4,11 +4,24 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      production:
+        description: Publish the approved main commit to Season Cloud
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
+  infra:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck infra/season/*.sh
+      - run: python3 -m unittest discover -s infra/season -v
+
   rust:
     name: Rust backend
     runs-on: ubuntu-24.04
@@ -28,6 +41,16 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      - run: cargo build --release --locked -p toph-api -p toph-game -p toph-download
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend
+          path: |
+            target/release/toph-api
+            target/release/toph-game
+            target/release/toph-download
+          if-no-files-found: error
+          retention-days: 1
 
   portal:
     name: Portal Rust
@@ -48,6 +71,12 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       - run: cargo build --release --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portal
+          path: apps/portal/target/release/toph-portal
+          if-no-files-found: error
+          retention-days: 1
 
   game:
     name: Game Bevy WASM
@@ -76,6 +105,7 @@ jobs:
       - run: cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings
       - run: cargo test -p toph-game-core --locked
       - run: bash ../build-web.sh
+      - run: bash ../../launcher/build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: toph-game-web
@@ -84,7 +114,56 @@ jobs:
 
   validate:
     name: validate
-    needs: [rust, portal, game]
+    needs: [infra, rust, portal, game]
     runs-on: ubuntu-24.04
     steps:
-      - run: echo "CI verde para deploy"
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: backend
+          path: bundle/bin
+      - uses: actions/download-artifact@v4
+        with:
+          name: portal
+          path: bundle/bin
+      - uses: actions/download-artifact@v4
+        with:
+          name: toph-game-web
+          path: apps/portal/public/game
+      - run: bash infra/season/package.sh
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.production
+        with:
+          name: release-${{ github.sha }}
+          path: release.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: validate
+    if: >-
+      github.repository == 'ferforastieri/toph' &&
+      github.event_name == 'workflow_dispatch' && inputs.production &&
+      github.ref == 'refs/heads/main' && vars.SEASON_APPROVED_SHA == github.sha
+    environment: season-production
+    runs-on: ${{ vars.SEASON_RUNNER || 'season-egress' }}
+    timeout-minutes: 15
+    concurrency:
+      group: season-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-${{ github.sha }}
+      - name: Prepare external WebTransport probe
+        run: |
+          python3 -m venv "$RUNNER_TEMP/probe"
+          "$RUNNER_TEMP/probe/bin/pip" install playwright==1.60.0
+          "$RUNNER_TEMP/probe/bin/playwright" install chromium --only-shell
+      - name: Activate and verify release
+        env:
+          VPS_IP: ${{ vars.SEASON_IPV4 }}
+          SSH_KEY: ${{ secrets.SEASON_SSH_KEY }}
+          HOST_KEY: ${{ secrets.SEASON_KNOWN_HOSTS }}
+        run: bash infra/season/deploy.sh

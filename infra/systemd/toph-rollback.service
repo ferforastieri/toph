@@ -1,0 +1,7 @@
+[Unit]
+Description=Recover an unconfirmed Toph deployment
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/toph/receive.py expire
+TimeoutStartSec=8min

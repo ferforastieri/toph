@@ -1,14 +1,15 @@
 [Unit]
 Description=Toph portal (Rust Leptos SSR)
+ConditionPathExists=/opt/toph/bin
 After=network-online.target toph-api.service
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=toph
-Group=toph
+User=toph-web
+Group=toph-web
 WorkingDirectory=/opt/toph
-EnvironmentFile=/etc/toph/toph.env
+EnvironmentFile=/etc/toph/web.env
 Environment=TOPH_BIND_ADDR=127.0.0.1:3000
 Environment=TOPH_PORTAL_PUBLIC_DIR=/opt/toph/portal/public
 ExecStart=/opt/toph/bin/toph-portal
