@@ -5,6 +5,7 @@ use super::*;
 pub struct FrameBudget {
     elapsed: f32,
     frames: u32,
+    longest: f32,
     steps: u32,
 }
 
@@ -16,14 +17,17 @@ impl FrameBudget {
     }
 
     pub fn measure(&mut self, dt: f32, physical: UVec2, quality: Quality) -> UVec2 {
-        // A suspended tab contributes at most one slow sample. Sustained sub-1 FPS
-        // must still lower the cost, even if no frame is faster than a second.
+        // Ignore the longest sample in each window so a single tab suspension
+        // does not lower detail. Repeated stalls still count at sub-1 FPS.
         if dt.is_finite() && dt > 0. {
-            self.elapsed += dt.min(1.);
+            let sample = dt.min(1.);
+            self.longest = self.longest.max(sample);
+            self.elapsed += sample;
             self.frames += 1;
         }
-        if self.elapsed >= 2. {
-            let fps = self.frames as f32 / self.elapsed;
+        let active = self.elapsed - self.longest;
+        if active >= 2. {
+            let fps = (self.frames - 1) as f32 / active;
             if fps < 45. {
                 let step = if fps < 15. { 2 } else { 1 };
                 self.steps = (self.steps + step).min(Self::MAX_STEPS);
@@ -31,6 +35,7 @@ impl FrameBudget {
                 self.steps = self.steps.saturating_sub(1);
             }
             self.elapsed = 0.;
+            self.longest = 0.;
             self.frames = 0;
         }
         let max_pixels: f32 = match quality {
@@ -54,7 +59,7 @@ mod tests {
         let mut budget = FrameBudget::default();
         let size = UVec2::new(1280, 720);
         assert_eq!(budget.measure(60., size, Quality::Medium), size);
-        for _ in 0..64 {
+        for _ in 0..180 {
             assert_eq!(budget.measure(1. / 60., size, Quality::Medium), size);
         }
     }
