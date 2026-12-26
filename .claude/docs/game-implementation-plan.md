@@ -1,6 +1,13 @@
 # Plano de implementação do novo jogo Toph (Bevy + Lightyear)
 
-Atualizado em: 2026-12-25
+Atualizado em 26/12/2026
+
+**Como ler este plano.** As fases descrevem metas. Consulte o [estado de
+Solmar](../../README.md#estado-de-solmar) e [o que falta](../../README.md#o-que-falta)
+para distinguir entregas da [#40](https://github.com/ferforastieri/toph/issues/40)
+de trabalho futuro. A entrada e a reconexão públicas por HTTP/3 sobre UDP
+precisam ser validadas antes do merge.
+
 Escopo: engenharia do jogo em Bevy, servidor de jogo em tempo real e pipeline
 de assets. A produção de arte com GPU (TRELLIS.2, ComfyUI, render em lote e
 assets finais) fica para uma etapa separada, feita pelo Fernando no PC dele.
@@ -24,10 +31,11 @@ reescrever código.
 
 ## Stack consolidada de longo prazo
 
-Versões travadas no `Cargo.lock` de cada workspace. Todas as licenças são
-permissivas (MIT e/ou Apache-2.0), sem dependência de runtime paga.
+Confira as dependências atuais nos arquivos `Cargo.lock` de cada workspace.
+As ferramentas de arte e as funcionalidades planejadas não são pré-requisitos
+do build atual. Registre a licença de cada recurso antes da distribuição.
 
-| Camada | Tecnologia | Versão travada | Papel |
+| Camada | Tecnologia | Versão de referência | Papel ou objetivo |
 |---|---|---|---|
 | Linguagem | Rust | 1.100.1, edition 2024 | cliente, backend e portal na mesma linguagem |
 | Motor do jogo | Bevy | 0.20.1 | render, ECS, UI, animação, áudio, input e assets |
@@ -36,7 +44,7 @@ permissivas (MIT e/ou Apache-2.0), sem dependência de runtime paga.
 | UI do jogo | Bevy UI | 0.20.1 | HUD, menus, inventário, mapa, configurações e toque |
 | Animação | Bevy `AnimationGraph` | 0.20.1 | blend, máscaras, crossfade e eventos de animação |
 | Áudio | `bevy_kira_audio` + Kira | 0.27.1 + 0.12 | música, camadas, efeitos e volumes |
-| Input | Bevy input + `leafwing-input-manager` | 0.20.1 + 0.22 | teclado, mouse, toque, gamepad e remapeamento |
+| Input | Bevy input | 0.20.1 | teclado, mouse, toque e gamepad. Remapeamento planejado |
 | Portal | Leptos SSR + Axum | 0.8 + 0.8 | login, cadastro, conta, personagens, admin e download |
 | API | Axum + Tokio + SurrealDB | 0.8.9 + 1.54 + 4.1.1 | contas, tickets, reinos, balanceamento, notícias e administração |
 | Servidor de jogo | Bevy headless + Lightyear | 0.20.1 + 0.31.0 | tick fixo de 60 Hz, estado autoritativo, mesmo SurrealDB |
@@ -89,19 +97,17 @@ runtime do jogo.
   ComfyUI MCP e TRELLIS.2 local para modelagem, concept e geração 3D. O
   servidor atual não tem GPU nem Blender.
 - **Infraestrutura**: Cloudflare para DNS/túnel atual do portal. O túnel não
-  suporta WebTransport; WebSocket é o transporte validado agora.
+  suporta WebTransport; a rota UDP do jogo precisa de validação pública.
 
 ## Backend único
 
-**Não existe segundo backend nem segundo banco.** O Toph tem um único backend
-Rust no workspace `backend/` e um único SurrealDB (namespace `toph`, database
-`toph`), acessado por `toph-persistence`.
-
-O que muda é só o **servidor de jogo em tempo real** (`services/game`): deixa
-de ser Axum + WebSocket JSON a 20 Hz e passa a ser Bevy headless + Lightyear a
-60 Hz, dentro do mesmo workspace, usando o mesmo banco, a mesma chave de
-ticket, as mesmas contas, personagens, progressão e reinos. Várias instâncias
-de região continuam sendo o mesmo backend.
+O workspace Cargo da raiz reúne `backend/` e `shared/`.
+A API e o jogo usam o mesmo SurrealDB por meio de `toph-persistence`.
+A API emite o ingresso do personagem para o reino escolhido pelo portal.
+O jogo valida o ingresso, reserva o personagem e controla a simulação.
+A [distribuição atual](../../infra/README.md#distribuição-de-reinos-e-recuperação)
+atribui cada reino inteiro a um processo. A divisão dinâmica de uma região
+ativa ainda está pendente.
 
 ```mermaid
 flowchart LR
@@ -109,22 +115,15 @@ flowchart LR
   U --> C[Cliente do jogo<br/>Bevy WASM ou nativo]
   P --> A[API Axum<br/>contas, personagens, tickets, reinos, admin]
   A --> D[(SurrealDB único)]
-  C -- ticket de uso único --> A
-  C -- Lightyear/WebSocket<br/>WebTransport depois --> G[Servidor de jogo<br/>Bevy headless + Lightyear 60 Hz]
+  P -- ingresso de uso único e endereço do reino --> C
+  C -- Lightyear/WebTransport --> G[Servidor de jogo<br/>Bevy headless + Lightyear 60 Hz]
   G --> S[Simulação compartilhada<br/>toph-simulation]
   G --> D
 ```
 
-| Componente | Hoje | No novo jogo |
-|---|---|---|
-| `services/api` | HTTP Axum; contas, sessões, personagens, tickets, reinos, balanceamento, notícias, admin | fica; ajusta apenas o necessário para endpoint/descoberta do novo transporte |
-| `services/game` | Axum + WebSocket JSON em `/ws`, 20 Hz | Bevy headless + Lightyear, mínimo 60 Hz, binário; mesmo ticket HS256 de uso único e `ticket_use` |
-| `crates/simulation` | Movimento/colisão 2D de Solmar com `layout.txt`/`world.txt` antigos | base compartilhada entre servidor e cliente, com novo formato de mundo, colisão, movimento e regras determinísticas |
-| `crates/persistence` | contas, personagens, posições, snapshots, progresso | mesmo banco e tabelas; novas tabelas/campos só quando o jogo exigir |
-| `services/download` | releases no R2 com Range e token curto | fica; também entrega pacotes de assets do jogo no R2/CDN depois |
-| `apps/portal` | portal Leptos + API | fica; página do jogo só entrega ticket, endpoint e canvas |
-| `apps/game/client` | cliente Bevy antigo com Solmar e HUD HTML | workspace modular novo, sem assets antigos, com HUD e menus em Bevy UI |
-| `apps/portal/public` | branding, classes, HUD, landing, ícones do site | fica; não é apagado junto com o jogo |
+O [mapa de dependências](architecture.md) descreve os módulos atuais. O
+[guia de contratos](api-contracts.md) diferencia as rotas HTTP da API das
+mensagens binárias do jogo.
 
 Regras que não mudam:
 
@@ -132,11 +131,11 @@ Regras que não mudam:
 - Não duplicar autenticação: o servidor de jogo só aceita ticket HS256 emitido
   pela API, de uso único, consumido em `ticket_use`.
 - O cliente nunca é autoridade de posição, dano ou recompensa.
-- Nada de WebSocket JSON a 20 Hz como caminho principal.
+- O jogo usa exclusivamente WebTransport. O protocolo interno do banco é independente.
 
 ## Arquitetura
 
-### Simulação compartilhada (`backend/crates/simulation`)
+### Simulação compartilhada (`shared/simulation`)
 
 - `WorldMap` carrega os dados da região (novo formato em JSON versionado) e
   resolve colisão: raio do mundo, praça, obstáculos, água e props sólidos.
@@ -150,8 +149,7 @@ Regras que não mudam:
 ### Servidor de jogo (`backend/services/game`)
 
 - Binário Bevy headless + Lightyear com `ServerPlugins`, tick fixo de 60 Hz.
-- WebSocket em `TOPH_BIND_ADDR` (8081) como transporte inicial; endpoints
-  HTTP `/health/live` e `/health/ready` continuam respondendo na mesma porta.
+- WebTransport em `GAME_TRANSPORT_ADDR` e saúde em `TOPH_BIND_ADDR` (8081).
 - Autenticação em duas etapas: conexão Lightyear aberta e mensagem
   `AuthRequest { ticket, character_id }`; o servidor valida assinatura HS256,
   servidor/reino, manutenção, posse do personagem, consome o ticket uma única
@@ -161,28 +159,17 @@ Regras que não mudam:
 - Movimento e estado do jogador replicados com Lightyear: entidade do jogador
   controlada pelo cliente, predita localmente e interpolada para os demais.
 - Simulação em `FixedUpdate` a 60 Hz; persistência em lote fora do tick
-  crítico no mesmo SurrealDB, com a mesma chave `realm:character_id` e o mesmo
-  `world_id`.
+  crítico no mesmo SurrealDB. O progresso acompanha o personagem e a
+  posição fica vinculada ao reino e ao mundo.
 - Interesse por distância para jogadores e entidades próximas; métricas de
   tick, conexão e persistência no log.
 
 ### Cliente do jogo (`apps/game/client`)
 
-Workspace modular, sem concentrar tudo em um crate:
-
-- `game-core`: componentes de protocolo, componentes compartilhados e regras
-  puras.
-- `game-net`: plugins Lightyear, conexão WebSocket, predição, reconciliação,
-  interpolação e telemetria de rede.
-- `game-world`: cena da região, chunks, terreno, colisão visual, câmera e
-  iluminação.
-- `game-render`: materiais, shaders WESL/WGSL, LOD, partículas e pós-processo.
-- `game-character`: personagem, rig, máquina de animação, equipamentos
-  visíveis, criaturas e eventos de animação.
-- `game-ui`: HUD, menus, configurações, inventário, mapa e controles de toque
-  em Bevy UI.
-- `game-audio`: música, ambiente, efeitos e volumes com Kira.
-- `game-assets`: catálogo, manifestos, validação, pacotes e streaming.
+Os oito módulos atuais estão descritos na [estrutura do cliente](../../apps/game/README.md#estrutura).
+A simulação e o protocolo ficam em `shared/`. O cliente já ajusta resolução e
+detalhe do cenário. Equipamentos visíveis, animação avançada e distribuição de
+pacotes por região fazem parte das próximas fases.
 
 O cliente lê `window.__TOPH_BOOT__` (endpoint, ticket, personagem, servidor,
 locale e URL de saída), conecta no servidor de jogo, autentica e só então
@@ -209,16 +196,16 @@ Distância física, rota até o servidor e qualidade da rede continuam contando.
 O endpoint atual `toph.fer.tec.br` passa pelo Cloudflare Tunnel
 (`cloudflared-toph`), que não suporta WebTransport.
 
-- **Agora:** Lightyear sobre WebSocket no endpoint `/ws` já roteado para a
-  porta 8081, a 60 Hz.
-- **WebTransport:** o cliente e o servidor ficam com o código de transporte
-  pronto para ligar quando existir porta UDP/HTTP3 pública direta ou um
-  VPS/relay stateless. Decisão de infraestrutura pendente com o Sérgio.
-- **Nativo:** UDP direto depois, reutilizando a mesma camada de protocolo.
+- A [#40](https://github.com/ferforastieri/toph/issues/40) adota WebTransport exclusivo, sem fallback. Configurar o endpoint
+  HTTPS e testar HTTP/3 com certificado válido e UDP antes do merge da migração.
+  A hospedagem pública ainda precisa ser definida.
+- O transporte interno do SurrealDB é independente dessa escolha.
 
 ## Assets e animação
 
-Pipeline desde o início, separado da arte de produção:
+O [empacotador atual](../../apps/game/package-region.py) valida o conjunto de
+arquivos e créditos de Solmar e gera `region.json`. O fluxo de produção a
+seguir ainda precisa ser concluído e validado com a arte final.
 
 1. **Fonte:** Blender LTS exporta GLB com malha, rig, animações nomeadas,
    materiais PBR e LODs. Texturas em KTX2; áudio em OGG Vorbis (música e
@@ -235,7 +222,7 @@ Pipeline desde o início, separado da arte de produção:
 5. **Animação:** `AnimationGraph` do Bevy com máquina de estados do
    personagem (parado, andar, correr, ataque, habilidade, dano, morte,
    coletar, beber), root motion, IK de pés/olhar e LOD de animação.
-6. **Assets de teste atuais:** personagem `Knight.glb` do KayKit Adventurers
+6. **Assets de teste atuais:** personagem `knight.glb` do KayKit Adventurers
    (CC0, Kay Lousberg), com licença registrada no repositório. É stand-in
    temporário pelo pipeline real, não a meta visual final.
 
@@ -248,7 +235,7 @@ Pipeline desde o início, separado da arte de produção:
   publicar.
 - Trocar asset de teste por asset final não pode exigir reescrever código.
 
-## Primeiro marco de produção
+## Critérios do primeiro marco de produção
 
 - **Mundo:** região piloto `Solmar` nova, com dados próprios, colisão, chunks,
   câmera orbital e primeira pessoa, iluminação, água e vegetação com os assets
@@ -263,7 +250,7 @@ Pipeline desde o início, separado da arte de produção:
   qualidade, além de controles de toque.
 - **Multiplayer real:** dois clientes (navegador ou nativo + navegador) se
   veem e se movem a 60 Hz com predição/reconciliação, servidor autoritativo,
-  teste com latência e perda simuladas e fallback WebSocket funcionando.
+  teste com perda e latência simuladas sobre WebTransport exclusivo.
 - **Áudio:** música ambiente, efeitos de combate/coleta e volumes nas
   configurações.
 - **Qualidade:** builds WASM e nativa verdes, testes de protocolo/simulação,
@@ -275,7 +262,7 @@ Pipeline desde o início, separado da arte de produção:
 
 ## Fases
 
-### Fase 0: fundação e limpeza do legado
+### Fase 0: fundação e limpeza do legado (histórico)
 
 - Remover todos os assets antigos do jogo (`apps/game/art`,
   `apps/game/client/assets`, `apps/game/client/atlas`), o cliente Bevy antigo e
@@ -292,14 +279,13 @@ Pipeline desde o início, separado da arte de produção:
 
 - `services/game` vira Bevy headless + Lightyear, mantendo ticket HS256,
   `ticket_use`, reino e o mesmo SurrealDB; health endpoints preservados.
-- Cliente novo modular com Lightyear: conexão WebSocket, entrada por tick,
+- Cliente novo modular com Lightyear: conexão WebTransport, entrada por tick,
   predição/reconciliação/rollback, interpolação, entrada redundante e canais
   confiáveis/não confiáveis.
 - Testes de integração com dois clientes headless, latência/perda simuladas e
   rejeição de ticket reutilizado/inválido.
 - Aceite: dois clientes se movem a 60 Hz com correção suave; servidor é a
-  autoridade; posição/progresso persistem no mesmo banco; fallback WebSocket
-  funciona no navegador.
+  autoridade; posição/progresso persistem no mesmo banco; o navegador usa somente WebTransport.
 
 ### Fase 2: primeiro marco de produção
 
@@ -322,31 +308,29 @@ Pipeline desde o início, separado da arte de produção:
 - Integração dos assets de produção gerados no PC do Fernando sem mudança de
   código; medições reais em navegador e celular.
 - Metas a validar (não garantidas antes de medir): pacote núcleo ≤ 50 MB,
-  30 FPS em celular de entrada, 60 FPS em PC intermediário, sem travamentos em
-  sessão longa.
+  30 FPS em celular de entrada, 60 FPS em celular e PC intermediários,
+  120 FPS ou mais em PC potente e estabilidade em sessões longas.
 
 ### Fase 4: conteúdo e escala
 
 - Novas regiões, classes, criaturas e montarias pelo mesmo pipeline.
 - Múltiplas instâncias do servidor de jogo, gateway stateless se necessário,
   observabilidade, limites de taxa e proteção contra abuso.
-- Conteúdo posterior: PvP, guildas, territórios, loja, trocas, crafting,
-  missões e montarias. Nada disso bloqueia o primeiro marco.
+- A #40 antecipa PvP, clãs, grupos, mercado, trocas, montaria e voo na região piloto. As regras de teste estão em [game-design.md](game-design.md).
 
 ## Fora do escopo desta fase
 
 - Geração de assets por GPU e arte final no PC do Fernando.
 - Recriar as 15 cidades antigas, o atlas de 69 MB, shaders Godot ou UI Godot.
-- PvP, guildas, guerras, territórios, loja, trocas, crafting, montarias e
-  missões no primeiro marco.
-- App nativo Windows/Linux/Steam, Android/iOS e launcher próprio antes de o
-  cliente web estar sólido.
+- Guerras, territórios, loja, crafting e missões no primeiro marco.
+- App nativo Windows/Linux/Steam, Android/iOS antes de o cliente web
+  estar sólido. O launcher Windows atual abre o portal no navegador.
 
 ## Riscos e mitigação
 
 | Risco | Mitigação |
 |---|---|
-| WebTransport não passa pelo Cloudflare Tunnel atual | WebSocket mantém 60 Hz; decidir cedo UDP direto ou VPS/relay |
+| WebTransport não passa pelo Cloudflare Tunnel atual | Validar UDP direto ou relay antes de migrar |
 | Acoplamento à API da Lightyear (projeto menor que Bevy) | Isolar em `game-net` e protocolo; travar versão; atualizar com Bevy de forma planejada |
 | Arte final depende da GPU/PC do Fernando | Engenharia usa assets de teste pelo pipeline real; troca não mexe no código |
 | Licenças de asset/IA (TRELLIS.2, Mixamo, Mesh2Motion) | Registrar origem e licença de cada asset; conferir `nvdiffrast` antes de publicar |
@@ -376,7 +360,7 @@ Pipeline desde o início, separado da arte de produção:
    no padrão Conventional Commits com a chave da task; PR em PT-BR.
 3. Não adicione dependência nova sem checar versão compatível com Bevy 0.20,
    licença permissiva e necessidade real; registre a decisão aqui.
-4. Não crie second backend, segundo banco, segundo cadastro ou scaffold.
+4. Não crie segundo backend, segundo banco, segundo cadastro ou scaffold.
 5. Remova o que deixou de ser usado na mesma task; não deixe asset antigo,
    código morto ou referência quebrada em Docker, CI ou docs.
 6. Toda entrega precisa de testes reais, build verde, pipeline reproduzida e

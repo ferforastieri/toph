@@ -1,3 +1,4 @@
+mod resolution;
 use bevy::prelude::*;
 use toph_game_core::theme;
 use toph_game_core::{GameSettings, Quality, WATER_LEVEL};
@@ -21,14 +22,17 @@ pub struct GameRenderPlugin;
 
 impl Plugin for GameRenderPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
-            Startup,
-            (setup_environment, spawn_water, spawn_motes).chain(),
-        )
-        .add_systems(
-            Update,
-            (animate_motes, animate_water, apply_quality).chain(),
-        );
+        app.init_resource::<toph_game_core::FrameBudget>()
+            .add_systems(Startup, resolution::setup)
+            .add_systems(Update, resolution::adapt)
+            .add_systems(
+                Startup,
+                (setup_environment, spawn_water, spawn_motes).chain(),
+            )
+            .add_systems(
+                Update,
+                (animate_motes, animate_water, apply_quality).chain(),
+            );
     }
 }
 

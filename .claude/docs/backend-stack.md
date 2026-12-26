@@ -1,15 +1,16 @@
 # Stack do backend
 
-Versões declaradas em `backend/Cargo.toml` e travadas em `backend/Cargo.lock`.
+Versões declaradas em `Cargo.toml` e travadas em `Cargo.lock`.
 
 | Componente | Versão | Papel |
 |---|---|---|
 | Rust | 1.100.1 (toolchain do CI) | linguagem e edição 2024 |
 | Tokio | 1.54.2 (`full`) | runtime assíncrono, rede e tarefas de fundo |
-| Axum | 0.8.9 (`ws`, `macros`) | API HTTP, proxy WebSocket e health do jogo |
+| Axum | 0.8.9 (`macros`) | API HTTP e health do jogo |
 | SurrealDB | 4.1.1 (`protocol-ws`, `protocol-http`, `rustls`) | persistência única |
 | Bevy | 0.20.1 (`std`, `bevy_curve`, `bevy_state`) | ECS do servidor de jogo headless e tipos compartilhados |
-| Lightyear | 0.31.0 (`server`, `client`, `replication`, `prediction`, `interpolation`, `raw_connection`, `websocket`) | rede autoritativa a 60 Hz, ticket e replicação |
+| Lightyear | 0.31.0 (`server`, `client`, `replication`, `prediction`, `interpolation`, `raw_connection`, `webtransport`) | rede autoritativa a 60 Hz, ticket e replicação |
+| Avian 3D | 0.8 (`3d`, `parry-f32`) | colisão compartilhada entre a simulação e o cliente |
 | postcard | 1.x | serialização binária do protocolo de jogo |
 | Serde / serde_json | 1.x | contratos JSON `camelCase` |
 | jsonwebtoken | 12.0.0 (`rust_crypto`) | tickets HS256 de jogo e download |
@@ -24,7 +25,7 @@ Versões declaradas em `backend/Cargo.toml` e travadas em `backend/Cargo.lock`.
 - **SurrealDB como banco único, de coordenação e de memória da IA.** Não há
   PostgreSQL nem Redis.
 - **Bevy headless + Lightyear no servidor de jogo.** O tick fixo de 60 Hz roda
-  na thread principal do app Bevy; o runtime Tokio cuida do HTTP health/proxy,
+  na thread principal do app Bevy; o runtime Tokio cuida do HTTP de saúde,
   da autenticação assíncrona no SurrealDB e do worker de persistência.
 - **Simulação compartilhada sem Rayon.** `toph-simulation` é determinística e
   compila para WASM; o cliente prediz o movimento com a mesma colisão do

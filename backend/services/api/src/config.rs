@@ -22,7 +22,7 @@ impl Default for GameServerConfig {
             id: "toph-alpha".into(),
             name: "Toph Alpha".into(),
             region: "BR".into(),
-            login_endpoint: "ws://localhost:8081/ws".into(),
+            login_endpoint: "https://127.0.0.1:4433".into(),
             available: true,
             maintenance_message: None,
         }
@@ -40,6 +40,7 @@ pub struct Config {
     pub turnstile_verify_url: Option<String>,
     pub release_channel_url: Option<String>,
     pub game_server: GameServerConfig,
+    pub routes: toph_protocol::play::RealmRoutes,
     pub rate_limit_per_minute: u32,
     pub allowed_origins: Vec<String>,
 }
@@ -73,6 +74,10 @@ impl Config {
 
         let config = Self {
             bind_addr: env_or("TOPH_BIND_ADDR", "0.0.0.0:8080"),
+            routes: toph_protocol::play::RealmRoutes::parse(
+                &env_or("GAME_REALM_ROUTES", ""),
+                environment.eq_ignore_ascii_case("production"),
+            )?,
             environment,
             surreal,
             game_ticket_signing_key,
@@ -84,7 +89,7 @@ impl Config {
                 id: env_or("GAME_SERVER_ID", "toph-alpha"),
                 name: env_or("GAME_SERVER_NAME", "Toph Alpha"),
                 region: env_or("GAME_SERVER_REGION", "BR"),
-                login_endpoint: env_or("GAME_SERVER_LOGIN_ENDPOINT", "ws://localhost:8081/ws"),
+                login_endpoint: env_or("GAME_SERVER_LOGIN_ENDPOINT", "https://127.0.0.1:4433"),
                 available: env_or("GAME_SERVER_AVAILABLE", "true").eq_ignore_ascii_case("true"),
                 maintenance_message: env_opt("GAME_SERVER_MAINTENANCE_MESSAGE"),
             },
@@ -106,6 +111,7 @@ impl Config {
             turnstile_verify_url: None,
             release_channel_url: None,
             game_server: GameServerConfig::default(),
+            routes: Default::default(),
             rate_limit_per_minute: 10_000,
             allowed_origins: vec!["https://toph.vira.ia.br".into()],
         }
@@ -137,20 +143,17 @@ impl Config {
             {
                 return Err("TURNSTILE_SECRET_KEY is required in production".into());
             }
-            if self.game_server.login_endpoint.starts_with("ws://")
-                && !self.is_local_endpoint(&self.game_server.login_endpoint)
-            {
-                return Err("GAME_SERVER_LOGIN_ENDPOINT must use wss:// in production".into());
-            }
+        }
+        if !toph_protocol::play::valid_endpoint(
+            &self.game_server.login_endpoint,
+            self.is_production(),
+        ) {
+            return Err("GAME_SERVER_LOGIN_ENDPOINT must be an HTTPS WebTransport URL".into());
         }
         decode_download_key(&self.download_signing_key_base64).map_err(|_| {
             "DOWNLOAD_AUTHORIZATION_SIGNING_KEY must be base64 for 32 bytes".to_string()
         })?;
         Ok(())
-    }
-
-    fn is_local_endpoint(&self, value: &str) -> bool {
-        value.starts_with("ws://localhost") || value.starts_with("ws://127.0.0.1")
     }
 }
 

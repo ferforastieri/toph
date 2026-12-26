@@ -22,7 +22,6 @@ default-members = ["."]
 bevy = { version = "0.20.1", default-features = false, features = [
     "std",
     "multi_threaded",
-    "webgl2",
     "x11",
     "bevy_winit",
     "default_app",
@@ -44,12 +43,12 @@ lightyear = { version = "0.31.0", default-features = false, features = [
     "interpolation",
     "input_native",
     "raw_connection",
-    "websocket",
+    "webtransport",
 ] }
-serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-toph-simulation = { path = "../../../backend/crates/simulation" }
-toph-game-protocol = { path = "../../../backend/crates/game-protocol" }
+toph-protocol = { path = "../../../shared/api-contracts" }
+toph-simulation = { path = "../../../shared/simulation" }
+toph-game-protocol = { path = "../../../shared/game-protocol" }
 toph-game-core = { path = "crates/game-core" }
 toph-game-assets = { path = "crates/game-assets" }
 toph-game-net = { path = "crates/game-net" }
@@ -58,6 +57,11 @@ toph-game-world = { path = "crates/game-world" }
 toph-game-character = { path = "crates/game-character" }
 toph-game-ui = { path = "crates/game-ui" }
 toph-game-audio = { path = "crates/game-audio" }
+
+[features]
+default = ["webgl2"]
+webgl2 = ["bevy/webgl2"]
+webgpu = ["bevy/webgpu"]
 
 [dependencies]
 bevy.workspace = true
@@ -78,6 +82,7 @@ panic = "abort"
 strip = true
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
+bevy = { workspace = true, features = ["bevy_gilrs"] }
 wasm-bindgen = "=0.2.130"
 js-sys = "=0.3.107"
 web-sys = "=0.3.107"

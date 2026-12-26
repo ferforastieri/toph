@@ -12,8 +12,9 @@
 <canvas id="toph-game"></canvas>
 <script>
 window.__TOPH_BOOT__ = {
-  endpoint: new URLSearchParams(location.search).get("endpoint") || "ws://127.0.0.1:8081/ws",
-  ticket: new URLSearchParams(location.search).get("ticket") || "",
+  endpoint: new URLSearchParams(location.search).get("endpoint") || "https://127.0.0.1:4433",
+  certificateDigest: new URLSearchParams(location.hash.slice(1)).get("digest") || "",
+  ticket: new URLSearchParams(location.hash.slice(1)).get("ticket") || "",
   character: {
     id: new URLSearchParams(location.search).get("character") || "local",
     name: "Viajante",

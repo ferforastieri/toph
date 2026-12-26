@@ -74,7 +74,7 @@ impl AccountRecord {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, SurrealValue)]
+#[derive(Debug, Clone, PartialEq, SurrealValue, serde::Serialize, serde::Deserialize)]
 pub struct Progress {
     pub level: i64,
     pub hp_percent: i64,
@@ -155,12 +155,13 @@ pub struct WorldSnapshotRecord {
     pub updated_at: String,
 }
 
-#[derive(Debug, Clone, SurrealValue)]
+#[derive(Debug, Clone, SurrealValue, serde::Serialize, serde::Deserialize)]
 pub struct CharacterPositionRecord {
     pub character_id: String,
     pub world_id: String,
     pub x: f64,
     pub y: f64,
+    pub altitude: f64,
     pub updated_at: String,
 }
 
@@ -189,4 +190,14 @@ pub enum CharacterCreateOutcome {
     Created,
     SlotsFull,
     NameUnavailable,
+}
+
+#[derive(Debug, Clone, SurrealValue, serde::Serialize, serde::Deserialize)]
+pub struct PlayerCheckpoint {
+    pub sequence: i64,
+    pub lease: String,
+    pub logout: bool,
+    pub actor: String,
+    pub progress: Progress,
+    pub location: CharacterPositionRecord,
 }

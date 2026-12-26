@@ -1,0 +1,19 @@
+# Local sources relative to client/assets. Keep editable artwork out of the web bundle.
+region = "solmar"
+max_download_bytes = 50000000
+
+[[groups]]
+license = "LICENSES/KayKit-Adventurers-CC0.txt"
+files = ["characters/knight.glb"]
+
+[[groups]]
+license = "LICENSES/DejaVu.txt"
+files = ["fonts/DejaVuSans.ttf", "fonts/DejaVuSerif.ttf", "fonts/DejaVuSerif-Bold.ttf"]
+
+[[groups]]
+license = "LICENSES/generated-audio-CC0.txt"
+files = [
+    "audio/ambient_solmar.wav", "audio/error.wav", "audio/heal.wav",
+    "audio/hit.wav", "audio/levelup.wav", "audio/pickup.wav",
+    "audio/swing.wav", "audio/ui_click.wav"
+]
