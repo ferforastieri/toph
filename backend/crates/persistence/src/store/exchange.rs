@@ -133,6 +133,21 @@ impl Store {
 mod tests {
     use super::*;
 
+    // These tests have no game loop to renew the 15-second lease. Keep the
+    // fixture active on slow runners and expire it explicitly when needed.
+    async fn claim_session(store: &Store, account: i64, actor: &str, worker: &str) {
+        assert!(
+            store
+                .claim_character(account, actor, "session", worker)
+                .await
+                .unwrap()
+        );
+        store.db
+            .query("UPDATE character SET game_until=time::now()+1h WHERE character_id=$actor AND game_lease='session'")
+            .bind(("actor", actor.to_owned()))
+            .await.unwrap().check().unwrap();
+    }
+
     fn order(kind: &str, nonce: &str) -> Order {
         static NEXT: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(1);
         Order {
@@ -157,18 +172,8 @@ mod tests {
         let store = Store::connect(&SurrealConfig::memory()).await.unwrap();
         store.apply_schema().await.unwrap();
         store.db.query("CREATE character SET character_id='a', account_id=1, normalized_name='anna'; CREATE character SET character_id='b',account_id=2, normalized_name='bella';").await.unwrap().check().unwrap();
-        assert!(
-            store
-                .claim_character(1, "a", "session", "east")
-                .await
-                .unwrap()
-        );
-        assert!(
-            store
-                .claim_character(2, "b", "session", "west")
-                .await
-                .unwrap()
-        );
+        claim_session(&store, 1, "a", "east").await;
+        claim_session(&store, 2, "b", "west").await;
         let mut state = Progress {
             level: 1,
             hp_percent: 100,
@@ -269,12 +274,7 @@ mod tests {
         assert_eq!(store.offers("b", "gold", 0).await.unwrap().len(), 1);
         store.db.query("CREATE character SET character_id='c',account_id=3,normalized_name='clara',clan='gold'").await.unwrap().check().unwrap();
         assert!(store.offers("c", "gold", 0).await.unwrap().is_empty());
-        assert!(
-            store
-                .claim_character(3, "c", "session", "west")
-                .await
-                .unwrap()
-        );
+        claim_session(&store, 3, "c", "west").await;
         let intercept = Order {
             offer: "private".into(),
             ..order("buy", "intercept")
@@ -322,12 +322,7 @@ mod tests {
                 .unwrap()
                 .check()
                 .unwrap();
-            assert!(
-                store
-                    .claim_character(n as i64, id, "session", id)
-                    .await
-                    .unwrap()
-            );
+            claim_session(&store, n as i64, id, id).await;
         }
         let state = Progress {
             level: 1,
@@ -358,7 +353,20 @@ mod tests {
         );
         assert_eq!(store.wallet("a").await.unwrap().earned, 10);
         assert_eq!(store.prices(0, 1000).await.unwrap(), vec![10]);
-        store.release_character("a", "session").await.unwrap();
+        store
+            .db
+            .query("UPDATE character SET game_until=time::now() WHERE character_id='a'")
+            .await
+            .unwrap()
+            .check()
+            .unwrap();
+        assert!(matches!(
+            store
+                .exchange("a", state.clone(), order("collect", "expired"), None)
+                .await,
+            Err(StoreError::NotFound)
+        ));
+        assert_eq!(store.wallet("a").await.unwrap().earned, 10);
         assert!(
             store
                 .claim_character(0, "a", "replacement", "new")
@@ -387,11 +395,7 @@ mod tests {
                 .unwrap()
                 .check()
                 .unwrap();
-            assert!(
-                db.claim_character(n as i64, id, "session", id)
-                    .await
-                    .unwrap()
-            );
+            claim_session(&db, n as i64, id, id).await;
         }
         let run = |actor: &'static str, kind: &str, target: &str| {
             let state = Progress {
