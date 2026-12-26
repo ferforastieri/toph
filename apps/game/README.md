@@ -109,6 +109,7 @@ Para isolar o custo da simulação do custo dos clientes, rode na raiz
 cargo test --locked -p toph-game --lib fixed_step_load -- --ignored --nocapture
 ```
 
+Com `TOPH_LOAD_REALMS` de 1 a 10, cada processo mede somente o número indicado de reinos.
 O teste executa 300 ciclos do `FixedUpdate` do servidor com 500 personagens em
 um reino e depois 5.000 em dez reinos no mesmo processo. Inclui movimento, voo,
 ataques, mudança de célula e geração de lotes de gravação. A confirmação dos lotes

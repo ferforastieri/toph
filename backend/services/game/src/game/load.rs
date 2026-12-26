@@ -8,8 +8,14 @@ use toph_persistence::SurrealConfig;
 #[test]
 #[ignore = "manual server simulation load test"]
 fn fixed_step_load() {
-    for realms in [1, 10] {
-        measure(realms, 500);
+    if let Ok(value) = std::env::var("TOPH_LOAD_REALMS") {
+        let count = value.parse().expect("TOPH_LOAD_REALMS must be an integer");
+        assert!((1..=10).contains(&count));
+        measure(count, 500);
+    } else {
+        for realms in [1, 10] {
+            measure(realms, 500);
+        }
     }
 }
 
@@ -91,7 +97,11 @@ fn measure(realms: usize, per_realm: usize) {
     }
     let mut times = Vec::new();
     let mut checkpoints = 0;
+    // Pace workers at the actual server rate, including catch-up after a late tick.
+    let epoch = Instant::now();
     for frame in 1..=300 {
+        let due = Duration::from_secs_f64(f64::from(frame - 1) / f64::from(TICK_HZ));
+        std::thread::sleep(due.saturating_sub(epoch.elapsed()));
         if frame % 60 == 0 {
             for mut input in world
                 .query::<&mut ActionState<PlayerInput>>()
@@ -118,13 +128,14 @@ fn measure(realms: usize, per_realm: usize) {
             .iter(world)
             .any(|p| p.altitude > 0.)
     );
+    let wall_ms = epoch.elapsed().as_millis();
     times.sort_unstable();
     let late = times
         .iter()
         .filter(|t| **t > 1_000_000 / u128::from(TICK_HZ))
         .count();
     println!(
-        "actors={count} realms={realms} steps=300 checkpoints={checkpoints} p50_us={} p95_us={} p99_us={} max_us={} late={late}",
+        "actors={count} realms={realms} steps=300 wall_ms={wall_ms} checkpoints={checkpoints} p50_us={} p95_us={} p99_us={} max_us={} late={late}",
         times[149], times[284], times[296], times[299]
     );
 }
