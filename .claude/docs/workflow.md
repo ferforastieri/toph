@@ -32,7 +32,7 @@ houver, o que fica fora de escopo.
 ## 2. Branch
 
 ```
-<tipo>/<assunto-curto>       ex.: feat/cla-do-jogo, fix/refresh-cookie, ci/deploy-ct
+<tipo>/<assunto-curto>       ex.: feat/cla-do-jogo, fix/refresh-cookie, ci/season-cloud-deploy
 ```
 
 `<tipo>` é o mesmo vocabulário do Conventional Commits (`feat`, `fix`, `ci`,
@@ -61,6 +61,6 @@ Quando houver chave de tarefa, use `<tipo>/<TASK-KEY>-<assunto>`.
 
 ## 5. Merge
 
-O `main` faz deploy automático: CI no GitHub e deploy pelo Gitea Actions no CT.
+A CI na `main` não publica. Siga o [fluxo autorizado](deploy.md#fluxo-de-deploy).
 Só entra no `main` o que pode ir para produção. Merge com CI verde e aprovação
 explícita do Fernando no chat (inclusive para agentes).

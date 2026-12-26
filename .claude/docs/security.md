@@ -2,8 +2,7 @@
 
 ## Segredos
 
-- Chaves, senhas e tokens ficam somente em `/etc/toph/toph.env` (root:toph,
-  modo 640) e nos secrets do GitHub/Gitea; nunca no repositório, em logs, em
+- Chaves, senhas e tokens ficam somente em `/etc/toph/` na VPS (originais privados de root) e no ambiente protegido do GitHub; nunca no repositório, em logs, em
   chat ou em variáveis públicas `NEXT_PUBLIC_*`/`TOPH_TURNSTILE_SITE_KEY` (exceto a site key pública do
   Turnstile).
 - Em produção, os serviços recusam:
@@ -44,18 +43,17 @@ seu próprio [diretório de recuperação](../../infra/README.md#distribuição-
 
 ## Superfície pública
 
-- O túnel Cloudflare atende os serviços HTTP locais. O jogo exige uma rota própria
-  de WebTransport com HTTP/3, UDP e certificado público. Validar a rota antes do merge.
+- Nginx atende HTTPS e substitui os cabeçalhos de IP. O jogo recebe WebTransport diretamente em UDP 4433. [Validar a conexão externa](deploy.md#fluxo-de-deploy) antes do merge.
 - O endpoint de saúde do jogo fica em `127.0.0.1:8081`.
 - SurrealDB fica preso a `127.0.0.1:8000`.
 - O painel administrativo exige conta `Administrator`; a criação de admin é só
-  por CLI no CT.
+  por CLI na VPS.
 - Auditoria de ações administrativas fica na tabela `audit`.
 
 ## Resposta a incidentes
 
 - Revogue sessões/refresh tokens e rotacione as chaves afetadas em
-  `/etc/toph/toph.env` e nos secrets dos remotes; reinicie as units.
+  `/etc/toph/toph.env` e no ambiente protegido. Gere os arquivos por serviço novamente antes de reiniciar.
 - Para credenciais R2, crie um novo token no Cloudflare e remova o antigo.
 - Nunca cole segredos em Issues, PRs ou conversas; use os arquivos seguros do
-  cofre/CT.
+  cofre ou da VPS.

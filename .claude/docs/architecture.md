@@ -12,7 +12,7 @@ A [issue 40](https://github.com/ferforastieri/toph/issues/40) acompanha as entre
 | Movimento, terreno e colisão | `shared/simulation` | Rodar os testes de simulação, predição local e autoridade do servidor com os mesmos dados |
 | Mensagens, canal e replicação | `shared/game-protocol` | Alterações binárias exigem atualizar servidor e cliente juntos, versionar as duas URLs em `view/play.js` e repetir o teste multiplayer |
 | Banco e auditoria | `backend/crates/persistence/src/store/`, um módulo por assunto | Validar o esquema, as consultas e a recuperação em ambiente isolado |
-| Serviços, pacote e inicialização | `infra/`, Dockerfiles nos serviços e no portal, workflows em `.github/` e `.gitea/` | Usar a raiz como contexto de build e validar também os caminhos de rollback |
+| Serviços, pacote e inicialização | `infra/`, Dockerfiles nos serviços e no portal, workflow em `.github/` | Usar a raiz como contexto de build e validar também os caminhos de rollback |
 
 ## Limites das dependências
 

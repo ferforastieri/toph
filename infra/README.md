@@ -10,26 +10,24 @@ Lightsail.
 |---|---|---|
 | `https://toph.vira.ia.br` | `127.0.0.1:3000` | portal Rust (Leptos SSR + Axum) + BFF |
 | `https://toph-api.vira.ia.br` | `127.0.0.1:8080` | API HTTP |
-| `GAME_SERVER_LOGIN_ENDPOINT` (a definir) | UDP 4433 configurável | WebTransport |
+| `https://toph-game.vira.ia.br:4433` | UDP 4433 | WebTransport |
 | `https://toph-downloads.vira.ia.br` | `127.0.0.1:8082` | entrega de releases pelo R2 privado |
 | SurrealDB | Docker em `127.0.0.1:8000` | persistência única |
 
-Tudo roda em um CT Linux dedicado no host Proxmox, com systemd e runner do
-Gitea Actions (label `toph`). O túnel `cloudflared-toph` atende as rotas HTTP. A [conexão pública do jogo](../README.md#o-que-falta) precisa de rota própria.
+Destino previsto na Season Cloud. A [esteira](../.claude/docs/deploy.md) usa uma VPS Ubuntu com systemd, Nginx e um executor externo. O Gitea permanece como espelho.
 
 ## Arquivos
 
 - `compose.yml`: pilha local (SurrealDB, api, game, download e portal);
-- `systemd/`: units de referência `toph-api`, `toph-game`, `toph-download` e
-  `toph-web`;
+- `systemd/`: units do banco, API, jogo, download, portal e reversão automática;
 - `.env.example`: configuração do Compose local;
-- `.env.production.example`: modelo do `/etc/toph/toph.env` no CT;
+- `.env.production.example`: modelo do `/etc/toph/toph.env` na VPS;
 - `provision-administrator.sh`: cria o primeiro administrador via CLI;
 - `promote-administrator.sh`: promove uma conta existente.
 
 ## WebTransport
 
-A hospedagem pública do jogo ainda está em aberto. Antes do merge, conferir a rota HTTPS com certificado válido, HTTP/3 sobre UDP até o servidor, entrada e reconexão em navegador externo. O túnel HTTP do portal e o health check não validam esse caminho. O processo precisa ler o certificado e a chave PEM. O listener HTTP 8081 não aceita sessões de jogo. O transporte do SurrealDB continua independente.
+O registro A do jogo aponta diretamente para o IPv4 da VPS. Use certificado público, cadeia e chave PEM em `/etc/toph/tls`. Antes do merge, teste entrada e reconexão em navegador de outra rede. O listener HTTP 8081 verifica a prontidão local e não aceita sessões de jogo.
 
 Em desenvolvimento, gere uma identidade temporária fora do repositório. No Compose, o usuário 65532 do contêiner deve conseguir ler os arquivos montados em modo somente leitura. Conceda acesso apenas à identidade do serviço. Para os processos locais, use as mesmas variáveis no terminal que inicia os serviços.
 
@@ -87,20 +85,9 @@ docker compose --env-file infra/.env -f infra/compose.yml down
 Não use `down -v` sem intenção explícita: ele remove o volume local do
 SurrealDB.
 
-## Produção no CT
+## Produção na Season Cloud
 
-O deploy é automático: CI no GitHub e `.gitea/workflows/deploy.yml` no espelho
-Gitea, rodando no runner `toph` e instalando em `/opt/toph`. As units systemd
-executam os binários de `/opt/toph/bin/` (incluindo `toph-portal`) e servem os
-estáticos do portal em `/opt/toph/portal/public` (`toph-web.service`). O cliente
-Bevy/WASM é publicado em `/opt/toph/portal/public/game/`.
-
-O ambiente fica em `/etc/toph/toph.env` (`root:toph`, 640). A site key pública
-do Turnstile pode ser definida como `TOPH_TURNSTILE_SITE_KEY` (ou o nome legado
-`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, aceito pelo portal).
-
-Passo a passo, variáveis, bucket R2, túnel, administrador e rollback estão em
-[`.claude/docs/deploy.md`](../.claude/docs/deploy.md).
+Consulte o [guia operacional](../.claude/docs/deploy.md) para provisionamento, certificados, arquivos de ambiente, aprovação por SHA, testes externos e reversão. O diretório `season/` contém os scripts de infraestrutura e os testes locais.
 
 ## Distribuição do cliente
 

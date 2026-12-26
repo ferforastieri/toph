@@ -54,11 +54,11 @@ classe e prestígio nas duas interfaces. Veja `.claude/docs/design-tokens.md`.
 1. **Trocar o nome do jogo por engano.** O produto se chama **Toph** em todo
    lugar (portal, backend, docs, URLs, imagens e buckets R2).
 2. **Colocar segredo no repo ou no chat.** Chaves fortes vivem só em
-   `/etc/toph/toph.env` (e `/etc/toph/build.env` para a site key pública) no CT.
+   `/etc/toph/` na VPS e nos segredos protegidos da publicação.
 3. **Mexer em `Cargo.lock`, `apps/portal/Cargo.lock` ou
    `apps/game/client/Cargo.lock` à mão.** Rode Cargo para atualizar e mantenha
    `--locked` funcionando.
 4. **Depender de PostgreSQL, Redis, Cloudflare Workers ou Lightsail.** Foram
-   removidos de propósito: SurrealDB é o único banco; o portal roda no CT.
+   removidos de propósito: SurrealDB é o único banco; o portal roda na VPS.
 5. **Inventar lore ou mecânicas.** O que ainda não está definido vive como
    lacuna explícita em `.claude/docs/game-design.md`.

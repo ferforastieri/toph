@@ -33,7 +33,7 @@ backend/
 
 ## Serviço `api`
 
-- Axum + Tokio; bind `TOPH_BIND_ADDR` (padrão `0.0.0.0:8080`; no CT
+- Axum + Tokio; bind `TOPH_BIND_ADDR` (padrão `0.0.0.0:8080`; na VPS
   `127.0.0.1:8080` pela unit systemd).
 - Autoridade de escrita para contas, sessões, personagens, tickets de jogo,
   releases, administração, auditoria e memória da IA.
@@ -91,7 +91,7 @@ backend/
 
 ## Serviço `download`
 
-- Axum; bind `TOPH_BIND_ADDR` (padrão `0.0.0.0:8082`; no CT
+- Axum; bind `TOPH_BIND_ADDR` (padrão `0.0.0.0:8082`; na VPS
   `127.0.0.1:8082`).
 - Rotas: `GET/HEAD /channels/alpha.json`, `GET/HEAD /releases/{sha}/launcher/...`
   (público) e `GET/HEAD /releases/{sha}/client/{caminho}` (exige
@@ -109,7 +109,7 @@ Tabelas principais: `account`, `session`, `character`, `ticket_use`, `realm`,
 IDs de negócio são campos explícitos para evitar acoplamento à sintaxe de
 record ID do SurrealDB.
 
-- Produção: `ws://127.0.0.1:8000` no CT, banco `toph`, namespace `toph`
+- Produção: `ws://127.0.0.1:8000` na VPS, banco `toph`, namespace `toph`
   (`surrealkv`).
 - Testes: `kv-mem` em memória.
 - `news` guarda notícias do portal por idioma. Cada publicação, edição ou
@@ -121,7 +121,7 @@ record ID do SurrealDB.
 ## Configuração e limites
 
 - Toda configuração vem de variáveis de ambiente; os binds ficam nas units
-  systemd no CT.
+  systemd na VPS.
 - Em `TOPH_ENVIRONMENT=production` os serviços recusam chaves de
   desenvolvimento, endpoint `memory`, Turnstile vazio, endpoint de jogo sem
   `https://` ou em loopback e download sem R2 configurado.

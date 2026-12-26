@@ -1,14 +1,15 @@
 [Unit]
 Description=Toph download service (R2 + Range)
+ConditionPathExists=/opt/toph/bin
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=toph
-Group=toph
+User=toph-download
+Group=toph-download
 WorkingDirectory=/opt/toph
-EnvironmentFile=/etc/toph/toph.env
+EnvironmentFile=/etc/toph/download.env
 Environment=TOPH_BIND_ADDR=127.0.0.1:8082
 ExecStart=/opt/toph/bin/toph-download
 Restart=always

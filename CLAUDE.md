@@ -41,7 +41,7 @@ Vale para qualquer pessoa e **qualquer agente, de qualquer modelo**:
    cliente, build dos três e build Web do cliente — ver `quality-pipeline.md`.
 5. **UI** segue `motion.md` e `accessibility.md`.
 
-O `main` faz deploy automático pelo Gitea Actions depois do CI verde no GitHub.
+O push na `main` executa apenas a CI. Publicação requer autorização separada.
 Não faça push direto no `main` sem autorização explícita do Fernando.
 
 @.claude/docs/workflow.md
@@ -108,7 +108,7 @@ com símbolos de classe e prestígio compartilhados. Consulte os
 @.claude/docs/security.md
 
 Conventional Commits em inglês, header ≤ 72 caracteres. O deploy é feito pelo
-Gitea Actions no CT (`/opt/toph`) somente depois do CI verde no GitHub; detalhes
+GitHub Actions na VPS da Season Cloud após CI verde e autorização; detalhes
 em `deploy.md`.
 
 Dívidas e decisões pendentes vivem como Issues no GitHub, não em arquivo solto.
@@ -116,7 +116,7 @@ Dívidas e decisões pendentes vivem como Issues no GitHub, não em arquivo solt
 ## Os erros mais comuns neste repo
 
 1. **Pular a Issue ou o PR.** Mudança sem Issue não tem critério de aceite;
-   commit direto no `main` vai para produção sem esteira (salvo autorização
+   commit direto no `main` pula a revisão (salvo autorização
    explícita do Fernando).
 2. **Quebrar o contrato HTTP/WebTransport.** O portal e o cliente Bevy consomem
    `/v1/**` com JSON em `camelCase`; o jogo usa mensagens binárias Lightyear sobre

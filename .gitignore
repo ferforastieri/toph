@@ -58,3 +58,5 @@ Thumbs.db
 # Generated web bundles
 /apps/portal/public/game/
 /apps/game/client/dist/
+/bundle/
+/release.tar

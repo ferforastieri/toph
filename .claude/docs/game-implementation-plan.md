@@ -49,7 +49,7 @@ do build atual. Registre a licença de cada recurso antes da distribuição.
 | API | Axum + Tokio + SurrealDB | 0.8.9 + 1.54 + 4.1.1 | contas, tickets, reinos, balanceamento, notícias e administração |
 | Servidor de jogo | Bevy headless + Lightyear | 0.20.1 + 0.31.0 | tick fixo de 60 Hz, estado autoritativo, mesmo SurrealDB |
 | Assets | Blender LTS → glTF 2.0/GLB, KTX2/Basis, OGG Vorbis, WAV | pipeline padrão | glTF-Transform, meshoptimizer e `asset_processor` do Bevy |
-| Testes | Rust + Playwright/Chromium + GitHub Actions + Gitea Actions | atuais | protocolo, dois clientes headless, navegador real desktop/celular |
+| Testes | Rust + Playwright/Chromium + GitHub Actions | atuais | protocolo, dois clientes headless, navegador real desktop/celular |
 
 ### Por que essa stack é consolidada
 
@@ -96,8 +96,7 @@ runtime do jogo.
 - **Etapa de arte no PC do Fernando (fora deste servidor)**: Blender MCP,
   ComfyUI MCP e TRELLIS.2 local para modelagem, concept e geração 3D. O
   servidor atual não tem GPU nem Blender.
-- **Infraestrutura**: Cloudflare para DNS/túnel atual do portal. O túnel não
-  suporta WebTransport; a rota UDP do jogo precisa de validação pública.
+- **Infraestrutura**: Season Cloud com DNS direto e [validação pública de WebTransport](deploy.md).
 
 ## Backend único
 
@@ -193,13 +192,7 @@ Distância física, rota até o servidor e qualidade da rede continuam contando.
 
 ### Transporte e infraestrutura
 
-O endpoint atual `toph.fer.tec.br` passa pelo Cloudflare Tunnel
-(`cloudflared-toph`), que não suporta WebTransport.
-
-- A [#40](https://github.com/ferforastieri/toph/issues/40) adota WebTransport exclusivo, sem fallback. Configurar o endpoint
-  HTTPS e testar HTTP/3 com certificado válido e UDP antes do merge da migração.
-  A hospedagem pública ainda precisa ser definida.
-- O transporte interno do SurrealDB é independente dessa escolha.
+A [#40](https://github.com/ferforastieri/toph/issues/40) adota WebTransport exclusivo. A [VPS da Season Cloud](deploy.md) exige HTTPS e UDP 4433 direto. Testar entrada e reconexão antes de liberar os reinos. O transporte interno do SurrealDB é independente.
 
 ## Assets e animação
 
@@ -330,7 +323,7 @@ seguir ainda precisa ser concluído e validado com a arte final.
 
 | Risco | Mitigação |
 |---|---|
-| WebTransport não passa pelo Cloudflare Tunnel atual | Validar UDP direto ou relay antes de migrar |
+| UDP bloqueado até a VPS | Testar a conexão pública antes de liberar o reino |
 | Acoplamento à API da Lightyear (projeto menor que Bevy) | Isolar em `game-net` e protocolo; travar versão; atualizar com Bevy de forma planejada |
 | Arte final depende da GPU/PC do Fernando | Engenharia usa assets de teste pelo pipeline real; troca não mexe no código |
 | Licenças de asset/IA (TRELLIS.2, Mixamo, Mesh2Motion) | Registrar origem e licença de cada asset; conferir `nvdiffrast` antes de publicar |
@@ -349,8 +342,7 @@ seguir ainda precisa ser concluído e validado com a arte final.
 - **Integração:** dois clientes headless + SurrealDB em memória para protocolo,
   predição, ticket de uso único e persistência; Playwright para o fluxo real no
   navegador em desktop e celular, com screenshots.
-- **Pipeline:** reproduzir localmente os passos de `.github/workflows/ci.yml` e
-  `.gitea/workflows/deploy.yml` antes de cada PR; deploy manual nunca.
+- **Pipeline:** reproduzir localmente os passos de `.github/workflows/ci.yml` até `validate` antes de cada PR. Sem publicação manual.
 
 ## Instruções para agentes
 

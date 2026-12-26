@@ -19,7 +19,7 @@ if (( ${#administrator_password} < 10 )); then
 fi
 
 readonly api_binary="${TOPH_API_BIN:-/opt/toph/bin/toph-api}"
-readonly env_file="${TOPH_ENV_FILE:-/etc/toph/toph.env}"
+readonly env_file="${TOPH_ENV_FILE:-/etc/toph/api.env}"
 
 if [[ $EUID -eq 0 && -r $env_file ]]; then
   printf '%s\n' "$administrator_password" | runuser -u toph -- bash -c \

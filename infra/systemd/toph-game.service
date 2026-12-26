@@ -1,17 +1,18 @@
 [Unit]
 Description=Toph game server WebTransport + Bevy ECS
-After=network-online.target docker.service
-Wants=network-online.target
+ConditionPathExists=/opt/toph/bin
+After=network-online.target toph-db.service
+Wants=network-online.target toph-db.service
 
 [Service]
 Type=simple
-User=toph
-Group=toph
+User=toph-game
+Group=toph-game
 WorkingDirectory=/opt/toph
 StateDirectory=toph-game
 StateDirectoryMode=0700
 Environment=GAME_JOURNAL_DIR=/var/lib/toph-game
-EnvironmentFile=/etc/toph/toph.env
+EnvironmentFile=/etc/toph/game.env
 Environment=TOPH_BIND_ADDR=127.0.0.1:8081
 ExecStart=/opt/toph/bin/toph-game
 Restart=always

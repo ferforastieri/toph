@@ -39,7 +39,7 @@ portal não depende de Node.
   também `src/view/play.js` para selecionar e iniciar o cliente WASM.
 - **Sem armazenamento de sessão no cliente.** Cookies `HttpOnly` definidos pelo
   portal; `localStorage` nunca guarda sessão.
-- **Sem Cloudflare Workers/OpenNext.** O binário roda por systemd no CT na
+- **Sem Cloudflare Workers/OpenNext.** O binário roda por systemd na VPS na
   porta `127.0.0.1:3000`.
 - **Fontes e marca locais.** Cinzel e Crimson Pro em `public/fonts/`; assets em
   `public/media/` e `public/icons/`.

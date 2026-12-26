@@ -1,179 +1,149 @@
-# Deploy e operação
+# Publicação na Season Cloud
 
-O Toph roda no CT **100** (`toph`, `192.168.15.40`) no host Proxmox `vicio`,
-com Ubuntu 24.04, 4 vCPU, 4 GB de RAM, 1 GB de swap, 40 GB de disco, IP fixo,
-systemd, SurrealDB em Docker e um runner do Gitea Actions (`toph-ct100`, label
-`toph`). O CI oficial fica no GitHub; o deploy é feito pelo espelho Gitea. Não
-há Cloudflare Workers nem Lightsail, nem Node.js/Next.js ou Godot no build.
+O alvo do piloto é uma [VPS KVM](https://seasoncloud.com.br/vps) dedicada com
+Ubuntu 24.04 x86-64, IPv4 público e systemd. Este guia descreve a instalação
+prevista. A CI não contrata a VPS, não muda o DNS e não depende do servidor
+residencial. O Gitea fica apenas como espelho.
 
 ## Topologia
 
-| Endereço | Destino no CT | Função |
+| Nome | Entrada | Destino |
 |---|---|---|
-| `https://toph.vira.ia.br` | `127.0.0.1:3000` | portal Rust (Leptos SSR + Axum) + BFF + jogo WASM |
-| `https://toph-api.vira.ia.br` | `127.0.0.1:8080` | API Rust |
-| `GAME_SERVER_LOGIN_ENDPOINT` (a definir) | UDP 4433 configurável | WebTransport |
-| `https://toph-downloads.vira.ia.br` | `127.0.0.1:8082` | download de releases |
+| toph.vira.ia.br | HTTPS 443 | Nginx → portal e jogo Web em 127.0.0.1:3000 |
+| toph-api.vira.ia.br | HTTPS 443 | Nginx → API em 127.0.0.1:8080 |
+| toph-downloads.vira.ia.br | HTTPS 443 | Nginx → download em 127.0.0.1:8082 |
+| toph-game.vira.ia.br | WebTransport sobre HTTP/3 | UDP 4433 direto no jogo |
+| Somente local | HTTP | jogo em 127.0.0.1:8081 e banco em 127.0.0.1:8000 |
 
-A entrada pública usa o túnel Cloudflare `toph`
-(`72ddc040-49db-4731-85d7-80c23fc0745e`, unit `cloudflared-toph.service`) com
-os hostnames HTTP e login próprio do portal. Os nomes `*.vira.ia.br` passam pelo Worker `toph-proxy`
-já existente, que encaminha para os equivalentes `*.fer.tec.br` para tráfego HTTP. A rota de jogo exige validação independente de HTTP/3 sobre UDP antes do merge. O bucket R2 privado `toph-releases` guarda os arquivos de release; a
-API R2 usa credenciais S3 próprias.
+Confirmar os nomes com o responsável pela zona. O launcher já aponta para o
+portal desse domínio. Para mudar os nomes, alinhar o launcher, a configuração,
+a emissão de certificados, o Nginx, o teste externo e o cadastro no Turnstile.
 
-## Componentes no CT
-
-| Componente | Execução | Porta local |
-|---|---|---|
-| SurrealDB 4.1.1 | Docker (`surrealkv`, volume persistente) | `127.0.0.1:8000` |
-| `toph-api` | systemd, `/opt/toph/bin/toph-api` | `127.0.0.1:8080` |
-| `toph-game` | systemd, `/opt/toph/bin/toph-game` | saúde HTTP em `127.0.0.1:8081` e jogo por UDP em `GAME_TRANSPORT_ADDR` |
-| `toph-download` | systemd, `/opt/toph/bin/toph-download` | `127.0.0.1:8082` |
-| `toph-web` | systemd, `/opt/toph/bin/toph-portal` (portal Rust) | `127.0.0.1:3000` |
-
-Arquivos e permissões:
-
-- app: `/opt/toph` (checkout do espelho Gitea + `bin/` + estáticos do portal em
-  `/opt/toph/portal/public`, incluindo `game/` gerado pelo build);
-- usuário do app: `toph` (home `/var/lib/toph`, UID 107);
-- ambiente: `/etc/toph/toph.env` (`root:toph`, modo 640);
-- units systemd de referência em `infra/systemd/` (instaladas no CT
-  como `toph-api`, `toph-game`, `toph-download` e `toph-web`);
-- a unit `toph-web.service` do portal Rust usa
-  `Environment=TOPH_BIND_ADDR=127.0.0.1:3000`,
-  `Environment=TOPH_PORTAL_PUBLIC_DIR=/opt/toph/portal/public` e
-  `ExecStart=/opt/toph/bin/toph-portal`. **Antes do primeiro deploy da migração
-  Rust, instale a nova unit no CT** e rode `systemctl daemon-reload`; o
-  workflow tenta sincronizá-la, mas pode não ter permissão de `sudo install`;
-- runner `act_runner` (`toph-ct100`) com label `toph`; o usuário `toph` pode
-  rodar `/usr/local/sbin/toph-deploy`, que reinicia as quatro units e espera os
-  endpoints de saúde, ou reiniciar os serviços via `sudo`;
-- `cloudflared-toph` apontando os quatro hostnames para as portas locais;
-- SurrealDB no container Docker `toph-surrealdb` com volume
-  `toph-surrealdb-data`.
+Criar [registros A](https://seasoncloud.com.br/blog/como-apontar-dominio-para-vps)
+sem proxy, sem túnel e sem regras do Worker antigo. Não anunciar AAAA até
+validar IPv6. Confirmar a passagem de QUIC com o provedor e liberar UDP 4433
+e TCP 443 na borda. A proteção [DDoS da VPS](https://seasoncloud.com.br/vps/servidor-de-jogos)
+não comprova que uma sessão WebTransport funciona. Liberar SSH somente para
+os IPv4 fixos da administração e do executor. Conferir de fora que as portas
+internas continuam fechadas. O Nginx sobrescreve os cabeçalhos de IP usados
+pelo limitador de requisições. Esse desenho pressupõe acesso direto à VPS.
 
 ## Variáveis de produção
 
-Modelo comentado em `infra/.env.production.example`. Valores reais só
-em `/etc/toph/toph.env` (nunca no repositório, chat ou logs):
+Na VPS limpa, usar uma cópia revisada de `infra/` pertencente a root. Depois
+da autorização para preparar a máquina, na raiz dessa cópia do repositório,
+inicializar uma única vez como root.
 
-- `TOPH_ENVIRONMENT=production`
-- `SURREALDB_ENDPOINT=ws://127.0.0.1:8000`, `SURREALDB_NAMESPACE=toph`,
-  `SURREALDB_DATABASE=toph`, `SURREALDB_USERNAME`, `SURREALDB_PASSWORD`
-- `GAME_TICKET_SIGNING_KEY` (mínimo 32 caracteres), `DOWNLOAD_AUTHORIZATION_SIGNING_KEY`
-  (base64 de 32 bytes)
-- `TURNSTILE_SECRET_KEY`, `TOPH_TURNSTILE_SITE_KEY` (ou o nome legado
-  `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, aceito pelo portal)
-- `ALLOWED_ORIGINS=https://toph.vira.ia.br`
-- `CLIENT_RELEASE_CHANNEL_URL=http://127.0.0.1:8082/channels/alpha.json`
-- `GAME_SERVER_ID=toph-alpha`, `GAME_SERVER_NAME=Toph Alpha`,
-  `GAME_SERVER_REGION=BR`,
-  `GAME_SERVER_LOGIN_ENDPOINT=https://game.example.invalid` (substituir pelo endereço público)
-- `GAME_TRANSPORT_ADDR` para a interface UDP do jogo, `GAME_TLS_CERT` e
-  `GAME_TLS_KEY` para a cadeia PEM e a chave privada legíveis pelo serviço.
-  Validar entrada e reconexão de fora da rede antes do merge. Na reversão,
-  restaurar o endpoint anterior junto com os binários e o portal anteriores.
-- `GAME_JOURNAL_DIR=/var/lib/toph-game` por instância. O servidor exige
-  diretório persistente em produção. Conferir a [unit do jogo](../../infra/systemd/toph-game.service)
-  e as permissões do diretório (0700, usuário do serviço) antes do merge.
-  O workflow sincroniza apenas a unit do portal.
-- Para separar reinos, configurar `GAME_REALM_ROUTES` na API e nos servidores
-  e `GAME_WORKER_URL` por processo conforme o [guia de recuperação](../../infra/README.md#distribuição-de-reinos-e-recuperação).
-- `R2_ENDPOINT`, `R2_BUCKET=toph-releases`, `R2_REGION=auto`,
-  `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
-- `TOPH_API_INTERNAL_URL=http://127.0.0.1:8080`, `TOPH_SITE_URL=https://toph.vira.ia.br`
+```bash
+install -d -m 0711 /etc/toph
+python3 -I infra/season/configure.py init
+```
 
-Os binds (`TOPH_BIND_ADDR`) são definidos por unit (`Environment=`), não no
-arquivo compartilhado.
+O inicializador recusa sobrescrever `/etc/toph/toph.env` e gera valores
+aleatórios independentes para banco, ingressos e downloads. Completar os
+campos `replace-with-` do [modelo](../../infra/.env.production.example) pelo
+cofre. Usar o endereço S3 da conta R2 sem barra final, acesso de leitura ao
+bucket privado `toph-releases` e ambas as chaves do Turnstile. Manter
+`channels/alpha.json` válido no bucket. Este fluxo lê o canal de distribuição
+existente e não publica objetos no R2.
+
+- `/etc/toph/toph.env` e `/etc/toph/cloudflare.ini` pertencem a root, modo 0600.
+  Usar o [formato do Certbot](https://certbot-dns-cloudflare.readthedocs.io/en/stable/)
+  com token próprio de edição DNS limitado à zona de emissão.
+- `/etc/toph/deploy.pub` recebe uma chave pública Ed25519 dedicada, uma linha.
+  A privada existe apenas no ambiente protegido de publicação.
+- O provisionamento gera arquivos de ambiente por serviço. Somente a API
+  precisa do arquivo `api.env` também legível pelo grupo `toph` para os comandos
+  administrativos. A chave pública do Turnstile entra no portal em execução.
+- `GAME_SERVER_LOGIN_ENDPOINT=https://toph-game.vira.ia.br:4433`,
+  `GAME_TRANSPORT_ADDR=0.0.0.0:4433` e `GAME_JOURNAL_DIR=/var/lib/toph-game`.
+  A [unit do jogo](../../infra/systemd/toph-game.service) reserva um diário
+  privado, modo 0700. Este perfil cobre um processo. Não adicionar rotas
+  extras sem adaptar a validação e [isolar os diários](../../infra/README.md#distribuição-de-reinos-e-recuperação).
+
+## Provisionamento
+
+Confirmar acesso ao console de recuperação e SSH por chave na porta 22.
+Definir `ADMIN_IP` com o IPv4 de origem da sessão, `RUNNER_IP` com a saída
+fixa do executor externo e `ACME_EMAIL` com o contato de operação.
+Conferir as regras já existentes do UFW. O script adiciona regras e ativa o
+firewall, sem limpar autorizações antigas. Em janela autorizada de manutenção,
+como root, executar `bash infra/season/provision.sh`. Não executar no runner.
+
+O [provisionador](../../infra/season/provision.sh) instala as units e os
+usuários, Nginx, Certbot DNS-01 e Docker. O SurrealDB 4.1.1 usa imagem fixada
+por digest para linux/amd64, usuário sem privilégios, rede do host com bind
+exclusivo em loopback e SurrealKV em `/var/lib/toph-db`. Na retomada de um
+banco existente, conferir credenciais e integridade em cópia isolada antes
+de ativar. Trocar a senha no arquivo não altera a senha já gravada no banco.
+
+O Certbot emite certificados separados para os sites e o jogo. Seu hook
+verifica hostname, validade, cadeia e par de chaves, troca o link
+`/etc/toph/tls` para o novo conjunto de PEMs e reinicia o jogo ativo. Isso
+interrompe sessões. Coordenar renovações com manutenção, monitorar expiração,
+testar `certbot renew --dry-run` e refazer a prova externa após a troca.
+Verificar `certbot.timer` e `toph-rollback.timer`. Para alterações em units,
+scripts instalados e segredos, provisionar novamente em manutenção, reiniciar
+os serviços afetados e conferir a configuração antes de liberar a esteira.
+A publicação regular só substitui binários e arquivos públicos.
 
 ## Fluxo de deploy
 
-O runner precisa de `cargo`, `rustc`, Python 3.11+, `tar`, `unzip`, `sha512sum` e
-`curl` (não há mais Git LFS no jogo). O alvo `wasm32-unknown-unknown` e o Trunk 0.22.3 são
-verificados ou instalados no próprio workflow quando ausentes. `apps/game/build-web.sh`
-compila o cliente Bevy e copia o pacote Web para `apps/portal/public/game/`
-(fora do Git); `apps/launcher/build.sh` gera o `TophLauncher.exe` no mesmo
-destino. O portal Rust é compilado em release (`toph-portal`) e publicado em
-`/opt/toph/bin/`, com os estáticos em `/opt/toph/portal/public/`.
+1. Em GitHub Actions, configurar [ambiente protegido](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+   `season-production` exclusivamente para a branch `main`. Exigir revisão
+   por Fernando e bloquear desvios. Se a proteção não estiver disponível,
+   deixar as credenciais fora da esteira. Usar executor Linux efêmero externo
+   à VPS e à residência, com Python 3.12, venv, dependências do Chromium,
+   SSH e saída IPv4 fixa. Restringir o grupo ao workflow confiável na main.
+   A etiqueta padrão é `season-egress`, ajustável pela variável de repositório
+   `SEASON_RUNNER`.
+2. No ambiente, definir `SEASON_IPV4` e os secrets `SEASON_SSH_KEY` e
+   `SEASON_KNOWN_HOSTS`. Conferir a chave de host pelo console do provedor e
+   usar a linha de known_hosts para o IPv4. O SSH só aceita o receptor
+   instalado por root, sem shell livre, redirecionamento ou sudo genérico.
+3. Antes de uma atualização, colocar todos os reinos em manutenção, aguardar
+   o fim das sessões e das gravações e validar backup externo. O receptor
+   recusa reinos ainda disponíveis. A primeira instalação deve ficar em
+   acesso controlado até validar o piloto. O arranque da API e do jogo aplica
+   o esquema. Avaliar compatibilidade com a versão anterior antes de autorizar.
+4. Somente com autorização de publicação, definir no **repositório**
+   `SEASON_APPROVED_SHA` com os 40 caracteres do commit atual da main.
+   Disparar [CI](../../.github/workflows/ci.yml) em `main` com `production`
+   marcado. PR, push e execução comum não publicam. Limpar a variável após
+   a execução. Não interpretar um job pulado como publicação bem-sucedida.
+5. `validate` empacota os quatro binários, portal, Solmar e launcher aprovados
+   na mesma execução. O executor confirma a ponta da main e envia o pacote
+   por SSH. A VPS verifica configuração, TLS, espaço, banco, diário, SHA-256,
+   caminhos e revisão. Ela para os serviços, troca `/opt/toph` por um link
+   para a nova pasta em `/srv/toph` e inicia as quatro units.
+6. Verificar `/health/ready` em 8080, 8081 e 8082 e `/api/health` em 3000.
+   O [teste externo](../../infra/season/probe.py) confere DNS, HTTPS,
+   revisão, WASM, launcher, endpoint da API e canal R2. Abre duas conexões
+   WebTransport no Chromium com confiança pública, aguardando
+   [ready](https://developer.mozilla.org/en-US/docs/Web/API/WebTransport/ready).
+   O executor confere a main novamente e confirma a publicação por SSH.
+7. Com conta de teste e acesso controlado, conferir cadastro com Turnstile,
+   entrada em Solmar, movimento e reconexão com novo ingresso e mesmo progresso.
+   Só então reabrir ao público. Nunca registrar ingressos, cookies ou senhas.
 
-Use `WORLD_ID=solmar` ou omita a variável para aplicar o padrão. O mundo piloto
-é definido em `shared/simulation/assets/worlds/solmar.json` e
-compartilhado pelo servidor e pelo cliente; publique jogo e portal com a mesma
-versão do mundo.
+## Falhas e recuperação
 
-1. Um push/merge em `main` dispara o CI no GitHub (`.github/workflows/ci.yml`).
-2. O espelho Gitea `fernando/toph` sincroniza e dispara
-   `.gitea/workflows/deploy.yml` no runner `toph`.
-3. O workflow atualiza `/opt/toph`, espera o check-run `validate` do mesmo SHA
-   ficar verde, compila `toph-api`, `toph-game`, `toph-download` e
-   `toph-portal` em release, instala os binários em `/opt/toph/bin/`, gera o
-   pacote Web do jogo e o launcher, troca `/opt/toph/portal` (diretório com
-   `public/`), sincroniza `toph-web.service`, chama `/usr/local/sbin/toph-deploy`
-   e confere os health checks locais.
-4. Em caso de falha após o início da atualização, se havia uma instalação
-   ativa e um SHA anterior distinto, o workflow tenta recompilar e restaurar
-   a versão anterior. A reversão automática não restaura a configuração externa,
-   o banco ou os diários.
+Falha local ou externa reverte o link e testa a prontidão anterior. Se o
+executor desaparecer, a VPS revê a transação a cada 30 segundos e tenta a
+reversão após cinco minutos sem confirmação. Na primeira publicação sem
+versão anterior, os serviços ficam parados. Se a reversão falhar, preservar
+`/srv/toph/pending` e investigar antes de novas tentativas. Verificar
+`journalctl -u toph-rollback -u toph-game -u toph-api -u toph-download -u toph-web -u toph-db`.
+Monitorar espaço e conservar a versão anterior até concluir a revisão.
 
-Para reverter uma mudança de protocolo, suspenda entradas e aguarde a conclusão
-das gravações. Preserve o banco e os diários. Restaure em conjunto a configuração,
-as units e versões compatíveis da API, portal, cliente e jogo. Confira as sessões,
-os saldos, a entrada e a reconexão antes de liberar os reinos.
-
-O deploy usa `CARGO_PROFILE_RELEASE_DEBUG=0` e `CARGO_BUILD_JOBS=2` por padrão
-para limitar memória no CT. O espelho Gitea `fernando/toph` é sincronizado a
-partir de `ferforastieri/toph` no GitHub.
-
-Para uma primeira implantação manual no CT (após copiar os arquivos
-`infra/systemd/*.service` para `/etc/systemd/system/`):
-
-```bash
-systemctl daemon-reload
-systemctl enable --now toph-api toph-game toph-download toph-web
-curl -fsS http://127.0.0.1:8080/health/ready
-curl -fsS http://127.0.0.1:8081/health/ready
-curl -fsS http://127.0.0.1:8082/health/ready
-curl -fsS http://127.0.0.1:3000/api/health
-```
-
-## Operação
-
-```bash
-journalctl -u toph-api -u toph-game -u toph-download -u toph-web -f
-systemctl status toph-api toph-game toph-download toph-web
-docker ps --filter name=surrealdb
-```
+A reversão automática não altera o banco, o diário, a configuração de
+produção nem as units. Em mudança incompatível, manter a manutenção e
+coordenar restauração autorizada do conjunto compatível. Antes do piloto,
+definir retenção, backup cifrado fora da VPS e testar recuperação do banco e
+dos diários consistentes. O backup residencial anterior não cobre a VPS.
 
 ### Administrador
 
-No CT, via CLI (`infra/provision-administrator.sh` e
-`promote-administrator.sh`):
-
-```bash
-sudo ./provision-administrator.sh NOME_DA_CONTA
-sudo bash ./promote-administrator.sh NOME_DA_CONTA
-```
-
-O cadastro público nunca cria administrador.
-
-### Backups
-
-O host faz `vzdump` diário às 04:30 do CT 100 (backup completo do container,
-incluindo o volume do SurrealDB e `/etc/toph`). Não há backup separado de banco
-no CT.
-
-## Observabilidade
-
-Saúde verificável por HTTP:
-
-- `https://toph.vira.ia.br/api/health`
-- `https://toph-api.vira.ia.br/health/ready`
-- `http://127.0.0.1:8081/health/ready` no CT para o jogo
-- `https://toph-downloads.vira.ia.br/health/ready`
-
-A prontidão local verifica o banco e a abertura do transporte. Para validar a
-rota pública, entre em Solmar por um navegador externo, interrompa a conexão e
-confirme a volta com um novo ingresso e o mesmo progresso. Não registre ingressos,
-cookies nem o objeto de entrada da página.
-
-Logs dos serviços via `journalctl`; logs do SurrealDB via `docker logs`.
+Usar `sudo bash infra/provision-administrator.sh NOME` ou
+`sudo bash infra/promote-administrator.sh NOME` na VPS. O cadastro público
+nunca cria administrador.
