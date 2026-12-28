@@ -1,9 +1,6 @@
 # Historical baseline and reverse-engineering workspace (local only)
 /legacy/
 
-# Local visual references (study only, not part of the build)
-/inspiration/
-
 # Secrets and local runtime state
 .env
 .env.*
